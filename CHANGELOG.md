@@ -1,3 +1,19 @@
+## 0.10.25 (2026-11-29)
+
+### Features
+
+- audio and video files transformed to model context ([9fa884d](https://github.com/heycomputah/chat/commit/9fa884da112f6d5701d39a80e257d4373032f6b9))
+- updates to cuadriver detected and offered ([9fa884d](https://github.com/heycomputah/chat/commit/9fa884da112f6d5701d39a80e257d4373032f6b9))
+- more intuitive project and folder selection ([9fa884d](https://github.com/heycomputah/chat/commit/9fa884da112f6d5701d39a80e257d4373032f6b9))
+
+### Bug Fixes
+
+- **tui:** screen can be corrupted by copy or resize ([9fa884d](https://github.com/heycomputah/chat/commit/9fa884da112f6d5701d39a80e257d4373032f6b9))
+
+### Other
+
+- rename package ([9fa884d](https://github.com/heycomputah/chat/commit/9fa884da112f6d5701d39a80e257d4373032f6b9))
+
 ## 0.10.24 (2026-11-27)
 
 ### Features
