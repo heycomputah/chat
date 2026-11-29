@@ -32,7 +32,7 @@ export type Focus = Exclude<Page, "chat"> | Focusable;
 const isFocusable = (focus: Focus): focus is Focusable =>
 	focus === "editor" ||
 	focus === "chats" ||
-	focus === "files" ||
+	focus === "sources" ||
 	focus.startsWith("tool:") ||
 	focus.startsWith("find:");
 
@@ -44,7 +44,7 @@ export const focusOrder = (focusable: Focusable) =>
 			? 1
 			: focusable === "chats"
 				? 2
-				: focusable === "files"
+				: focusable === "sources"
 					? 3
 					: 4;
 

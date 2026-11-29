@@ -4,6 +4,7 @@ import type {
 } from "@ai-sdk/openai-compatible";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
+import { FileConvertService } from "#core/features/file/services/FileConvertService.ts";
 import type {
 	ModelProvider,
 	zModel,
@@ -77,11 +78,11 @@ export const CustomProvider: ModelProvider<OpenAICompatibleProvider> = {
 	},
 
 	async getPartTransformed({ part }) {
-		return [
-			await ModelProviderUtils.getPartTransformed({
-				part,
-				supportedFileTypes: ["image/", "application/pdf"],
-			}),
-		];
+		// An OpenAI-compatible server's image formats aren't known: PNG is
+		// the one every model that takes images reads.
+		return await ModelProviderUtils.getPartTransformed({
+			part,
+			formats: [...FileConvertService.unknownImages, "application/pdf"],
+		});
 	},
 };

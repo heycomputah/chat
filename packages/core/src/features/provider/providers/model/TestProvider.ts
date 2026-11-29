@@ -54,7 +54,7 @@ export const TestProvider: ModelProvider<ProviderV4> = {
 };
 
 const WELCOME =
-	"Welcome to Tiny Chat. If you're seeing this, you're ready to start chatting! Add your first API key in Settings to get started.";
+	"Welcome to Computah. If you're seeing this, you're ready to start chatting! Add your first API key in Settings to get started.";
 
 /** Milliseconds between streamed chunks, unless an item says otherwise. */
 const DELAY = 10;

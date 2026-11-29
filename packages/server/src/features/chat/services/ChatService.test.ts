@@ -16,12 +16,26 @@ describe("ChatService.getWorkingDirectory", () => {
 			project: project.id,
 		});
 		expect(selected.candidates).toEqual(["/first", "/second", "/user"]);
-		expect(selected.projectCandidates).toEqual(["/first", "/second"]);
 		expect(selected.folders.map((f) => f.path)).toEqual([
 			"/user",
 			"/first",
 			"/second",
 		]);
+	});
+
+	it("lists projects with folders for opening the one launched inside", async () => {
+		const empty = await ChatService.createProject({ user, title: "E" });
+		const project = await ChatService.createProject({ user, title: "L" });
+		await globalThis.db.orm.public.Project.where({ id: project.id }).update({
+			settings: { folders: [folder("/first"), folder("/second")] },
+		});
+		const listed = await ChatService.getProjectFolders({ user });
+		expect(listed.find(({ id }) => id === project.id)).toEqual({
+			id: project.id,
+			title: "L",
+			folders: ["/first", "/second"],
+		});
+		expect(listed.some(({ id }) => id === empty.id)).toBe(false);
 	});
 
 	it("offers only the user's folders without project folders", async () => {

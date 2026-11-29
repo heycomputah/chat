@@ -2,7 +2,7 @@ import {
 	Box,
 	ScrollView,
 	type ScrollViewRef,
-	Selectable,
+	Selection,
 	Text,
 } from "better-ink-ui";
 import { type DOMElement, useBoxMetrics, useInput, useWindowSize } from "ink";
@@ -486,7 +486,9 @@ function PreviewPane({
 				>
 					<ErrorBoundary label="this preview" resetKey={preview}>
 						<SelectionActions actions={actions}>
-							<Selectable flexDirection="column">{body}</Selectable>
+							<Selection.Selectable flexDirection="column">
+								{body}
+							</Selection.Selectable>
 						</SelectionActions>
 					</ErrorBoundary>
 				</ScrollView>
@@ -531,7 +533,7 @@ function PreviewPane({
 }
 
 /**
- * The files and web pages the chat has touched. Files on the machine that sit
+ * The sources and launches in the chat. Files on the machine that sit
  * in a git repository show what changed in them since the last commit, and a
  * changed file previews as its diff.
  */
@@ -654,7 +656,7 @@ function ChatSourcesList({
 		active: focused,
 		onBack: () => {
 			if (preview) setPreview(null);
-			else closePanel("files");
+			else closePanel("sources");
 			return false;
 		},
 	});
@@ -776,7 +778,7 @@ function ChatSourcesList({
 						),
 					},
 					{
-						name: "web sources",
+						name: "web",
 						items: webSources.map((source) => ({
 							name: source.title || source.url,
 							value: `web:${source.url}`,

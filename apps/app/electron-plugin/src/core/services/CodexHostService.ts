@@ -1,7 +1,7 @@
 import {
 	type CodexChannelMessage,
 	serveCodexHost,
-} from "@ryangarber/ai-sdk-providers/codex";
+} from "@computah/agents/codex";
 import type {
 	DesktopHandlers,
 	DesktopSend,

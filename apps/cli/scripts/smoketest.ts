@@ -3,7 +3,7 @@
 import { proc } from "@ryangarber/utils";
 import { compile } from "./compile.ts";
 
-const result = await compile({ compile: { outfile: "./dist/tiny-chat" } });
+const result = await compile({ compile: { outfile: "./dist/computah" } });
 
 if (!result?.success) {
 	process.exit(1);

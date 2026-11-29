@@ -29,7 +29,7 @@ const sniff = (bytes: Uint8Array) => {
 	return "png";
 };
 
-const DIRECTORY = join(tmpdir(), "tiny-chat", "images");
+const DIRECTORY = join(tmpdir(), "computah", "images");
 
 /** Writes `bytes` once under the temp directory, named by its contents. */
 const materialize = async (bytes: Uint8Array, extension?: string) => {

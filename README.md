@@ -1,4 +1,4 @@
-# Tiny Chat
+# Computah Chat
 
 A lightweight chat app that can do code, work, and conversation all in one place.
 Seamlessly supporting everything from Claude and GPT to Grok and DeepSeek in one unified interface.
@@ -25,15 +25,15 @@ Schedule anything. "Remind me to buy milk tomorrow at 5." "Give me a summary of 
 
 #### Do everything in one place
 
-Tiny Chat supports all modalities. Attach images, videos, PDFs, and more to your chats. Generate images, videos, and audio. All without switching chats.
+Computah supports all modalities. Attach images, videos, PDFs, and more to your chats. Generate images, videos, and audio. All without switching chats.
 
 ## Installation
 
-Builds are currently available for Windows, macOS, Linux, iOS, and Android. Download the [latest release](https://github.com/ryangarber/tiny-chat/releases) from the releases page.
+Builds are currently available for Windows, macOS, Linux, iOS, and Android. Download the [latest release](https://github.com/heycomputah/chat/releases) from the releases page.
 
 Notes:
 
-- On macOS, you may need to remove the quarantine attribute before you can open the app: `sudo xattr -d com.apple.quarantine /Applications/Tiny\ Chat.app`.
+- On macOS, you may need to remove the quarantine attribute before you can open the app: `sudo xattr -d com.apple.quarantine /Applications/Computah.app`.
 - On iOS, without a paid developer account, you may need to reinstall the app every 7 days. For a better experience, sideload the app using a tool like [SideStore](https://sidestore.io).
 
 ## Building
@@ -57,7 +57,7 @@ Build the CLI by running `pnpm run build:cli`.
 
 The editor selects text with the mouse, by the character with Shift and an arrow, and by the word with Option, Shift and an arrow.
 
-Terminals disagree on how much of a keypress they report. A modifier can only be seen if the terminal encodes it, and the legacy encoding has no room for every combination — so where a terminal cannot say that Shift was held, the app cannot know it was. Tiny Chat asks for the [kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/) at startup, which reports every modifier apart; terminals that do not answer are left on the legacy encoding.
+Terminals disagree on how much of a keypress they report. A modifier can only be seen if the terminal encodes it, and the legacy encoding has no room for every combination — so where a terminal cannot say that Shift was held, the app cannot know it was. Computah asks for the [kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/) at startup, which reports every modifier apart; terminals that do not answer are left on the legacy encoding.
 
 Everything works unaided in Ghostty, kitty, WezTerm, iTerm2, Alacritty, foot, Rio, Warp, and the VS Code terminal.
 

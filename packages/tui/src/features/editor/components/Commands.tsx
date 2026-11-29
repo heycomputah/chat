@@ -51,7 +51,7 @@ export default function Commands({
 			setPickingProject(false);
 			openPanel("chats");
 		},
-		onOpenFiles: () => togglePanel("files"),
+		onOpenSources: () => togglePanel("sources"),
 		onOpenProjects: () => {
 			setPickingProject(true);
 			openPanel("chats");

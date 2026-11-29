@@ -116,7 +116,7 @@ jobs:
           # Fetch exact commit/ref.
           git init --quiet "$TARGET"
           cd "$TARGET"
-          git fetch --quiet --depth 1 https://github.com/ryangarber/tiny-chat.git "$REF"
+          git fetch --quiet --depth 1 https://github.com/heycomputah/chat.git "$REF"
           git checkout --quiet --force FETCH_HEAD
           git clean -ffdxq -e .env -e node_modules -e /apps/app/dist
           if [ "$TARGET" != chat ] && [ ! -d apps/app/dist ] && [ -d ~/chat/apps/app/dist ]; then

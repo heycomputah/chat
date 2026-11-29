@@ -6,9 +6,9 @@ import { KeyringService } from "#cli/core/services/KeyringService.ts";
 import { TokenService } from "#cli/core/services/TokenService.ts";
 import { StorageService } from "./StorageService.ts";
 
-const temp = mkdtempSync(join(tmpdir(), "tiny-chat-token-test-"));
+const temp = mkdtempSync(join(tmpdir(), "computah-token-test-"));
 beforeAll(() => {
-	StorageService.setOverride(join(temp, ".tiny-chat.json"));
+	StorageService.setOverride(join(temp, ".computah/chat/cli.json"));
 });
 afterAll(() => {
 	StorageService.setOverride(null);

@@ -1,4 +1,8 @@
-import { type BrowserStep, zBrowserStep, zStepResult } from "computah/schema";
+import {
+	type BrowserStep,
+	zBrowserStep,
+	zStepResult,
+} from "@computah/tools/schema";
 import { z } from "zod";
 import type { BrowserCapability } from "#core/core/types/capability.ts";
 import type {

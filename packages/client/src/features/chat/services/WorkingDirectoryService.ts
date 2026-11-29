@@ -5,15 +5,20 @@ import { SettingsUtils } from "#core/core/utils/SettingsUtils.ts";
 type Target = {
 	id: string | null;
 	candidates: string[];
-	projectCandidates: string[];
 };
+
+/** A project and its folders, for finding the one the runtime opens in. */
+type LaunchProject = { id: string; title: string | null; folders: string[] };
 
 export const WorkingDirectoryService = {
 	create: ({
 		shell,
 		activate,
+		projects,
 	}: {
 		shell?: ShellCapability;
+		/** Every project with folders, to open the one launched inside. */
+		projects?: () => Promise<LaunchProject[]>;
 		activate: (selection: {
 			chatId: string | null;
 			projectId: string | null;
@@ -23,7 +28,7 @@ export const WorkingDirectoryService = {
 		let queue: Promise<unknown> = startingCwd ?? Promise.resolve();
 		let selection = "";
 		let active = "";
-		/** The folders that resolved here, the one the shell is in first. */
+		/** The folders that resolved here, in their order: the primary first. */
 		let resolved: string[] = [];
 
 		const sync = () => {
@@ -43,7 +48,7 @@ export const WorkingDirectoryService = {
 						target =
 							chatId || projectId
 								? await activate({ chatId, projectId })
-								: { id: null, candidates: [], projectCandidates: [] };
+								: { id: null, candidates: [] };
 					} catch (error) {
 						active = "";
 						resolved = [];
@@ -59,21 +64,10 @@ export const WorkingDirectoryService = {
 					resolved = [];
 					if (!shell?.chdir || !startingCwd) return;
 
-					// Folders sync across devices: start in the first that exists
-					// here, preferring a project folder the runtime was launched in.
+					// Folders sync across devices: start in the first that exists here.
 					const original = await startingCwd;
-					const candidates = [
-						...new Set([
-							...SettingsUtils.preferContaining({
-								paths: target.projectCandidates,
-								cwd: original,
-								toShellPath: (path) => shell.toShellPath?.({ path }) ?? path,
-							}),
-							...target.candidates,
-						]),
-					];
 					const found: string[] = [];
-					for (const path of candidates) {
+					for (const path of target.candidates) {
 						try {
 							await shell.chdir({ path: original });
 							await shell.chdir({ path });
@@ -99,7 +93,25 @@ export const WorkingDirectoryService = {
 
 		sync();
 
+		// Launched inside a project's folder: open that project, unless
+		// something else was opened first.
+		const launched = (async () => {
+			if (!startingCwd || !projects) return;
+			const [cwd, list] = await Promise.all([startingCwd, projects()]);
+			const project = SettingsUtils.launchProject({
+				projects: list,
+				cwd,
+				toShellPath: (path) => shell?.toShellPath?.({ path }) ?? path,
+			});
+			const { active, start } = useChatStore.getState();
+			if (project && active.status === "new" && !active.project)
+				start({ id: project.id, title: project.title });
+		})().catch((error) =>
+			console.warn("Opening the launch project failed", error),
+		);
+
 		const ready = async () => {
+			await launched;
 			sync();
 			await queue;
 		};

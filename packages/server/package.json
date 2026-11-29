@@ -22,7 +22,6 @@
 		"@prisma/orm-extension-paradedb": "catalog:prisma",
 		"@prisma/orm-extension-pgvector": "catalog:prisma",
 		"@prisma/orm-postgres": "catalog:prisma",
-		"@ryangarber/ai-sdk-antigravity-proxy": "^0.1.4",
 		"chalk": "^6.0.1",
 		"core": "workspace:*",
 		"fflate": "^0.8.3",

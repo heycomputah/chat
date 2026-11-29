@@ -22,6 +22,7 @@ import {
 	type DesktopSend,
 } from "#app-electron-plugin/core/types/plugin.ts";
 import { ComputahHostService } from "#client/features/agent/services/ComputahHostService.ts";
+import { FfmpegHostService } from "#client/features/file/services/FfmpegHostService.ts";
 import { LaunchHostService } from "#client/features/launch/services/LaunchHostService.ts";
 import { LaunchRemoteService } from "#client/features/launch/services/LaunchRemoteService.ts";
 import workspace from "../../../../package.json" with { type: "json" };
@@ -56,6 +57,7 @@ const methods = [
 	"cursorSignIn",
 	"computah",
 	"computahAbort",
+	"ffmpeg",
 	"launch",
 	"updateCheck",
 	"updateInstall",
@@ -84,6 +86,13 @@ class DesktopImpl {
 		const computah = ComputahHostService.serve({
 			computah: ComputahHostService.create({ cwd: homedir() }),
 			onProgress: (payload) => send.computahProgress(payload),
+		});
+
+		// The machine's ffmpeg, for converting media in the webview, which
+		// falls back to WebAssembly where there is none.
+		const ffmpeg = FfmpegHostService.serve({
+			ffmpeg: FfmpegHostService.create(),
+			onProgress: (payload) => send.ffmpegProgress(payload),
 		});
 
 		// Projects' launches, in the user's login shell environment as the
@@ -116,6 +125,7 @@ class DesktopImpl {
 			...UpdateHostService.create({ send }),
 			computah: (request) => computah.call(request),
 			computahAbort: (request) => computah.abort(request),
+			ffmpeg: (request) => ffmpeg(request),
 			launch: (request) => launch(request),
 		};
 		Object.assign(this, handlers);

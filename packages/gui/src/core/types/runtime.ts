@@ -1,5 +1,6 @@
 import type {
 	ClientComputah,
+	ClientFfmpeg,
 	ClientLaunch,
 	ClientShell,
 	ClientTransports,
@@ -87,6 +88,9 @@ export interface ClientRuntime {
 
 	/** Projects' launches, run where the shell is; only a desktop has them. */
 	launch?: ClientLaunch;
+
+	/** The machine's ffmpeg, for converting media; only a desktop has one. */
+	ffmpeg?: ClientFfmpeg;
 
 	/** MCP transports for servers the webview cannot reach itself. */
 	transports?: ClientTransports;

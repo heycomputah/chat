@@ -43,7 +43,7 @@ export const AgentToolUtils = {
 
 	str: (value: unknown): string => (typeof value === "string" ? value : ""),
 
-	/** A shell command, shown as Tiny Chat's own `shell_exec` shows one. */
+	/** A shell command, shown as Computah's own `shell_exec` shows one. */
 	command: (command: (input: AgentToolInput) => string): AgentToolDisplay =>
 		AgentToolUtils.make({
 			tracksChanges: true,

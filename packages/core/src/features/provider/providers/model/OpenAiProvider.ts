@@ -3,6 +3,7 @@ import type {
 	OpenAILanguageModelResponsesOptions,
 } from "@ai-sdk/openai";
 import { createOpenAI } from "@ai-sdk/openai";
+import type { Format } from "@computah/files";
 import OpenAI from "openai";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type {
@@ -11,6 +12,15 @@ import type {
 	zModelArg,
 } from "#core/features/provider/types/model.ts";
 import { ModelProviderUtils } from "#core/features/provider/utils/ModelProviderUtils.ts";
+
+/** What OpenAI's models read as they are. */
+const FORMATS: Format[] = [
+	"image/png",
+	"image/jpeg",
+	"image/gif",
+	"image/webp",
+	"application/pdf",
+];
 
 export const OpenAiProvider: ModelProvider<_OpenAIProvider> = {
 	name: "openai",
@@ -136,12 +146,10 @@ export const OpenAiProvider: ModelProvider<_OpenAIProvider> = {
 	},
 
 	async getPartTransformed({ part }) {
-		return [
-			await ModelProviderUtils.getPartTransformed({
-				part,
-				supportedFileTypes: ["image/", "application/pdf"],
-			}),
-		];
+		return await ModelProviderUtils.getPartTransformed({
+			part,
+			formats: FORMATS,
+		});
 	},
 
 	getPartSignature({ config, event }) {

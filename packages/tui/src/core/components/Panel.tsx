@@ -1,12 +1,11 @@
 import {
 	Box,
 	type BoxProps,
-	FocusTarget,
+	Focus,
 	type FocusTargetOptions,
 	Text,
 	useFocusContext,
 } from "better-ink-ui";
-import { useInput } from "ink";
 import type { ReactNode } from "react";
 import Button from "#tui/core/components/Button.tsx";
 import {
@@ -53,7 +52,7 @@ export default function Panel({
 	// A press on the chat under a page leaves the page up.
 	const onChat = useCurrentPage() === "chat";
 	return (
-		<FocusTarget
+		<Focus.Target
 			id={id}
 			order={focusOrder(id)}
 			disabled={disabled}
@@ -71,7 +70,7 @@ export default function Panel({
 				/>
 			)}
 			{children}
-		</FocusTarget>
+		</Focus.Target>
 	);
 }
 
@@ -87,13 +86,6 @@ function PanelHeader({
 	disabled: boolean;
 }) {
 	const { focused } = usePanel();
-
-	useInput(
-		(input, key) => {
-			if (input === "x" && !key.ctrl && !key.meta) onClose?.();
-		},
-		{ isActive: focused && closable },
-	);
 
 	return (
 		<Box paddingX={1} gap={1} flexShrink={0}>

@@ -12,7 +12,7 @@ const onPath = (verb: [string, string]) => (input: AgentToolInput) =>
 	ToolDisplayUtils.status.paths({ verb, paths: [str(input.path)] });
 
 /**
- * How Cursor's own tools are shown, in the look of their Tiny Chat
+ * How Cursor's own tools are shown, in the look of their Computah
  * counterparts. `CursorProvider` turns their results into the parts those
  * tools return, so most are drawn by the same blocks; the text left beside
  * them is a notice, such as how much of a listing was shown.

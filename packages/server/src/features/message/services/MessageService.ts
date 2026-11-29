@@ -16,6 +16,7 @@ import {
 import { ChatEventService } from "#server/features/chat/services/ChatEventService.ts";
 import { MemoryRetrievalService } from "#server/features/chat/services/MemoryRetrievalService.ts";
 import { MessageUtils } from "#server/features/message/utils/MessageUtils.ts";
+import { UsageService } from "#server/features/user/services/UsageService.ts";
 
 type Content = {
 	/** The client instance making the write, told to the user's others. */
@@ -26,6 +27,14 @@ type Content = {
 	/** What providers reported for the generations behind `data`. */
 	metadata?: zMetadata;
 };
+
+/** The bytes a message's content takes. */
+const getContentBytes = (content: Omit<Content, "origin" | "author">) =>
+	UsageService.getJsonBytes(
+		content.data,
+		content.config,
+		content.metadata ?? [],
+	);
 
 const requireRow = <T>(row: T | null | undefined): T => {
 	if (!row) throw new Error("missing message or chat");
@@ -158,6 +167,10 @@ export const MessageService = {
 	}) => {
 		if (typeof chat === "string") chat = { id: chat };
 		if (typeof previous === "string") previous = { id: previous };
+		await UsageService.assertCanStore({
+			user,
+			bytes: () => getContentBytes(content),
+		});
 
 		// An existing chat owns its project and privacy settings. Callers only
 		// supply these options when creating a new chat.
@@ -293,6 +306,11 @@ export const MessageService = {
 	}) => {
 		if (typeof message === "string") message = { id: message };
 
+		await UsageService.assertCanStore({
+			user,
+			bytes: () => getContentBytes(content),
+		});
+
 		const existing = requireRow(
 			await globalThis.db.orm.public.Message.where({
 				id: message.id,
@@ -350,6 +368,15 @@ export const MessageService = {
 							.include("subagents", (subagent) => subagent.select("id"))
 							.all()
 					: [];
+				// The branch below the edit is copied, so it counts again.
+				await UsageService.assertCanStore({
+					user,
+					bytes: () =>
+						rows.reduce(
+							(sum, row) => sum + getContentBytes(row),
+							getContentBytes(content),
+						),
+				});
 				const rawById = new Map(rows.map((m) => [m.id, m]));
 				const cloneIds = descendants
 					.map(() => CommonUtils.getRandomId())
@@ -423,6 +450,27 @@ export const MessageService = {
 		const stored = appendMetadata?.length
 			? requireRow(await query.select("metadata").first()).metadata
 			: undefined;
+		await UsageService.assertCanStore({
+			user,
+			bytes: async () => {
+				const before = requireRow(
+					await query.select("config", "metadata").first(),
+				);
+				return (
+					getContentBytes({
+						...content,
+						metadata: stored
+							? [...(metadata ?? stored), ...(appendMetadata ?? [])]
+							: (metadata ?? before.metadata),
+					}) -
+					getContentBytes({
+						data: existing.data,
+						config: before.config,
+						metadata: before.metadata,
+					})
+				);
+			},
+		});
 		const updated = requireRow(
 			await query.select(...MessageUtils.columns).update({
 				...content,

@@ -61,7 +61,7 @@ const subagents = (verb: [string, string]) =>
 	make({ status: () => [verb, { count: ["subagent", "subagents"] }] });
 
 /**
- * How Codex's own tools are shown, in the look of their Tiny Chat
+ * How Codex's own tools are shown, in the look of their Computah
  * counterparts. Their results are mostly text, which every call shows as is.
  */
 const displays: Record<string, AgentToolDisplay> = {
@@ -98,7 +98,7 @@ const displays: Record<string, AgentToolDisplay> = {
 		],
 	}),
 	sleep: make({ status: () => [["Waiting", "Waited"]] }),
-	// Answered through the user's feedback, as Tiny Chat's own questions are.
+	// Answered through the user's feedback, as Computah's own questions are.
 	request_user_input: askQuestionDisplay,
 };
 

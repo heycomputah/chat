@@ -22,7 +22,6 @@ import {
 	CaretDownIcon,
 	CaretLeftIcon,
 	CaretRightIcon,
-	CheckCircleIcon,
 	FloppyDiskIcon,
 	GraduationCapIcon,
 	PlusIcon,
@@ -30,7 +29,6 @@ import {
 	WarningCircleIcon,
 	WarningDiamondIcon,
 	WrenchIcon,
-	XCircleIcon,
 } from "@phosphor-icons/react";
 import { hashKey, useIsFetching } from "@tanstack/react-query";
 import { type ReactNode, useContext, useState } from "react";
@@ -64,6 +62,9 @@ import { read_files } from "#core/features/tool/tools/shell/read_files.ts";
 import type { Toolset } from "#core/features/tool/types/tool.ts";
 import { ToolUtils } from "#core/features/tool/utils/ToolUtils.ts";
 import { LogList } from "#gui/core/components/Console.tsx";
+import Requirement, {
+	requirementDetailStyle,
+} from "#gui/core/components/Requirement.tsx";
 import {
 	type CapabilitiesType,
 	useAppStore,
@@ -563,46 +564,6 @@ function ToolsetView({
 	});
 }
 
-function Requirement({
-	label,
-	found,
-	optional,
-	children,
-}: {
-	label: string;
-	found: boolean;
-	/** Missing it only limits what can be done, so it warns rather than fails. */
-	optional?: boolean;
-	children: ReactNode;
-}) {
-	return (
-		<Card withBorder padding="xs">
-			<Group wrap="nowrap" align="flex-start">
-				<Box pt={2} c={found ? "green" : optional ? "yellow" : "red"}>
-					{found ? (
-						<CheckCircleIcon size={16} />
-					) : optional ? (
-						<WarningCircleIcon size={16} />
-					) : (
-						<XCircleIcon size={16} />
-					)}
-				</Box>
-				<Stack gap={5} miw={0} flex={1}>
-					<Text size="xs">{label}</Text>
-					{children}
-				</Stack>
-			</Group>
-		</Card>
-	);
-}
-
-const pathStyle = {
-	fontFamily: "monospace",
-	overflow: "hidden",
-	textOverflow: "ellipsis",
-	whiteSpace: "nowrap",
-} as const;
-
 const SURFACE_DESCRIPTIONS: Record<ComputahSurface, string> = {
 	browser: "Drives a browser of its own, with its own sign-ins.",
 	terminal: "Runs interactive programs in tmux sessions you can attach to.",
@@ -681,7 +642,7 @@ function SurfaceView({ surface }: { surface: ComputahSurface }) {
 							found={requirement.found}
 							optional={requirement.optional}
 						>
-							<Text size="xs" c="dimmed" style={pathStyle}>
+							<Text size="xs" c="dimmed" style={requirementDetailStyle}>
 								{requirement.detail}
 							</Text>
 						</Requirement>

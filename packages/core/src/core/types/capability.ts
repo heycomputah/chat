@@ -13,7 +13,7 @@ import type {
 	TerminalRunResult,
 	TerminalStatus,
 	TerminalStep,
-} from "computah/schema";
+} from "@computah/tools/schema";
 import type { z } from "zod";
 import type { Enum } from "#core/core/services/PostgresService.ts";
 import type { zAgentContext } from "#core/features/agent/types/agent.ts";
@@ -271,9 +271,10 @@ export interface ShellCapability {
 }
 
 /**
- * What every computah surface answers the same way (`computah`'s controllers,
- * held by the host in `ComputahHostService`): what was found and whether it is
- * enough, installing what is missing, and the OS grants it still needs.
+ * What every computah tool surface answers the same way (`@computah/tools`'s
+ * controllers, held by the host in `ComputahHostService`): what was found
+ * and whether it is enough, installing what is missing, and the OS grants
+ * it still needs.
  */
 export interface SurfaceCapability<TStatus> {
 	/** `refresh` lets go of what was found and looks again. */

@@ -25,7 +25,7 @@ export const usePersistedPanels = ({
 			client.getStorage<Partial<Record<Panel, boolean>>>(STORAGE_KEY);
 		if (restore && stored) {
 			const { setPanel } = useLayoutStore.getState();
-			for (const panel of ["chats", "files"] as const)
+			for (const panel of ["chats", "sources"] as const)
 				if (typeof stored[panel] === "boolean") setPanel(panel, stored[panel]);
 		}
 		return useLayoutStore.subscribe(({ panels }, previous) => {

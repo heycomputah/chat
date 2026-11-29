@@ -84,8 +84,8 @@ export function createLogger({
 						const { inspect } = util;
 
 						const date = new Date().toISOString().split("T")[0];
-						const file = resolve(tmpdir(), `tiny-chat/${date}.log`);
-						mkdirSync(resolve(tmpdir(), "tiny-chat"), { recursive: true });
+						const file = resolve(tmpdir(), `computah/chat.${date}.log`);
+						mkdirSync(resolve(tmpdir(), "computah"), { recursive: true });
 						if (!silent && !existsSync(file))
 							original("⁝ Writing logs to:", file);
 

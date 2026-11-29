@@ -27,12 +27,12 @@ const subject = (value: string | undefined): ToolStatusPiece[] =>
 const within = (path: string | undefined): ToolStatusPiece[] =>
 	path ? ["in", { subject: PathUtils.name(path) }] : [];
 
-/** A to-do as Tiny Chat and the agents it runs report them. */
+/** A to-do as Computah and the agents it runs report them. */
 type Todo = { content?: string; status?: string } | undefined;
 
 /**
  * Helpers tools use to describe their calls in `ToolBlock`s. A kind of call
- * looks the same whoever makes it — Tiny Chat's own tools, or Claude Code's,
+ * looks the same whoever makes it — Computah's own tools, or Claude Code's,
  * Codex's and Cursor's — so calls of a kind are counted together.
  */
 export const ToolDisplayUtils = {

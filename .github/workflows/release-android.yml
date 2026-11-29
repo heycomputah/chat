@@ -103,8 +103,8 @@ jobs:
       # could replace the other's under its checksum.
       - name: Package APK
         run: |
-          mv apps/app/android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/Tiny.Chat_Android.apk"
-          mv apps/app/build/Tiny.Chat_Mobile.zip apps/app/build/mobile-update.json "$RUNNER_TEMP/"
+          mv apps/app/android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/Computah_Android.apk"
+          mv apps/app/build/Computah_Mobile.zip apps/app/build/mobile-update.json "$RUNNER_TEMP/"
 
       - name: Publish
         uses: ryangarber/rylease@v3
@@ -120,8 +120,8 @@ jobs:
             - uses: github/upload-release-assets
               with:
                 files:
-                  - '${{ runner.temp }}/Tiny.Chat_Android.apk'
-                  - '${{ runner.temp }}/Tiny.Chat_Mobile.zip'
+                  - '${{ runner.temp }}/Computah_Android.apk'
+                  - '${{ runner.temp }}/Computah_Mobile.zip'
                   - '${{ runner.temp }}/mobile-update.json'
                 dryRunArtifact: true
                 artifactName: android

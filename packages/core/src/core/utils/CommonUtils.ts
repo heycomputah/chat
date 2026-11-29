@@ -87,7 +87,6 @@ export const CommonUtils = {
 		api: "/@/api",
 		auth: "/@/auth",
 		mcp: "/@/mcp",
-		antigravity: "/@/antigravity",
 	},
 
 	/**

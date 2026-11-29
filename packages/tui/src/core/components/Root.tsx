@@ -1,10 +1,9 @@
 import {
-	ClipboardProvider,
-	ImageProvider,
+	Clipboard,
+	Image,
 	type ImageProviderProps,
 	Text,
-	type Theme,
-	ThemeProvider,
+	Theme,
 } from "better-ink-ui";
 import { Box, useApp, useInput } from "ink";
 import { type ReactNode, useContext, useMemo } from "react";
@@ -30,12 +29,13 @@ function UiTheme({ children }: { children: ReactNode }) {
 				...colorScheme,
 				scrollbar: "borderSubtle",
 				scrollbarActive: "border",
+				popover: "interior",
 			},
 			background: colorScheme.surface,
 		}),
 		[colorScheme],
 	);
-	return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+	return <Theme.Provider theme={theme}>{children}</Theme.Provider>;
 }
 
 /**
@@ -77,11 +77,11 @@ export default function Root({
 				<ErrorBoundary label="the app" fallback={AppFallback}>
 					{/* The system clipboard, where OSC 52 would need the terminal's
 				    permission — or tmux's `set-clipboard` — to reach it. */}
-					<ClipboardProvider copy={ClipboardService.copy}>
-						<ImageProvider {...images}>
+					<Clipboard.Provider copy={ClipboardService.copy}>
+						<Image.Provider {...images}>
 							<App />
-						</ImageProvider>
-					</ClipboardProvider>
+						</Image.Provider>
+					</Clipboard.Provider>
 				</ErrorBoundary>
 			</UiTheme>
 		</ThemeContextProvider>

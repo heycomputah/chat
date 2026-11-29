@@ -6,9 +6,7 @@ import {
 	zMobileUpdate,
 } from "#app/core/types/update.ts";
 import type { ClientRuntime } from "#gui/core/types/runtime.ts";
-
-/** Where every release's artifacts are uploaded, as the desktop app's are. */
-const releases = "https://github.com/ryangarber/tiny-chat/releases";
+import workspace from "../../../../../package.json" with { type: "json" };
 
 /** This build's release (`scripts/build.ts`); a dev build has none. */
 const release = import.meta.env.MOBILE_RELEASE
@@ -51,7 +49,7 @@ export const UpdateService = {
 		release && {
 			check: async () => {
 				const response = await CapacitorHttp.get({
-					url: `${releases}/latest/download/mobile-update.json`,
+					url: `${workspace.releases}/latest/download/mobile-update.json`,
 					responseType: "text",
 				});
 				// The latest release has yet to upload one.
@@ -84,7 +82,7 @@ export const UpdateService = {
 					try {
 						await LiveUpdate.downloadBundle({
 							bundleId,
-							url: `${releases}/download/${latest.version}/Tiny.Chat_Mobile.zip`,
+							url: `${workspace.releases}/download/${latest.version}/Computah_Mobile.zip`,
 							checksum: latest.checksum,
 						});
 					} finally {

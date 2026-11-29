@@ -1,6 +1,6 @@
 import { Entry } from "@napi-rs/keyring";
 
-const NAME = "tiny-chat";
+const NAME = "computah";
 let session: Entry | null = null;
 
 export const KeyringService = {

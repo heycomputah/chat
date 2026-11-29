@@ -1,5 +1,5 @@
+import type { InstallProgress } from "@computah/tools/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { InstallProgress } from "computah/schema";
 import { useContext, useState } from "react";
 import { ClientContext } from "#client/client.ts";
 import { nativeToolsQueryKey } from "#client/features/agent/hooks/useTools.ts";

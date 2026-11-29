@@ -160,7 +160,7 @@ export interface ToolDisplay<T extends ToolDefinition> {
 	/**
 	 * How text in the call's result is shown after `output`: as a `notice`
 	 * (truncation, a summary), as `prose` (a subagent's answer), or as code
-	 * (a command's output). Tiny Chat's own tools default to notices, since
+	 * (a command's output). Computah's own tools default to notices, since
 	 * their output says the rest; tools known only by name default to code.
 	 */
 	text?: "notice" | "prose" | { title?: string; terminal?: boolean };

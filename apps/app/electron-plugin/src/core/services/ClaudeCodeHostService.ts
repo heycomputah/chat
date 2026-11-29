@@ -1,7 +1,7 @@
 import {
 	type ClaudeCodeChannelMessage,
 	serveClaudeCodeHost,
-} from "@ryangarber/ai-sdk-providers/claude";
+} from "@computah/agents/claude";
 import type {
 	DesktopHandlers,
 	DesktopSend,

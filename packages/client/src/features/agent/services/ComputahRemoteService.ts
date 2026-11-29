@@ -1,4 +1,4 @@
-import type { InstallProgress } from "computah/schema";
+import type { InstallProgress } from "@computah/tools/schema";
 import {
 	type ClientComputah,
 	COMPUTAH_METHODS,

@@ -8,7 +8,6 @@ import { AuthService } from "#server/core/services/AuthService.ts";
 import { ActionRunnerService } from "#server/features/agent/services/ActionRunnerService.ts";
 import { DreamRunnerService } from "#server/features/agent/services/DreamRunnerService.ts";
 import { EmbeddingRunnerService } from "#server/features/embedding/services/EmbeddingRunnerService.ts";
-import { AntigravityService } from "#server/features/proxy/services/AntigravityService.ts";
 import { McpService } from "#server/features/proxy/services/McpService.ts";
 import { useEnv } from "../../../scripts/use-env.ts";
 
@@ -31,7 +30,7 @@ if (import.meta.main) {
 		);
 		res.setHeader(
 			"Access-Control-Allow-Headers",
-			"Content-Type, Transfer-Encoding, Authorization, X-Requested-With, Accept, tRPC-Accept, X-Antigravity-Account, X-Mcp-Url, Mcp-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name, Cache-Control, Last-Event-ID, X-Tiny-Chat-Instance",
+			"Content-Type, Transfer-Encoding, Authorization, X-Requested-With, Accept, tRPC-Accept, X-Mcp-Url, Mcp-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name, Cache-Control, Last-Event-ID, X-Computah-Instance",
 		);
 
 		if (req.method === "OPTIONS") {
@@ -46,8 +45,6 @@ if (import.meta.main) {
 			void AuthService.handle(req, res);
 		} else if (req.url?.startsWith(CommonUtils.endpoints.mcp as string)) {
 			void McpService.handle(req, res);
-		} else if (req.url?.startsWith(CommonUtils.endpoints.antigravity)) {
-			void AntigravityService.handle(req, res);
 		} else {
 			res.writeHead(200);
 			res.end(`${req.method} ${req.url} OK`);

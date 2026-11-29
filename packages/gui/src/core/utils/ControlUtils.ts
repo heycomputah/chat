@@ -64,7 +64,7 @@ export const ControlUtils = {
 		let prefix = filename?.split("/").at(-1);
 
 		if (!prefix?.includes("."))
-			prefix = `tiny-chat-${Temporal.Now.zonedDateTimeISO().toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}`;
+			prefix = `computah-${Temporal.Now.zonedDateTimeISO().toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}`;
 		else prefix = prefix.replace(/\.[A-Za-z0-9]+$/, "");
 
 		extension ??= FileTypeUtils.getExtension({ name: filename }) ?? "txt";

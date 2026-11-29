@@ -26,15 +26,14 @@ minimumReleaseAgeExclude:
   - "@afmize/*"
   - "@prisma/*"
   - "@ryangarber/*"
+  - "@computah/*"
   - prisma
   - better-ink-ui
   - better-auth-prisma-orm
   - prisma-orm-extension-zod
   - ink-nightly
-  - computah
   - legiscan-ts
   - markitdown-core
-  - "@ryangarber/ai-sdk-providers@0.1.7"
   - playwright-core@1.65.1
 peerDependencyRules:
   allowedVersions:
@@ -54,7 +53,7 @@ catalogs:
   react:
     "react": "^19.3.1"
     "react-dom": "^19.3.1"
-    "@types/react": ^19.3.1
+    "@types/react": ^19.3.3
     "@types/react-dom": "^19.3.0"
     "react-devtools-core": "^8.0.0"
     "babel-plugin-react-compiler": "^1.0.0"
@@ -66,19 +65,16 @@ catalogs:
     "prisma-orm-extension-zod": 0.3.3
     "better-auth-prisma-orm": 0.2.2
   ai:
-    "ai": ^7.0.181
-    "@ai-sdk/amazon-bedrock": ^5.0.147
-    "@ai-sdk/anthropic": ^4.0.108
-    "@ai-sdk/azure": ^4.0.131
-    "@ai-sdk/google": ^4.0.126
-    "@ai-sdk/openai": ^4.0.123
-    "@ai-sdk/openai-compatible": ^3.0.94
+    "ai": ^7.0.184
+    "@ai-sdk/amazon-bedrock": ^5.0.150
+    "@ai-sdk/anthropic": ^4.0.111
+    "@ai-sdk/azure": ^4.0.133
+    "@ai-sdk/google": ^4.0.128
+    "@ai-sdk/openai": ^4.0.125
+    "@ai-sdk/openai-compatible": ^3.0.96
     "@ai-sdk/provider": ^4.0.39
     "@anthropic-ai/sdk": ^1.14.0
-    "openai": ^7.64.0
+    "openai": ^7.65.0
     "voyage-ai-provider": "^5.0.0"
-    "@ryangarber/ai-sdk-providers": ^0.2.0
     "@afmize/node": "^1.1.0"
     "@afmize/capacitor": "^1.1.0"
-patchedDependencies:
-  '@capawesome/capacitor-electron@0.2.2': patches/@capawesome__capacitor-electron@0.2.2.patch

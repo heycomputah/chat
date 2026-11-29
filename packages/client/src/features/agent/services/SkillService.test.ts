@@ -21,7 +21,7 @@ const writeSkill = async (path: string, name = "example") => {
 };
 
 beforeEach(async () => {
-	root = await mkdtemp(join(tmpdir(), "tiny-chat-skills-"));
+	root = await mkdtemp(join(tmpdir(), "computah", "skills"));
 	home = join(root, "home");
 	project = join(root, "project");
 	await mkdir(project);

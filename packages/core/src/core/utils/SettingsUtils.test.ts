@@ -178,25 +178,37 @@ describe("SettingsUtils", () => {
 		);
 	});
 
-	it("prefers the folder most closely holding the launch directory", () => {
-		const paths = ["/elsewhere", "/repo", "/repo/sub"];
+	it("opens the project with a folder most closely holding the launch directory", () => {
+		const projects = [
+			{ id: "elsewhere", folders: ["/elsewhere"] },
+			{ id: "repo", folders: ["/other", "/repo"] },
+			{ id: "sub", folders: ["/repo/sub"] },
+			{ id: "again", folders: ["/repo"] },
+		];
+		const at = (cwd: string | null) =>
+			SettingsUtils.launchProject({ projects, cwd })?.id ?? null;
+		expect(at("/repo/sub/x")).toBe("sub");
+		// Both list /repo; "again" lists it first, as its primary.
+		expect(at("/repo/subway")).toBe("again");
+		expect(at("/repo")).toBe("again");
+		// On a full tie, the first project listed.
 		expect(
-			SettingsUtils.preferContaining({ paths, cwd: "/repo/sub/x" }),
-		).toEqual(["/repo/sub", "/elsewhere", "/repo"]);
-		expect(SettingsUtils.preferContaining({ paths, cwd: "/repo" })).toEqual([
-			"/repo",
-			"/elsewhere",
-			"/repo/sub",
-		]);
-		expect(SettingsUtils.preferContaining({ paths, cwd: "/tmp" })).toEqual(
-			paths,
-		);
+			SettingsUtils.launchProject({
+				projects: [
+					{ id: "newer", folders: ["/repo"] },
+					{ id: "older", folders: ["/repo"] },
+				],
+				cwd: "/repo",
+			})?.id,
+		).toBe("newer");
+		expect(at("/tmp")).toBeNull();
+		expect(at(null)).toBeNull();
 		expect(
-			SettingsUtils.preferContaining({
-				paths: ["C:\\repo"],
+			SettingsUtils.launchProject({
+				projects: [{ id: "win", folders: ["C:\\repo"] }],
 				cwd: "/c/repo/src",
 				toShellPath: () => "/c/repo",
-			}),
-		).toEqual(["C:\\repo"]);
+			})?.id,
+		).toBe("win");
 	});
 });

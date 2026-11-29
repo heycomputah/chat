@@ -118,9 +118,7 @@ export default function AccountDrawer({
 				{cloned ? (
 					<Text size="sm">Your other device is signed in.</Text>
 				) : cloning && !signedIn ? (
-					<Text size="sm">
-						Sign in to finish signing in to Tiny Chat on your other device.
-					</Text>
+					<Text size="sm">Continue signing in on your other device.</Text>
 				) : null}
 				{direct ? (
 					<>

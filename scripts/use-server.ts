@@ -66,7 +66,7 @@ export async function isServerNeeded(start: boolean | null | undefined) {
 // process is still using.
 const registryDir = join(
 	tmpdir(),
-	`tiny-chat-server-${process.env.VITE_SERVER_PORT}`,
+	`computah-server-${process.env.VITE_SERVER_PORT}`,
 );
 const usersDir = join(registryDir, "users");
 const serverFile = join(registryDir, "server");

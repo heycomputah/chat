@@ -1,4 +1,4 @@
-import { createLocalHost } from "@ryangarber/ai-sdk-providers/claude/local";
+import { createLocalHost } from "@computah/agents/claude/local";
 import { NodeShellService } from "#client/features/shell/services/NodeShellService.ts";
 
 /**

@@ -20,6 +20,7 @@ import { ChatEventService } from "#client/features/chat/services/ChatEventServic
 import { ChatService } from "#client/features/chat/services/ChatService.ts";
 import { WorkingDirectoryService } from "#client/features/chat/services/WorkingDirectoryService.ts";
 import type { ClientInput } from "#client/features/editor/services/ComposerService.ts";
+import type { ClientFfmpeg } from "#client/features/file/types/ffmpeg.ts";
 import type { ClientLaunch } from "#client/features/launch/types/launch.ts";
 import {
 	type HostShellPrimitives,
@@ -30,6 +31,7 @@ import type { zClientEnv, zProviderEnv } from "#core/core/types/env.ts";
 import { CodeUtils, type CodeWorker } from "#core/core/utils/CodeUtils.ts";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type { zUser } from "#core/features/data/types/user.ts";
+import { FileConvertService } from "#core/features/file/services/FileConvertService.ts";
 import type { ModelProvider } from "#core/features/provider/types/model.ts";
 import type {
 	ProviderState,
@@ -56,7 +58,7 @@ export type { ClientTransports };
 
 export type ClientShell = HostShellPrimitives;
 
-export type { ClientComputah, ClientLaunch };
+export type { ClientComputah, ClientFfmpeg, ClientLaunch };
 
 /**
  * Every host this runs in is a client, the CLI included. Query takes a runtime
@@ -79,6 +81,7 @@ export const createClient = ({
 	shell: primitives,
 	computah,
 	launch,
+	ffmpeg,
 	desktop,
 	highlighter,
 	queryClient = new QueryClient(),
@@ -103,12 +106,18 @@ export const createClient = ({
 	 * app over its main process.
 	 */
 	launch?: ClientLaunch;
+	/**
+	 * ffmpeg, for converting media a model can't read: the CLI's own, the
+	 * desktop app's over its main process. Without it, WebAssembly.
+	 */
+	ffmpeg?: ClientFfmpeg;
 	desktop?: boolean;
 	/** Starts the runtime's bundle of `HighlightWorker.ts`, where Shiki runs. */
 	highlighter?: () => CodeWorker;
 	queryClient?: QueryClient;
 }) => {
 	CodeUtils.setWorker(highlighter);
+	if (ffmpeg) FileConvertService.setFfmpeg(ffmpeg.ffmpeg);
 
 	const webUrl = env.DEV_HOST
 		? `http://${env.DEV_HOST}:${env.VITE_WEB_PORT}`
@@ -159,7 +168,7 @@ export const createClient = ({
 		const token = getToken();
 		return {
 			Authorization: token ? `Bearer ${token}` : undefined,
-			"X-Tiny-Chat-Instance": instance,
+			"X-Computah-Instance": instance,
 		};
 	};
 
@@ -184,7 +193,7 @@ export const createClient = ({
 										...(sent.Authorization && {
 											Authorization: sent.Authorization,
 										}),
-										"X-Tiny-Chat-Instance": sent["X-Tiny-Chat-Instance"],
+										"X-Computah-Instance": sent["X-Computah-Instance"],
 									},
 								}),
 						};
@@ -215,6 +224,7 @@ export const createClient = ({
 	const workingDirectory = WorkingDirectoryService.create({
 		shell,
 		activate: (selection) => api.chat.activate.mutate(selection),
+		projects: () => api.chat.getProjectFolders.query(),
 	});
 
 	const client = {
@@ -236,6 +246,7 @@ export const createClient = ({
 		shell,
 		computah,
 		launch,
+		ffmpeg,
 		desktop,
 	};
 

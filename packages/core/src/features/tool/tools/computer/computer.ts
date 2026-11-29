@@ -3,7 +3,7 @@ import {
 	zComputerStep,
 	zComputerWindow,
 	zStepResult,
-} from "computah/schema";
+} from "@computah/tools/schema";
 import { z } from "zod";
 import type { ComputerCapability } from "#core/core/types/capability.ts";
 import type {

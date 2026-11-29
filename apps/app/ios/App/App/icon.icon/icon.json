@@ -25,8 +25,8 @@
           ],
           "glass" : true,
           "hidden" : false,
-          "image-name" : "Tiny Chat Icon.png",
-          "name" : "Tiny Chat Icon",
+          "image-name" : "Computah Icon.png",
+          "name" : "Computah Icon",
           "opacity-specializations" : [
             {
               "appearance" : "dark",

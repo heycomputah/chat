@@ -16,8 +16,10 @@ module.exports = {
 		// The app's Linux app_id / WM_CLASS, so its windows match the
 		// `.desktop` entry (`linux.syncDesktopName`).
 		desktopName: `${workspace.productIdentifier}.desktop`,
-		homepage: workspace.repository.url.replace(".git", ""),
+		productName: workspace.productName,
 		description: workspace.description,
+		homepage: workspace.repository.url.replace(".git", ""),
+		author: workspace.author,
 	},
 	directories: {
 		output: "dist",
@@ -44,7 +46,7 @@ module.exports = {
 	asar: false,
 	// GitHub names an asset with a space for a dot, so none has one.
 	// biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's macros
-	artifactName: "Tiny.Chat-${version}-${os}-${arch}.${ext}",
+	artifactName: "Computah-${version}-${os}-${arch}.${ext}",
 	// A sign-in in the browser returns here (`CommonUtils.nativeAuthCallbackUrl`).
 	protocols: [
 		{ name: workspace.productName, schemes: [workspace.productScheme] },
@@ -53,14 +55,14 @@ module.exports = {
 	// latest one's are the update.
 	publish: {
 		provider: "generic",
-		url: "https://github.com/ryangarber/tiny-chat/releases/latest/download",
+		url: `${workspace.releases}/latest/download`,
 	},
 	mac: {
 		icon: "assets/icon.png",
 		category: "public.app-category.productivity",
 		// The updater installs from the zip.
 		target: ["dmg", "zip"],
-		// With the identity named in `CSC_NAME` (self-signed "Tiny Chat Code
+		// With the identity named in `CSC_NAME` (self-signed "Computah Code
 		// Signing" is enough), so macOS's privacy grants (Accessibility, Screen
 		// Recording) match the app, and keep matching after an update.
 		// Otherwise ad hoc, which Apple silicon needs to run it at all.
@@ -79,6 +81,6 @@ module.exports = {
 		category: "Utility",
 		target: ["AppImage", "deb", "rpm"],
 		syncDesktopName: true,
-		maintainer: "Ryan Garber <ryanmichaelgarber@gmail.com>",
+		maintainer: workspace.author,
 	},
 };

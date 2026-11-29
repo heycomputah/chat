@@ -6,7 +6,7 @@ import type {
 	Permission,
 	Requirement,
 	TerminalStatus,
-} from "computah/schema";
+} from "@computah/tools/schema";
 import type { ComputahSurface } from "#client/features/agent/types/computah.ts";
 
 /** One thing a surface needs, found or not. */
@@ -169,6 +169,7 @@ const CURSOR_REASONS: Record<
 	disabled: "turned off",
 	"not-installed": "needs the Cua Driver app",
 	"not-running": "Cua Driver could not be started",
+	outdated: "Cua Driver is out of date · install it again to update",
 	permissions: "Cua Driver is missing permissions",
 	unsupported: "not supported here",
 };
@@ -191,12 +192,18 @@ const computer = (status: ComputerStatus): SurfaceReport => {
 	const missing = grants.some(
 		(permission) => permission.owner === "host" && !permission.granted,
 	);
+	// Missing, or too old to speak to: installing again replaces it.
+	const outdated = macos && status.cursor.reason === "outdated";
 	const installable =
-		macos && !status.app.found && status.app.installable !== false;
+		macos &&
+		(!status.app.found || outdated) &&
+		status.app.installable !== false;
 	const mode = status.mode && MODES[status.mode];
 	const notes = [
 		installable && status.mode === "in-process"
-			? "The on-screen cursor is unavailable until the Cua Driver app is installed."
+			? outdated
+				? "The on-screen cursor is unavailable until the Cua Driver app is updated."
+				: "The on-screen cursor is unavailable until the Cua Driver app is installed."
 			: "",
 		macos && missing
 			? "macOS applies a new grant once the app (or the terminal running it) restarts."

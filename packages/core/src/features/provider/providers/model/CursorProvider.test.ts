@@ -1,7 +1,4 @@
-import type {
-	CursorHost,
-	CursorStatus,
-} from "@ryangarber/ai-sdk-providers/cursor";
+import type { CursorHost, CursorStatus } from "@computah/agents/cursor";
 import type { TextStreamPart } from "ai";
 import { createCursorProvider } from "#core/features/provider/providers/model/CursorProvider.ts";
 import { mockConfig, mockUser } from "#core/tests.ts";
@@ -203,7 +200,7 @@ describe("CursorProvider", () => {
 		]);
 	});
 
-	it("reads native results as their Tiny Chat counterparts return them", () => {
+	it("reads native results as their Computah counterparts return them", () => {
 		const output = (toolName: string, value: unknown) =>
 			(
 				transform({

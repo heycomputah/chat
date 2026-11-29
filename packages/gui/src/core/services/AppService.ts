@@ -47,7 +47,7 @@ export const AppService = {
 		const { setPanel } = useLayoutStore.getState();
 
 		if (!currentModal) {
-			setPanel("files", false);
+			setPanel("sources", false);
 			return true;
 		}
 

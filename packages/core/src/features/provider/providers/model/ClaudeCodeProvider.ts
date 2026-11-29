@@ -6,7 +6,7 @@ import {
 	type ClaudeCodeSubagentProgress,
 	type ClaudeCodeToolOutput,
 	createClaudeCode,
-} from "@ryangarber/ai-sdk-providers/claude";
+} from "@computah/agents/claude";
 import type { Tool as SdkTool, TextStreamPart } from "ai";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import { SettingsUtils } from "#core/core/utils/SettingsUtils.ts";
@@ -109,7 +109,7 @@ const parseJson = (value: string) => {
 	}
 };
 
-/** What one of Claude Code's own tools returned, as Tiny Chat's parts. */
+/** What one of Claude Code's own tools returned, as Computah's parts. */
 const toParts = (output: unknown): zDataSimplePart[] => {
 	const id = () => CommonUtils.getRandomId();
 	if (typeof output === "string")
@@ -187,7 +187,7 @@ const metadataOf = (event: unknown) =>
 		?.providerMetadata?.[KEY];
 
 /**
- * Claude Code's `AskUserQuestion`, answered as Tiny Chat's own questions are:
+ * Claude Code's `AskUserQuestion`, answered as Computah's own questions are:
  * the user fills in its fields, and Claude Code reads the answers.
  */
 const askUserQuestion = {
@@ -206,8 +206,8 @@ const askUserQuestion = {
  * Claude Code on the user's own subscription, through their installed and
  * signed-in `claude`, as a model: one step of its own agent loop at a time,
  * picked up again from its session with the next. Its own tools and prompt,
- * and Tiny Chat's tools over MCP, are each switched on or off; its own run
- * through its permission flow, answered in Tiny Chat. The host runs `claude`:
+ * and Computah's tools over MCP, are each switched on or off; its own run
+ * through its permission flow, answered in Computah. The host runs `claude`:
  * in this process, or another one over a channel.
  */
 export const createClaudeCodeProvider = (
@@ -330,8 +330,8 @@ export const createClaudeCodeProvider = (
 		},
 
 		/**
-		 * `native-mode` is Tiny Chat's: off, Claude Code runs bare, with only
-		 * Tiny Chat's prompt and tools; on, with its own prompt, tools and setup,
+		 * `native-mode` is Computah's: off, Claude Code runs bare, with only
+		 * Computah's prompt and tools; on, with its own prompt, tools and setup,
 		 * its tools asking for approval as the mode says.
 		 */
 		getSdkOptions({ user, config, context, folders }) {
@@ -386,7 +386,7 @@ export const createClaudeCodeProvider = (
 				: {};
 		},
 
-		/** Natively, its own tools run without Tiny Chat. */
+		/** Natively, its own tools run without Computah. */
 		runsTools({ config }) {
 			return isNative(config);
 		},
@@ -396,16 +396,14 @@ export const createClaudeCodeProvider = (
 		},
 
 		async getPartTransformed({ part }) {
-			// What Claude Code told Tiny Chat, it already knows.
+			// What Claude Code told Computah, it already knows.
 			if (part.type === "interjection" && part.signature?.model === NAME)
 				return [];
 			if (part.type !== "file") return undefined;
-			return [
-				await ModelProviderUtils.getPartTransformed({
-					part,
-					supportedFileTypes: SUPPORTED_FILES,
-				}),
-			];
+			return await ModelProviderUtils.getPartTransformed({
+				part,
+				formats: SUPPORTED_FILES,
+			});
 		},
 
 		getPartSignature({ event }) {
@@ -444,7 +442,7 @@ export const createClaudeCodeProvider = (
 	};
 };
 
-/** Claude Code's own events, as Tiny Chat's; undefined for any other. */
+/** Claude Code's own events, as Computah's; undefined for any other. */
 const readEvent = (event: TextStreamPart<any>): zAgentEvent[] | undefined => {
 	const metadata = metadataOf(event);
 	const signature =
@@ -487,7 +485,7 @@ const readEvent = (event: TextStreamPart<any>): zAgentEvent[] | undefined => {
 	}
 
 	if (event.type === "custom") {
-		// Work in the background ended, as Tiny Chat's own background calls do:
+		// Work in the background ended, as Computah's own background calls do:
 		// a subagent with its report, a shell with what it printed.
 		if (event.kind === "claude-code.task-notification" && metadata?.toolCallId)
 			return [

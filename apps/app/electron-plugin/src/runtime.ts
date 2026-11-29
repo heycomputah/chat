@@ -4,24 +4,24 @@ import {
 	createEventStream,
 } from "@afmize/node";
 import { registerPlugin } from "@capacitor/core";
+import {
+	type ClaudeCodeChannelMessage,
+	connectClaudeCodeHost,
+} from "@computah/agents/claude";
+import {
+	type CodexChannelMessage,
+	connectCodexHost,
+} from "@computah/agents/codex";
+import {
+	type CursorChannelMessage,
+	connectCursorHost,
+} from "@computah/agents/cursor";
+import type { InstallProgress } from "@computah/tools/schema";
 import type {
 	JSONRPCMessage,
 	Transport,
 	TransportSendOptions,
 } from "@modelcontextprotocol/client";
-import {
-	type ClaudeCodeChannelMessage,
-	connectClaudeCodeHost,
-} from "@ryangarber/ai-sdk-providers/claude";
-import {
-	type CodexChannelMessage,
-	connectCodexHost,
-} from "@ryangarber/ai-sdk-providers/codex";
-import {
-	type CursorChannelMessage,
-	connectCursorHost,
-} from "@ryangarber/ai-sdk-providers/cursor";
-import type { InstallProgress } from "computah/schema";
 import {
 	DESKTOP_PLUGIN,
 	type DesktopPlugin,
@@ -29,6 +29,7 @@ import {
 } from "#app-electron-plugin/core/types/plugin.ts";
 import { ComputahRemoteService } from "#client/features/agent/services/ComputahRemoteService.ts";
 import { ChatService } from "#client/features/chat/services/ChatService.ts";
+import { FfmpegRemoteService } from "#client/features/file/services/FfmpegRemoteService.ts";
 import { LaunchRemoteService } from "#client/features/launch/services/LaunchRemoteService.ts";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import { FileUtils } from "#core/features/file/utils/FileUtils.ts";
@@ -56,6 +57,10 @@ const cursorListeners = new Set<(message: CursorChannelMessage) => void>();
 let updateListener: ((fraction: number) => void) | undefined;
 /** Install progress from the main process's computah, for the call it belongs to. */
 let computahProgress:
+	| ((_: { id: string; progress: InstallProgress }) => void)
+	| undefined;
+/** Install progress from the main process's ffmpeg, for the call it belongs to. */
+let ffmpegProgress:
 	| ((_: { id: string; progress: InstallProgress }) => void)
 	| undefined;
 
@@ -99,6 +104,9 @@ function connect(): DesktopPlugin {
 	});
 	void desktop.addListener("computahProgress", (payload) =>
 		computahProgress?.(payload),
+	);
+	void desktop.addListener("ffmpegProgress", (payload) =>
+		ffmpegProgress?.(payload),
 	);
 	void desktop.addListener("updateProgress", ({ fraction }) =>
 		updateListener?.(fraction),
@@ -162,6 +170,12 @@ function create(desktop: DesktopPlugin): DesktopRuntime {
 		abort: (request) => desktop.computahAbort(request),
 	});
 	computahProgress = remote.progress;
+
+	// The machine's ffmpeg runs in the main process; WebAssembly here without it.
+	const ffmpeg = FfmpegRemoteService.create({
+		call: (request) => desktop.ffmpeg(request),
+	});
+	ffmpegProgress = ffmpeg.progress;
 
 	// afmize runs in the main process (`AfmHostService`); this reaches it.
 	const afmize: AfmizeClient = {
@@ -291,6 +305,7 @@ function create(desktop: DesktopPlugin): DesktopRuntime {
 				}),
 		},
 		computah: remote.computah,
+		ffmpeg: ffmpeg.ffmpeg,
 		launch: LaunchRemoteService.create({
 			call: (request) => desktop.launch(request),
 		}),

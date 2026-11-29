@@ -199,7 +199,7 @@ export const useCommand = () => {
 	const { getCommands } = useCommands({
 		onOpenSettings: () => AppService.openSettings(),
 		onOpenChats: () => AppService.openSidebar(),
-		onOpenFiles: () => useLayoutStore.getState().setPanel("files", true),
+		onOpenSources: () => useLayoutStore.getState().setPanel("sources", true),
 		onOpenProjects: () => AppService.openSidebar(),
 		onOpenConfig: () => AppService.openConfig(),
 		onOpenUploads: () => AppService.openUploads("attachment"),

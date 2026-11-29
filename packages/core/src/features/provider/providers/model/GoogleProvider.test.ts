@@ -88,7 +88,8 @@ describe("GoogleProvider", () => {
 								type: "file",
 								name: "file.exe",
 								mime: "application/octet-stream",
-								data: "",
+								// Bytes that are neither text, media nor a document.
+								data: "AAEC/w==",
 							},
 							{
 								id: "id",
@@ -117,7 +118,7 @@ describe("GoogleProvider", () => {
 		const content = transformed[0].content[0].output.value;
 
 		expect.assert(content[0].type === "text");
-		expect(content[0].text).toContain("Unsupported");
+		expect(content[0].text).toContain("could not be converted");
 
 		expect.assert(content[1].type === "file");
 		expect(content[1].mediaType).toBe("image/png");

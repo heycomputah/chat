@@ -96,12 +96,12 @@ function topPanel({
 			open: true,
 			commit: (open) => useLayoutStore.getState().setPanel("chats", open),
 		};
-	if (panels.files && aside)
+	if (panels.sources && aside)
 		return {
 			element: aside,
 			side: -1,
 			open: true,
-			commit: (open) => useLayoutStore.getState().setPanel("files", open),
+			commit: (open) => useLayoutStore.getState().setPanel("sources", open),
 		};
 	// Nothing is open: the swipe's direction picks what it opens.
 	return undefined;
@@ -182,7 +182,7 @@ export function usePanelSwipe({
 							commit: (open) =>
 								dx > 0
 									? useLayoutStore.getState().setPanel("chats", open)
-									: useLayoutStore.getState().setPanel("files", open),
+									: useLayoutStore.getState().setPanel("sources", open),
 						};
 				}
 				// Only a swipe toward closing moves an open panel.

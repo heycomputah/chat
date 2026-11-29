@@ -1,12 +1,7 @@
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-
-const which = (program: string) =>
-	(process.env.PATH ?? "")
-		.split(delimiter)
-		.some((dir) => dir && existsSync(join(dir, program)));
+import { ProcessUtils } from "#tui/core/utils/ProcessUtils.ts";
 
 const isWsl = (() => {
 	if (process.platform !== "linux") return false;
@@ -38,7 +33,7 @@ const commands = (target: string): string[][] => {
 		// Windows' own apps, since WSLg rarely has a viewer of its own installed.
 		const path = target.startsWith("file:") ? fileURLToPath(target) : null;
 		return [
-			...(which("wslview") ? [["wslview", path ?? target]] : []),
+			...(ProcessUtils.which("wslview") ? [["wslview", path ?? target]] : []),
 			...(path
 				? [["sh", "-c", 'explorer.exe "$(wslpath -w "$1")"', "sh", path]]
 				: [["explorer.exe", target]]),

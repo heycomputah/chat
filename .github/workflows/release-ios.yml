@@ -109,8 +109,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/Payload"
           cp -r "$APP_PATH" "$RUNNER_TEMP/Payload/"
           cd "$RUNNER_TEMP"
-          zip -9 -r "Tiny.Chat_iOS.ipa" Payload/
-          echo "IPA size: $(du -sh Tiny.Chat_iOS.ipa | cut -f1)"
+          zip -9 -r "Computah_iOS.ipa" Payload/
+          echo "IPA size: $(du -sh Computah_iOS.ipa | cut -f1)"
 
       - name: Publish
         uses: ryangarber/rylease@v3
@@ -126,6 +126,6 @@ jobs:
             - uses: github/upload-release-assets
               with:
                 files:
-                  - '${{ runner.temp }}/Tiny.Chat_iOS.ipa'
+                  - '${{ runner.temp }}/Computah_iOS.ipa'
                 dryRunArtifact: true
                 artifactName: ios

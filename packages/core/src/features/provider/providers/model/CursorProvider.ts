@@ -5,7 +5,7 @@ import {
 	type CursorProvider as CursorSdk,
 	type CursorSubagentProgress,
 	createCursor,
-} from "@ryangarber/ai-sdk-providers/cursor";
+} from "@computah/agents/cursor";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type {
 	zData,
@@ -144,7 +144,7 @@ const toGrep = (result: any): zDataSimplePart[] => {
 };
 
 /**
- * What one of Cursor's own tools returned, as the matching Tiny Chat tool
+ * What one of Cursor's own tools returned, as the matching Computah tool
  * would put it: a command's output, a file's text, paths and matches.
  */
 const toOutput = (name: string, output: unknown): zDataSimplePart[] => {
@@ -258,7 +258,7 @@ const toData = ({ messages }: CursorSubagentProgress): zData =>
 				],
 	);
 
-/** Cursor's local agent, with Tiny Chat's tools and an optional native tool set. */
+/** Cursor's local agent, with Computah's tools and an optional native tool set. */
 export const createCursorProvider = (
 	host: CursorHost | (() => CursorHost | Promise<CursorHost>),
 	signIn?: () => Promise<void>,
@@ -345,7 +345,7 @@ export const createCursorProvider = (
 				cwd,
 				additionalDirectories,
 				// Custom system prompts require account access in Cursor. Keep its
-				// base prompt and add Tiny Chat's instructions in either mode.
+				// base prompt and add Computah's instructions in either mode.
 				systemPromptPreset: "cursor",
 				builtinTools: native ? "cursor" : [],
 				settingSources: native ? ["all"] : [],
@@ -367,12 +367,10 @@ export const createCursorProvider = (
 			if (part.type === "interjection" && part.signature?.model === NAME)
 				return [];
 			if (part.type !== "file") return undefined;
-			return [
-				await ModelProviderUtils.getPartTransformed({
-					part,
-					supportedFileTypes: SUPPORTED_FILES,
-				}),
-			];
+			return await ModelProviderUtils.getPartTransformed({
+				part,
+				formats: SUPPORTED_FILES,
+			});
 		},
 		getPartSignature: ({ event }) => signatureOf(event),
 		getPartSignatureReturn: ({ part }) =>

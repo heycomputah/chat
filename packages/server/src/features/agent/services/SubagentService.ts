@@ -5,6 +5,7 @@ import type { SubagentState } from "#core/features/data/types/subagent.ts";
 import type { zUser } from "#core/features/data/types/user.ts";
 import { MessageService } from "#server/features/message/services/MessageService.ts";
 
+import { UsageService } from "#server/features/user/services/UsageService.ts";
 export const SubagentService = {
 	/** The runs kept with these messages, each once. */
 	getSubagents: async ({
@@ -59,6 +60,16 @@ export const SubagentService = {
 		const query = globalThis.db.orm.public.Subagent.where({
 			partId: part,
 			userId: user.id,
+		});
+		await UsageService.assertCanStore({
+			user,
+			bytes: async () => {
+				const before = await query.select("data", "metadata").first();
+				return (
+					UsageService.getJsonBytes(data, metadata) -
+					(before ? UsageService.getJsonBytes(before.data, before.metadata) : 0)
+				);
+			},
 		});
 		const updated = await query.update({ data, metadata });
 		if (updated) return updated;

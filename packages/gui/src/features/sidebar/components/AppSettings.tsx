@@ -16,6 +16,7 @@ import { ThemeUtils } from "#core/core/utils/ThemeUtils.ts";
 import { zConfig } from "#core/features/data/types/message.ts";
 import { ModelMultiSelect } from "#gui/core/components/ModelSelect.tsx";
 import { StyleUtils } from "#gui/core/utils/StyleUtils.ts";
+import FfmpegSettings from "#gui/features/sidebar/components/FfmpegSettings.tsx";
 
 export default function AppSettings() {
 	const { theme, setTheme, codeTheme, setCodeTheme } = useThemes();
@@ -148,6 +149,8 @@ export default function AppSettings() {
 					/>
 				</Tooltip>
 			</Stack>
+			<Space />
+			<FfmpegSettings />
 		</Stack>
 	);
 }

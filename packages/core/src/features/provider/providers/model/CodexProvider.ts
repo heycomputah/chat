@@ -5,7 +5,7 @@ import {
 	type CodexStatus,
 	type CodexSubagentProgress,
 	createCodex,
-} from "@ryangarber/ai-sdk-providers/codex";
+} from "@computah/agents/codex";
 import type { Tool as SdkTool, TextStreamPart } from "ai";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import { SettingsUtils } from "#core/core/utils/SettingsUtils.ts";
@@ -112,7 +112,7 @@ const image = (url: string): zDataSimplePart[] => {
 		: text(url);
 };
 
-/** What one of Codex's own tools returned, as Tiny Chat's parts. */
+/** What one of Codex's own tools returned, as Computah's parts. */
 const toParts = (output: unknown): zDataSimplePart[] => {
 	if (output === undefined || output === null) return [];
 	if (typeof output === "string") return text(output);
@@ -195,7 +195,7 @@ const metadataOf = (event: unknown) =>
 		?.providerMetadata?.[KEY];
 
 /**
- * Codex's `request_user_input`, answered as Tiny Chat's own questions are:
+ * Codex's `request_user_input`, answered as Computah's own questions are:
  * the user fills in its fields, and Codex reads the answers by question.
  */
 const requestUserInput = {
@@ -214,8 +214,8 @@ const requestUserInput = {
  * Codex on the user's own ChatGPT plan, through their installed and
  * signed-in `codex`, as a model: one call of its own agent loop at a time,
  * picked up again from its thread with the next. Its own tools and prompt,
- * and Tiny Chat's tools, are each switched on or off; its own run in its
- * sandbox and ask for approval in Tiny Chat. The host runs `codex`: in this
+ * and Computah's tools, are each switched on or off; its own run in its
+ * sandbox and ask for approval in Computah. The host runs `codex`: in this
  * process, or another one over a channel.
  */
 export const createCodexProvider = (
@@ -328,9 +328,9 @@ export const createCodexProvider = (
 		},
 
 		/**
-		 * `native-mode` is Tiny Chat's: off, Codex runs bare, with only Tiny
-		 * Chat's prompt and tools, unable to write; otherwise with its own
-		 * prompt, tools and setup, its sandbox and approvals as the mode says.
+		 * `native-mode` is Computah's: off, Codex runs bare, with only Computah's
+		 * prompt and tools, unable to write; otherwise with its own prompt,
+		 * tools and setup, its sandbox and approvals as the mode says.
 		 */
 		getSdkOptions({ user, config, context, folders }) {
 			const model = getModel(config.model);
@@ -370,7 +370,7 @@ export const createCodexProvider = (
 				: {};
 		},
 
-		/** Natively, its own tools run without Tiny Chat. */
+		/** Natively, its own tools run without Computah. */
 		runsTools({ config }) {
 			return isNative(config);
 		},
@@ -380,16 +380,14 @@ export const createCodexProvider = (
 		},
 
 		async getPartTransformed({ part }) {
-			// What Codex told Tiny Chat, it already knows.
+			// What Codex told Computah, it already knows.
 			if (part.type === "interjection" && part.signature?.model === NAME)
 				return [];
 			if (part.type !== "file") return undefined;
-			return [
-				await ModelProviderUtils.getPartTransformed({
-					part,
-					supportedFileTypes: SUPPORTED_FILES,
-				}),
-			];
+			return await ModelProviderUtils.getPartTransformed({
+				part,
+				formats: SUPPORTED_FILES,
+			});
 		},
 
 		getPartSignature({ event }) {
@@ -428,7 +426,7 @@ export const createCodexProvider = (
 	};
 };
 
-/** Codex's own events, as Tiny Chat's; undefined for any other. */
+/** Codex's own events, as Computah's; undefined for any other. */
 const readEvent = (event: TextStreamPart<any>): zAgentEvent[] | undefined => {
 	const metadata = metadataOf(event);
 	const signature =

@@ -42,25 +42,24 @@ describe("WorkingDirectoryService", () => {
 		await rm(root, { recursive: true, force: true });
 	});
 
-	it("prefers a project containing the launch directory and skips unavailable folders", async () => {
+	it("starts in the first available folder, keeping folder order", async () => {
 		useChatStore.getState().open("chat");
 		directory = WorkingDirectoryService.create({
 			shell,
 			activate: async () => ({
 				id: "chat",
-				projectCandidates: [
+				candidates: [
 					join(root, "missing"),
 					join(root, "other"),
 					join(root, "project"),
 				],
-				candidates: [join(root, "project"), join(root, "other")],
 			}),
 		});
 		await directory.ready();
-		expect(cwd).toBe(join(root, "project"));
+		expect(cwd).toBe(join(root, "other"));
 		expect(await directory.folders()).toEqual([
-			join(root, "project"),
 			join(root, "other"),
+			join(root, "project"),
 		]);
 		expect(await directory.origin()).toBe(join(root, "project", "nested"));
 		useChatStore.getState().start(null);
@@ -69,13 +68,56 @@ describe("WorkingDirectoryService", () => {
 		expect(await directory.folders()).toEqual([]);
 	});
 
+	it("opens the project launched inside, starting in its primary folder", async () => {
+		const activate = vi.fn(
+			async ({ projectId }: { projectId: string | null }) => ({
+				id: projectId,
+				candidates: [join(root, "other"), join(root, "project")],
+			}),
+		);
+		directory = WorkingDirectoryService.create({
+			shell,
+			activate,
+			projects: async () => [
+				{ id: "unrelated", title: "U", folders: [join(root, "missing")] },
+				{
+					id: "launched",
+					title: "L",
+					folders: [join(root, "other"), join(root, "project")],
+				},
+			],
+		});
+		await directory.ready();
+		expect(useChatStore.getState().active.project).toEqual({
+			id: "launched",
+			title: "L",
+		});
+		expect(activate).toHaveBeenLastCalledWith({
+			chatId: null,
+			projectId: "launched",
+		});
+		expect(cwd).toBe(join(root, "other"));
+	});
+
+	it("leaves a chat opened before the launch project is found", async () => {
+		useChatStore.getState().open("chat");
+		directory = WorkingDirectoryService.create({
+			shell,
+			activate: async () => ({ id: "chat", candidates: [] }),
+			projects: async () => [
+				{ id: "launched", title: "L", folders: [join(root, "project")] },
+			],
+		});
+		await directory.ready();
+		expect(useChatStore.getState().active.chatId).toBe("chat");
+	});
+
 	it("resolves relative folders from the launch directory, never the preceding candidate", async () => {
 		useChatStore.getState().open("chat");
 		directory = WorkingDirectoryService.create({
 			shell,
 			activate: async () => ({
 				id: "chat",
-				projectCandidates: [],
 				candidates: ["..", "../../other", "missing"],
 			}),
 		});
@@ -97,7 +139,6 @@ describe("WorkingDirectoryService", () => {
 					return {
 						id: chatId,
 						candidates: [join(root, "other")],
-						projectCandidates: [],
 					};
 				},
 			});
@@ -119,7 +160,6 @@ describe("WorkingDirectoryService", () => {
 		const activate = vi.fn(async () => ({
 			id: "chat",
 			candidates: ["/remote"],
-			projectCandidates: [],
 		}));
 		directory = WorkingDirectoryService.create({ activate });
 		await directory.ready();

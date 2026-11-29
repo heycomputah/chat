@@ -1,7 +1,7 @@
 import {
 	type CursorChannelMessage,
 	serveCursorHost,
-} from "@ryangarber/ai-sdk-providers/cursor";
+} from "@computah/agents/cursor";
 import type {
 	DesktopHandlers,
 	DesktopSend,

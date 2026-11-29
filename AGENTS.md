@@ -1,6 +1,6 @@
-# AGENTS.md (tiny-chat)
+# AGENTS.md
 
-Tiny Chat is one chat app — web, desktop, mobile, and CLI. Agentic coding should be state of the art, but the same
+Computah (computah-chat) is one chat app — web, desktop, mobile, and CLI. Agentic coding should be state of the art, but the same
 surfaces, tools, and data model must stay equally good for a non-coding conversation. Do not add a "code mode", a
 separate coding agent or prompt, or features that only make sense inside a repo.
 

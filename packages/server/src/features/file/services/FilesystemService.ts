@@ -13,6 +13,7 @@ import {
 	PathUtils,
 } from "#core/features/file/utils/PathUtils.ts";
 
+import { UsageService } from "#server/features/user/services/UsageService.ts";
 /**
  * The virtual filesystem behind the file tools and the virtual Bash
  * environment, laid out as three trees below one root:
@@ -299,6 +300,17 @@ export class FilesystemService implements IFileSystem {
 
 		const { exact } = this.locate(["chat", this.chat, ...path]);
 		const id = exact?.file ?? CommonUtils.getRandomId();
+		const replaced = exact?.file;
+		await UsageService.assertCanStore({
+			user: this.user,
+			bytes: async () => {
+				if (!replaced) return data.byteLength;
+				const row = await globalThis.db.orm.public.File.where({ id: replaced })
+					.select("data")
+					.first();
+				return data.byteLength - (row?.data.byteLength ?? 0);
+			},
+		});
 
 		const file = {
 			path,

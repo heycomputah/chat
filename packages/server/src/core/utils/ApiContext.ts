@@ -30,6 +30,6 @@ export const ApiContext = async ({
 };
 
 /** Names the client instance a call comes from. */
-ApiContext.instanceHeader = "x-tiny-chat-instance" as const;
+ApiContext.instanceHeader = "x-computah-instance" as const;
 
 export type ApiContext = Awaited<ReturnType<typeof ApiContext>>;

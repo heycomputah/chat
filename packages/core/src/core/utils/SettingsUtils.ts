@@ -47,26 +47,35 @@ export const SettingsUtils = {
 	},
 
 	/**
-	 * `paths` with the one holding `cwd` most closely moved to the front: a
-	 * runtime launched inside a folder starts there. `toShellPath` spells a
-	 * folder the way `cwd` is spelled.
+	 * The project a runtime launched in `cwd` opens: the one with a folder
+	 * holding it most closely, then the one listing that folder highest, then
+	 * the first listed. `toShellPath` spells a folder the way `cwd` is spelled.
 	 */
-	preferContaining: ({
-		paths,
+	launchProject: <T extends { folders: string[] }>({
+		projects,
 		cwd,
 		toShellPath = (path) => path,
 	}: {
-		paths: string[];
+		projects: T[];
 		cwd?: string | null;
 		toShellPath?: (path: string) => string;
-	}): string[] => {
-		if (!cwd) return paths;
-		const match = paths
-			.filter((path) =>
-				SettingsUtils.contains({ folder: toShellPath(path), path: cwd }),
-			)
-			.sort((a, b) => toShellPath(b).length - toShellPath(a).length)[0];
-		return match ? [match, ...paths.filter((path) => path !== match)] : paths;
+	}): T | null => {
+		if (!cwd) return null;
+		let best: { project: T; length: number; index: number } | null = null;
+		for (const project of projects) {
+			for (const [index, path] of project.folders.entries()) {
+				const folder = toShellPath(path);
+				if (!SettingsUtils.contains({ folder, path: cwd })) continue;
+				const { length } = folder;
+				if (
+					!best ||
+					length > best.length ||
+					(length === best.length && index < best.index)
+				)
+					best = { project, length, index };
+			}
+		}
+		return best?.project ?? null;
 	},
 
 	/**

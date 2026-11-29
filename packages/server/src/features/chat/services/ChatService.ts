@@ -248,10 +248,28 @@ export const ChatService = {
 		return {
 			id: row?.id ?? null,
 			candidates: SettingsUtils.primaryCandidates(user, row),
-			// A runtime launched inside one of these starts there instead.
-			projectCandidates: SettingsUtils.primaryCandidates(null, row),
 			folders,
 		};
+	},
+
+	/**
+	 * The user's projects that have folders, as the project list orders them:
+	 * a runtime launched inside one opens it.
+	 */
+	getProjectFolders: async ({ user }: { user: zUser }) => {
+		const rows = await globalThis.db.orm.public.Project.where({
+			userId: user.id,
+		})
+			.select("id", "title", "settings")
+			.orderBy((f) => f.createdAt.desc())
+			.all();
+		return rows
+			.map((row) => ({
+				id: row.id,
+				title: row.title ?? null,
+				folders: SettingsUtils.primaryCandidates(null, row),
+			}))
+			.filter((project) => project.folders.length);
 	},
 
 	updateProject: async ({

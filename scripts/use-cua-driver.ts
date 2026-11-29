@@ -11,11 +11,12 @@ import { fileURLToPath } from "node:url";
 import type { BunPlugin } from "bun";
 
 /**
- * The Cua Driver SDK (computah's computer driver) finds its native library by
- * resolving `@trycua/cua-driver-<platform>` from its own file. A bundle moves
- * that file away from `node_modules`, so a build has to bring the library
- * along: the desktop copies the package beside its bundle, where that same
- * lookup finds it, and the CLI embeds it (see {@link cuaDriverPlugin}).
+ * The Cua Driver SDK (`@computah/tools`'s computer driver) finds its native
+ * library by resolving `@trycua/cua-driver-<platform>` from its own file.
+ * A bundle moves that file away from `node_modules`, so a build has to
+ * bring the library along: the desktop copies the package beside its bundle,
+ * where that same lookup finds it, and the CLI embeds it
+ * (see {@link cuaDriverPlugin}).
  */
 
 const CLIENT = fileURLToPath(new URL("../packages/client/", import.meta.url));
@@ -67,7 +68,7 @@ export const findCuaDriverNative = (): CuaDriverNative | undefined => {
 	try {
 		const sdk = findPackage(
 			"@trycua/cua-driver",
-			findPackage("computah", CLIENT),
+			findPackage("@computah/tools", CLIENT),
 		);
 		const name = `@trycua/cua-driver-${triple()}`;
 		const dir = findPackage(name, sdk);
@@ -178,7 +179,7 @@ const __cuaDriver = (() => {
 			: process.platform === "win32"
 				? (process.env.LOCALAPPDATA ?? __cuaPath.join(home, "AppData", "Local"))
 				: (process.env.XDG_CACHE_HOME ?? __cuaPath.join(home, ".cache"));
-	const dir = __cuaPath.join(cache, "tiny-chat", "cua-driver", ${JSON.stringify(native.version)});
+	const dir = __cuaPath.join(cache, "@computah/tools", "cua-driver", ${JSON.stringify(native.version)});
 	const extract = (from, name) => {
 		const to = __cuaPath.join(dir, name);
 		const size = __cuaFs.statSync(from).size;

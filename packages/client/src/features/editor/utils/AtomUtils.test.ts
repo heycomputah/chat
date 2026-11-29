@@ -66,10 +66,10 @@ describe("AtomUtils", () => {
 	it("stands an upload as its name rather than its id", () => {
 		expect(
 			attachment("/mnt/chat/aaaaaaaaaaaaaaaaaaaaaaaa", {
-				label: "tiny-chat @ main",
+				label: "computah @ main",
 				content: { type: "directory", items: [] },
 			}),
-		).toBe("@tiny-chat @ main/");
+		).toBe("@computah @ main/");
 	});
 
 	it("stands a command as it was typed", () => {

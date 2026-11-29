@@ -326,7 +326,7 @@ export const ToolCallUtils = {
 		stream?: unknown[];
 	}): ToolCallDisplay => {
 		const { tool } = ToolUtils.find({ toolsets, part });
-		/** An agent's own tool's, for a call no Tiny Chat tool made. */
+		/** An agent's own tool's, for a call no Computah tool made. */
 		const agentDisplay = tool ? undefined : getAgentDisplay(part.name);
 		const display = tool?.display ?? agentDisplay ?? fallback(part.name);
 		const state = ToolCallUtils.getState({
@@ -337,7 +337,7 @@ export const ToolCallUtils = {
 		const context = ToolCallUtils.getContext({ part, state, stream });
 		const pending = isPending(state);
 
-		// Tiny Chat's own tools clean their output on the way in; an agent's own
+		// Computah's own tools clean their output on the way in; an agent's own
 		// (Claude Code's `Bash`) or an MCP server's comes as the terminal wrote
 		// it, colors, CRLF line endings and all.
 		const texts =

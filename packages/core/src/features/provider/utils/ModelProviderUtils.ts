@@ -1,7 +1,7 @@
+import type { Format } from "@computah/files";
 import { zConfig } from "#core/features/data/types/message.ts";
 import type { zDataPart } from "#core/features/data/types/part.ts";
-import { FileExtractionService } from "#core/features/file/services/FileExtractionService.ts";
-import { FileUtils } from "#core/features/file/utils/FileUtils.ts";
+import { FileConvertService } from "#core/features/file/services/FileConvertService.ts";
 import type {
 	ModelProvider,
 	ModelProviderStatus,
@@ -164,43 +164,24 @@ export const ModelProviderUtils = {
 		),
 
 	/**
-	 * A part in a form this model can actually take.
+	 * A part in forms this model can actually take.
 	 *
-	 * A file the model accepts is passed through untouched — a provider that
+	 * A file in one of `formats` is passed through untouched — a provider that
 	 * reads PDFs natively sees the page as it was laid out, which no conversion
-	 * can give back. Anything else has to become text, and a document is a
-	 * container: decoding its bytes would send the model the zip header of a
-	 * `.docx` rather than the letter inside it, so it goes to the converter
-	 * first.
+	 * can give back. Anything else is converted to what the model does read:
+	 * a document to Markdown, an image to a format it takes, a video to
+	 * frames and captions, audio to spectrograms. A model whose image formats
+	 * aren't known exactly is given PNG (`FileConvertService.unknownImages`).
 	 */
 	getPartTransformed: async ({
 		part,
-		supportedFileTypes = [],
+		formats = [],
 	}: {
 		part: zDataPart;
-		supportedFileTypes?: string[];
-	}): Promise<zDataPart> => {
-		if (part.type === "file") {
-			if (!supportedFileTypes.some((m) => part.mime.startsWith(m))) {
-				if (FileExtractionService.canExtract(part)) {
-					const extracted = await FileExtractionService.extract({
-						data: FileUtils.getBufferFromBytes(part),
-						name: part.name,
-						mime: part.mime,
-					});
-					if (extracted) return { id: part.id, type: "text", value: extracted };
-				}
-
-				const text = FileUtils.getTextFromBytes(part);
-				if (text) return { id: part.id, type: "text", value: text };
-				return {
-					id: part.id,
-					type: "text",
-					value: `[Unsupported file: ${part.name ?? part.mime}]`,
-				};
-			}
-		}
-		return part;
+		formats?: readonly Format[];
+	}): Promise<zDataPart[]> => {
+		if (part.type !== "file") return [part];
+		return await FileConvertService.toParts({ part, formats });
 	},
 
 	applyDefaultArgs: ({

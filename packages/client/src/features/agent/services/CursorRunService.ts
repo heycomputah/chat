@@ -1,5 +1,5 @@
+import { createLocalHost } from "@computah/agents/cursor/local";
 import { Cursor } from "@cursor/sdk";
-import { createLocalHost } from "@ryangarber/ai-sdk-providers/cursor/local";
 
 /** Cursor's SDK and saved credentials stay in the local Node/Bun host. */
 export const CursorRunService = {
@@ -7,6 +7,6 @@ export const CursorRunService = {
 	async signIn() {
 		// The SDK opens the browser, waits for login, and saves the minted key.
 		// Never return credentials across the desktop RPC boundary.
-		await Cursor.auth.login({ apiKeyName: "Tiny Chat" });
+		await Cursor.auth.login({ apiKeyName: "Computah" });
 	},
 } as const;

@@ -75,6 +75,7 @@ export function createGuiClient({ runtime }: { runtime: ClientRuntime }) {
 		transports: runtime.transports,
 		computah: runtime.computah,
 		launch: runtime.launch,
+		ffmpeg: runtime.ffmpeg,
 		desktop: !!runtime.shell,
 	});
 }

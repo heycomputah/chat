@@ -43,7 +43,7 @@ export const useCommands = ({
 	commands = [],
 	onOpenSettings,
 	onOpenChats,
-	onOpenFiles,
+	onOpenSources,
 	onOpenProjects,
 	onOpenConfig,
 	onOpenUploads,
@@ -60,7 +60,7 @@ export const useCommands = ({
 	onOpenSettings: () => void;
 	/** The full list of chats, past the recents offered as choices. */
 	onOpenChats: () => void;
-	onOpenFiles?: () => void;
+	onOpenSources?: () => void;
 	/** The full list of projects, past the recents offered as choices. */
 	onOpenProjects: () => void;
 	onOpenConfig: () => void;
@@ -404,7 +404,7 @@ export const useCommands = ({
 					},
 				],
 			},
-			...hosted("files", onOpenFiles),
+			...hosted("sources", onOpenSources),
 			...hosted("settings", onOpenSettings),
 			...hosted("config", onOpenConfig),
 			...hosted("console", onOpenConsole),

@@ -3,6 +3,8 @@ import { useContext, useMemo, useState } from "react";
 import { ClientContext } from "#client/client.ts";
 import { useProviders } from "#client/features/agent/hooks/useProviders.ts";
 import type { CompletionGroup } from "#client/features/editor/types/completion.ts";
+import { useFfmpeg } from "#client/features/file/hooks/useFfmpeg.ts";
+import { FfmpegUtils } from "#client/features/file/utils/FfmpegUtils.ts";
 import { useEmbeddingSettings } from "#client/features/settings/hooks/useEmbeddingSettings.ts";
 import { useHiddenModels } from "#client/features/settings/hooks/useHiddenModels.ts";
 import { useInstructions } from "#client/features/settings/hooks/useInstructions.ts";
@@ -30,6 +32,7 @@ import CommandSettings from "#tui/features/settings/components/CommandSettings.t
 import Details, {
 	type DetailsItem,
 } from "#tui/features/settings/components/Details.tsx";
+import FfmpegSettings from "#tui/features/settings/components/FfmpegSettings.tsx";
 import FolderSettings from "#tui/features/settings/components/FolderSettings.tsx";
 import InstructionSettings from "#tui/features/settings/components/InstructionSettings.tsx";
 import MemoryBudgetSettings from "#tui/features/settings/components/MemoryBudgetSettings.tsx";
@@ -82,6 +85,7 @@ export default function Settings() {
 	} = useEmbeddingSettings();
 	const { instructions, memoryBudget } = useInstructions({ project: null });
 	const { commands, folders } = useShellSettings({ project: null });
+	const { ffmpegStatus } = useFfmpeg();
 
 	useWorkingStatus(
 		setTheme,
@@ -266,6 +270,17 @@ export default function Settings() {
 				],
 			},
 			{
+				name: "media",
+				items: [
+					{
+						name: "ffmpeg",
+						value: "ffmpeg",
+						state: FfmpegUtils.summary(ffmpegStatus.data),
+						route: "ffmpeg",
+					},
+				],
+			},
+			{
 				name: "keys",
 				items: [{ name: "providers", value: "providers", route: "keys" }],
 			},
@@ -286,6 +301,7 @@ export default function Settings() {
 		useEmbeddingSearch,
 		dreamConfig,
 		preferredWebProvider,
+		ffmpegStatus.data,
 		client,
 	]);
 
@@ -482,6 +498,7 @@ export default function Settings() {
 	if (route === "commands") {
 		return <CommandSettings project={null} draft={draft} setDraft={setDraft} />;
 	}
+	if (route === "ffmpeg") return <FfmpegSettings />;
 	if (route === "folders") {
 		return <FolderSettings project={null} draft={draft} setDraft={setDraft} />;
 	}

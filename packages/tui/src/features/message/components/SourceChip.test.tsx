@@ -13,7 +13,7 @@ const click = (x: number, y: number) =>
 
 beforeEach(() => {
 	focusManager.focus("editor");
-	useLayoutStore.setState({ panels: { chats: false, files: false } });
+	useLayoutStore.setState({ panels: { chats: false, sources: false } });
 	useChatSourcesStore.setState({ viewedFile: null });
 });
 
@@ -43,9 +43,9 @@ it("opens its source in the chat's sources, focused, on a click", async () => {
 			path: "memory:abc",
 			directory: false,
 		});
-		expect(useLayoutStore.getState().panels.files).toBe(true);
+		expect(useLayoutStore.getState().panels.sources).toBe(true);
 		// Asked for: the panel is not drawn here.
-		expect(focusManager.requestedId()).toBe("files");
+		expect(focusManager.requestedId()).toBe("sources");
 	} finally {
 		screen.unmount();
 		screen.cleanup();

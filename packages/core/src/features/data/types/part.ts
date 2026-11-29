@@ -85,7 +85,7 @@ export const zToolCallPart = _zDataPart.extend({
 		})
 		.partial()
 		.optional(),
-	/** Run by the provider (Claude Code's own tools), not by Tiny Chat. */
+	/** Run by the provider (Claude Code's own tools), not by Computah. */
 	providerExecuted: z.boolean().optional(),
 	/**
 	 * The model is still writing `input`, which holds what has been parsed so

@@ -1,5 +1,6 @@
-import { createLocalHost } from "@ryangarber/ai-sdk-providers/codex/local";
+import { createLocalHost } from "@computah/agents/codex/local";
 import { NodeShellService } from "#client/features/shell/services/NodeShellService.ts";
+import workspace from "../../../../../../package.json" with { type: "json" };
 
 /**
  * Codex on the user's installed `codex` and its own sign-in, in this process:
@@ -9,5 +10,5 @@ import { NodeShellService } from "#client/features/shell/services/NodeShellServi
  */
 export const CodexRunService = createLocalHost({
 	env: () => NodeShellService.env({ login: true }),
-	clientInfo: { name: "tiny_chat", title: "Tiny Chat", version: "1" },
+	clientInfo: { name: "computah", title: workspace.productName, version: "1" },
 });

@@ -13,7 +13,7 @@ import render from "#tui/tests.ts";
 beforeEach(() => {
 	focusManager.focus("editor");
 	useAppStore.setState({ statuses: [] });
-	useLayoutStore.setState({ panels: { chats: false, files: false } });
+	useLayoutStore.setState({ panels: { chats: false, sources: false } });
 	useEditorStore.setState({
 		content: "",
 		cursor: [0, 0],
@@ -26,7 +26,7 @@ const focus = getFocus;
 it("keeps panels open through focus changes and only routes keys to the focused surface", async () => {
 	const screen = await render(<App />);
 	useAppStore.getState().togglePanel("chats");
-	useAppStore.getState().togglePanel("files");
+	useAppStore.getState().togglePanel("sources");
 	await screen.idle();
 	const press = async (key: string) => {
 		screen.stdin.write(key);
@@ -40,17 +40,17 @@ it("keeps panels open through focus changes and only routes keys to the focused 
 	expect(useEditorStore.getState().content).toBe("hell");
 	expect(useLayoutStore.getState().panels).toEqual({
 		chats: true,
-		files: true,
+		sources: true,
 	});
 
 	await press("\t");
 	expect(focus()).toBe("chats");
 	await press("\t");
-	expect(focus()).toBe("files");
-	await press("x");
+	expect(focus()).toBe("sources");
+	await press("\b");
 	expect(useLayoutStore.getState().panels).toEqual({
 		chats: true,
-		files: false,
+		sources: false,
 	});
 	expect(focus()).toBe("editor");
 	expect(useEditorStore.getState().content).toBe("hell");
@@ -63,7 +63,7 @@ it("keeps panels open through focus changes and only routes keys to the focused 
 	await vi.waitFor(() =>
 		expect(useLayoutStore.getState().panels).toEqual({
 			chats: false,
-			files: false,
+			sources: false,
 		}),
 	);
 	expect(focus()).toBe("editor");
@@ -86,20 +86,20 @@ it("opens panels with their commands without hiding the other panel", async () =
 	);
 	screen.stdin.write("\t");
 	await screen.idle();
-	await run("/files");
+	await run("/sources");
 	await vi.waitFor(() =>
 		expect(useLayoutStore.getState().panels).toEqual({
 			chats: true,
-			files: true,
+			sources: true,
 		}),
 	);
 	screen.stdin.write("\t");
 	await screen.idle();
-	await run("/files");
+	await run("/sources");
 	await vi.waitFor(() =>
 		expect(useLayoutStore.getState().panels).toEqual({
 			chats: true,
-			files: false,
+			sources: false,
 		}),
 	);
 });
@@ -107,7 +107,7 @@ it("opens panels with their commands without hiding the other panel", async () =
 it("keeps equal-width panels visible across terminal resizing and closes them by mouse", async () => {
 	const screen = await render(<App />);
 	useAppStore.getState().togglePanel("chats");
-	useAppStore.getState().togglePanel("files");
+	useAppStore.getState().togglePanel("sources");
 	const frame = () => stripVTControlCharacters(screen.lastFrame() ?? "");
 	for (const columns of [160, 120, 100]) {
 		screen.stdout.columns = columns;
@@ -115,20 +115,20 @@ it("keeps equal-width panels visible across terminal resizing and closes them by
 		await screen.idle();
 		const header = frame()
 			.split("\n")
-			.find((line) => line.includes("chats") && line.includes("files"));
+			.find((line) => line.includes("chats") && line.includes("sources"));
 		expect(header).toBeDefined();
 		const line = header ?? "";
 		expect(line.indexOf(" × ") - line.indexOf("chats")).toBe(
-			line.lastIndexOf(" × ") - line.indexOf("files"),
+			line.lastIndexOf(" × ") - line.indexOf("sources"),
 		);
 		expect(useLayoutStore.getState().panels).toEqual({
 			chats: true,
-			files: true,
+			sources: true,
 		});
 	}
 	const lines = frame().split("\n");
 	const row = lines.findIndex(
-		(line) => line.includes("chats") && line.includes("files"),
+		(line) => line.includes("chats") && line.includes("sources"),
 	);
 	const column = lines[row].lastIndexOf(" × ") + 2;
 	screen.stdin.write(
@@ -137,20 +137,20 @@ it("keeps equal-width panels visible across terminal resizing and closes them by
 	await vi.waitFor(() =>
 		expect(useLayoutStore.getState().panels).toEqual({
 			chats: true,
-			files: false,
+			sources: false,
 		}),
 	);
 });
 
 it("steps through the focusables on screen in Tab order, and falls back to the editor", async () => {
 	const screen = await render(<App />);
-	useAppStore.getState().togglePanel("files");
+	useAppStore.getState().togglePanel("sources");
 	useAppStore.getState().togglePanel("chats");
 	await screen.idle();
 	expect(focus()).toBe("chats");
 	// Whatever order they opened in.
 	focusManager.cycle(1);
-	expect(focus()).toBe("files");
+	expect(focus()).toBe("sources");
 	focusManager.cycle(1);
 	expect(focus()).toBe("editor");
 
@@ -159,8 +159,8 @@ it("steps through the focusables on screen in Tab order, and falls back to the e
 	expect(focus()).toBe("editor");
 
 	focusManager.cycle(-1);
-	expect(focus()).toBe("files");
-	useAppStore.getState().closePanel("files");
+	expect(focus()).toBe("sources");
+	useAppStore.getState().closePanel("sources");
 	await screen.idle();
 	expect(focus()).toBe("editor");
 	focusManager.cycle(1);

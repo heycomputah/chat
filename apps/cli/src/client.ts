@@ -7,6 +7,7 @@ import { CodexRunService } from "#client/features/agent/services/CodexRunService
 import { ComputahHostService } from "#client/features/agent/services/ComputahHostService.ts";
 import { CursorRunService } from "#client/features/agent/services/CursorRunService.ts";
 import { NodeTransportService } from "#client/features/agent/services/NodeTransportService.ts";
+import { FfmpegHostService } from "#client/features/file/services/FfmpegHostService.ts";
 import { LaunchHostService } from "#client/features/launch/services/LaunchHostService.ts";
 import { NodeShellService } from "#client/features/shell/services/NodeShellService.ts";
 import type { CodeWorker } from "#core/core/utils/CodeUtils.ts";
@@ -68,5 +69,6 @@ export const client = createClient({
 	shell: NodeShellService.create(),
 	computah: ComputahHostService.create(),
 	launch: LaunchHostService.create(),
+	ffmpeg: FfmpegHostService.create(),
 	desktop: true,
 });

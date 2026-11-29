@@ -2,7 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { basename } from "node:path";
 import { Box, Textarea, TextareaUtils, useMouseLayer } from "better-ink-ui";
 import { type DOMElement, type Key, useInput } from "ink";
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef } from "react";
 import { ClientContext } from "#client/client.ts";
 import { ThemeContext } from "#client/core/components/ThemeContext.tsx";
 import { AgentStreamService } from "#client/core/services/StreamService.ts";
@@ -43,7 +43,6 @@ import Attachments from "#tui/features/editor/components/Attachments.tsx";
 import Commands from "#tui/features/editor/components/Commands.tsx";
 import EditorFooter from "#tui/features/editor/components/EditorFooter.tsx";
 import Shell from "#tui/features/editor/components/Shell.tsx";
-import { TokenBreakdown } from "#tui/features/editor/components/TokenUsage.tsx";
 import { useCodeHighlight } from "#tui/features/editor/hooks/useCodeHighlight.ts";
 import { useEditorStore } from "#tui/features/editor/stores/useEditorStore.ts";
 import { EditorUtils } from "#tui/features/editor/utils/EditorUtils.ts";
@@ -354,8 +353,8 @@ export default function Editor({
 			});
 	};
 
-	// The token breakdown, opened from the pie in the footer.
-	const [tokensOpen, setTokensOpen] = useState(false);
+	// The token breakdown opens over the chat from the top of the composer.
+	const composerRef = useRef<DOMElement>(null);
 
 	const submit = () => {
 		if (isNavigating) return;
@@ -393,12 +392,8 @@ export default function Editor({
 			)}
 			{/* The footer stands in the bottom padding row, so the composer is no
 			    taller for it. */}
-			{tokensOpen && (
-				<Box position="absolute" bottom="100%" right={1}>
-					<TokenBreakdown usage={usage} categories={categories} />
-				</Box>
-			)}
 			<Box
+				ref={composerRef}
 				paddingX={2}
 				paddingTop={1}
 				backgroundColor="interior"
@@ -438,7 +433,8 @@ export default function Editor({
 				/>
 				<EditorFooter
 					usage={usage}
-					onTokensOpenChange={setTokensOpen}
+					categories={categories}
+					tokensAnchor={composerRef}
 					model={
 						status === "unavailable" ? "no model available" : config?.model
 					}

@@ -52,6 +52,10 @@ export const chat = router({
 			}
 		}),
 
+	getProjectFolders: procedure.query(({ ctx }) =>
+		ChatService.getProjectFolders({ user: ctx.session.user }),
+	),
+
 	createProject: procedure.mutation(({ ctx }) =>
 		ChatService.createProject({ user: ctx.session.user }),
 	),

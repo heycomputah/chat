@@ -2,12 +2,13 @@
 
 import type { AfmAvailability, AfmEvent, AfmRequest } from "@afmize/node";
 import type { PluginListenerHandle } from "@capacitor/core";
+import type { ClaudeCodeChannelMessage } from "@computah/agents/claude";
+import type { CodexChannelMessage } from "@computah/agents/codex";
+import type { CursorChannelMessage } from "@computah/agents/cursor";
+import type { InstallProgress } from "@computah/tools/schema";
 import type { JSONRPCMessage } from "@modelcontextprotocol/client";
-import type { ClaudeCodeChannelMessage } from "@ryangarber/ai-sdk-providers/claude";
-import type { CodexChannelMessage } from "@ryangarber/ai-sdk-providers/codex";
-import type { CursorChannelMessage } from "@ryangarber/ai-sdk-providers/cursor";
-import type { InstallProgress } from "computah/schema";
 import type { ComputahRequest } from "#client/features/agent/types/computah.ts";
+import type { FfmpegRequest } from "#client/features/file/types/ffmpeg.ts";
 import type { LaunchRequest } from "#client/features/launch/types/launch.ts";
 
 /** The name the plugin is registered under, on both sides. */
@@ -153,6 +154,12 @@ export type DesktopMethods = {
 	/** The call still answers, with however far it got. */
 	computahAbort: { params: { id: string }; response: void };
 
+	/**
+	 * One method of the machine's ffmpeg, as `FfmpegHostService.serve`
+	 * answers it; install progress arrives as `ffmpegProgress` under its id.
+	 */
+	ffmpeg: { params: FfmpegRequest; response: unknown };
+
 	/** One method of the projects' launches, which run in the main process. */
 	launch: { params: LaunchRequest; response: unknown };
 
@@ -176,6 +183,7 @@ export type DesktopEvents = {
 	codex: CodexChannelMessage;
 	cursor: CursorChannelMessage;
 	computahProgress: { id: string; progress: InstallProgress };
+	ffmpegProgress: { id: string; progress: InstallProgress };
 	updateProgress: { fraction: number };
 	/** File → New Chat, from the app's menu. */
 	newChat: undefined;

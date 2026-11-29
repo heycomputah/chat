@@ -1,11 +1,12 @@
 import {
+	Popover,
 	type ScrollRail,
 	Text,
 	useMouseInput,
 	useMouseLayer,
 } from "better-ink-ui";
 import { type DOMElement, Box as InkBox } from "ink";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import type { Chapter } from "#client/features/chapter/types/chapter.ts";
 import { ChapterUtils } from "#client/features/chapter/utils/ChapterUtils.ts";
 import { useWidth } from "#tui/core/hooks/useWidth.ts";
@@ -104,16 +105,12 @@ export default function ChapterRail({
 	if (end && chapters.length && !atBottom) hold(last, end, false);
 	const marks = [...rows].map(([row, mark]) => ({ row, ...mark }));
 
-	const [hovered, setHovered] = useState<number | null>(null);
 	const { mouseRef } = useMouseInput({
 		onClick: ({ index, event }) => {
 			if (event.button !== "left") return;
 			const chapter = marks[index]?.chapter;
 			if (chapter) onChapter(chapter);
 		},
-		onHoverStart: ({ index }) => setHovered(index),
-		onHoverEnd: ({ index }) =>
-			setHovered((held) => (held === index ? null : held)),
 	});
 
 	// Takes the mouse over the column, so pressing a mark never starts a
@@ -123,60 +120,59 @@ export default function ChapterRail({
 
 	if (!chapters.length) return null;
 
-	const shown = hovered !== null ? marks[hovered] : undefined;
 	const width = Math.max(10, Math.min(LABEL_WIDTH, columns - 6));
 
 	return (
-		<>
-			<InkBox
-				ref={columnRef}
-				position="absolute"
-				top={0}
-				right={1}
-				width={1}
-				height={rail.viewport}
-			>
-				{marks.map((mark, index) => (
-					<InkBox
-						key={mark.chapter.key}
-						ref={(node) => mouseRef(node, index)}
-						position="absolute"
-						top={mark.row}
-						left={0}
-						width={1}
-						height={1}
-					>
-						<Text
-							color={
-								mark.chapter.type === "toolCall"
-									? mark.chapter.state === "feedback"
-										? "yellow"
-										: "#ff9d3c"
-									: index === hovered || mark.current
-										? "primary"
-										: "textSubtle"
-							}
-						>
-							{glyphOf(mark.chapter)}
-						</Text>
-					</InkBox>
-				))}
-			</InkBox>
-			{shown && (
-				// Beside the mark, over the transcript, and out of the mouse's way.
+		<InkBox
+			ref={columnRef}
+			position="absolute"
+			top={0}
+			right={1}
+			width={1}
+			height={rail.viewport}
+		>
+			{marks.map((mark, index) => (
 				<InkBox
+					key={mark.chapter.key}
+					ref={(node) => mouseRef(node, index)}
 					position="absolute"
-					top={Math.min(shown.row, last)}
-					right={3}
-					width={width}
-					justifyContent="flex-end"
+					top={mark.row}
+					left={0}
+					width={1}
+					height={1}
 				>
-					<Text backgroundColor="interior" wrap="truncate-end">
-						<Text color="textSubtle">{` ${captionOf(shown.chapter)} · `}</Text>
-						<Text color="text">{`${shown.chapter.label} `}</Text>
-					</Text>
+					{/* Its label, beside it over the transcript, while pointed at. */}
+					<Popover
+						position="left"
+						offset={1}
+						toggleOnClick={false}
+						closeOnClickOutside={false}
+						contentProps={{ border: false, maxWidth: width }}
+						content={
+							<Text wrap="truncate-end">
+								<Text color="textSubtle">{`${captionOf(mark.chapter)} · `}</Text>
+								<Text color="text">{mark.chapter.label}</Text>
+							</Text>
+						}
+					>
+						{({ isOpen }) => (
+							<Text
+								color={
+									mark.chapter.type === "toolCall"
+										? mark.chapter.state === "feedback"
+											? "yellow"
+											: "#ff9d3c"
+										: isOpen || mark.current
+											? "primary"
+											: "textSubtle"
+								}
+							>
+								{glyphOf(mark.chapter)}
+							</Text>
+						)}
+					</Popover>
 				</InkBox>
-			)}
-		</>
+			))}
+		</InkBox>
 	);
 }

@@ -166,7 +166,7 @@ function MessageSync({ store }: { store: StoreApi<MessageStore> }) {
 						part.type === "toolCall" &&
 						!answered.has(part.id) &&
 						// As the call shows itself, so a call asking the user
-						// something without a tool of Tiny Chat's behind it counts.
+						// something without a tool of Computah's behind it counts.
 						ToolCallUtils.getState({
 							part,
 							tool: ToolUtils.find({ toolsets, part }).tool,

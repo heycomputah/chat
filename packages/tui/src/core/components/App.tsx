@@ -1,6 +1,7 @@
 import {
 	Box,
-	FocusProvider,
+	Focus,
+	Popover,
 	SelectionStore,
 	useFocusTarget,
 	useMouseLayer,
@@ -35,7 +36,6 @@ import ChatSources from "#tui/features/chat/components/ChatSources.tsx";
 import Editor from "#tui/features/editor/components/Editor.tsx";
 import Find from "#tui/features/find/components/Find.tsx";
 import FindScope from "#tui/features/find/components/FindScope.tsx";
-import { CitationCard } from "#tui/features/message/components/Citation.tsx";
 import Settings from "#tui/features/settings/components/Settings.tsx";
 import { useUpdate } from "#tui/features/update/hooks/useUpdate.ts";
 import GitHub from "#tui/features/upload/components/GitHub.tsx";
@@ -46,7 +46,7 @@ import Memories from "#tui/features/user/components/Memories.tsx";
 /** The scope of the whole screen, searched once nothing narrower is. */
 const FIND_ROOT = "app";
 
-/** Columns from which the chat list and files open beside the chat rather than below it. */
+/** Columns from which the chats and sources open beside the chat rather than below it. */
 const SIDEBAR_COLUMNS = 120;
 
 // Halfway between the former chat-list (32) and file-preview (up to 64) widths.
@@ -107,9 +107,9 @@ export default function App() {
 	const panels = useLayoutStore((state) => state.panels);
 	const sidebars = columns >= SIDEBAR_COLUMNS;
 	const left = sidebars && panels.chats ? panelWidth(columns) : 0;
-	const right = sidebars && panels.files ? panelWidth(columns) : 0;
+	const right = sidebars && panels.sources ? panelWidth(columns) : 0;
 	const width = columns - left - right;
-	const panelCount = Number(panels.chats) + Number(panels.files);
+	const panelCount = Number(panels.chats) + Number(panels.sources);
 	const bottomWidth = Math.floor(columns / Math.max(1, panelCount));
 
 	// Tab steps through what is on the chat, while it can be used.
@@ -117,7 +117,7 @@ export default function App() {
 		page === "chat" && !statuses.some((status) => !status.passive);
 
 	return (
-		<FocusProvider manager={focusManager} tabKeys={tabKeys}>
+		<Focus.Provider manager={focusManager} tabKeys={tabKeys}>
 			<MessageProvider>
 				{page !== "chat" && <PageFocus key={page} page={page} />}
 				<FindScope
@@ -129,98 +129,102 @@ export default function App() {
 					height={rows}
 					backgroundColor="surface"
 				>
-					{left > 0 && (
-						<Box width={left} flexShrink={0} flexDirection="column">
-							<AppPanel name="chats">
-								<ChatList fill />
-							</AppPanel>
-						</Box>
-					)}
-					<WidthContext.Provider value={width}>
-						<FindScope
-							label="chat"
-							region
-							segmented
-							focus={(focus) => focus === "editor" || focus.startsWith("tool:")}
-							flexDirection="column"
-							width={width}
-							flexShrink={0}
-							minHeight={0}
-						>
-							<Chat compaction={chatTokens.data?.compaction} />
-							{/* Held to the bottom whatever opens above it. */}
-							<Box flexDirection="column" flexShrink={0}>
-								<StatusText />
-								{!sidebars && panelCount > 0 && (
-									<Box height={Math.floor(rows / 2)} flexShrink={0}>
-										{panels.chats && (
-											<Box width={bottomWidth} flexDirection="column">
-												<AppPanel name="chats">
-													<ChatList fill />
-												</AppPanel>
-											</Box>
-										)}
-										{panels.files && (
-											<Box width={bottomWidth} flexDirection="column">
-												<AppPanel name="files">
-													<ChatSources fill width={bottomWidth - 2} />
-												</AppPanel>
-											</Box>
-										)}
-									</Box>
-								)}
-								{page === "chat" && <ChatEffects />}
-								<Box flexDirection="column">
-									{/* A page opens over the chat from the top of the editor, as its
-								    completions do, rather than pushing the chat up. */}
-									{page !== "chat" && (
-										<Box
-											ref={pageRef}
-											position="absolute"
-											bottom="100%"
-											left={0}
-											right={0}
-											flexDirection="column"
-										>
-											{page === "uploads" && <Uploads />}
-											{page === "github" && <GitHub />}
-											{page === "memories" && <Memories />}
-											{page === "actions" && <Actions />}
-											{page === "settings" && <Settings />}
-											{page === "config" && <ChatConfig />}
+					{/* Popovers are drawn over the whole window, inside the app's context. */}
+					<Popover.Provider>
+						{left > 0 && (
+							<Box width={left} flexShrink={0} flexDirection="column">
+								<AppPanel name="chats">
+									<ChatList fill />
+								</AppPanel>
+							</Box>
+						)}
+						<WidthContext.Provider value={width}>
+							<FindScope
+								label="chat"
+								region
+								segmented
+								focus={(focus) =>
+									focus === "editor" || focus.startsWith("tool:")
+								}
+								flexDirection="column"
+								width={width}
+								flexShrink={0}
+								minHeight={0}
+							>
+								<Chat compaction={chatTokens.data?.compaction} />
+								{/* Held to the bottom whatever opens above it. */}
+								<Box flexDirection="column" flexShrink={0}>
+									<StatusText />
+									{!sidebars && panelCount > 0 && (
+										<Box height={Math.floor(rows / 2)} flexShrink={0}>
+											{panels.chats && (
+												<Box width={bottomWidth} flexDirection="column">
+													<AppPanel name="chats">
+														<ChatList fill />
+													</AppPanel>
+												</Box>
+											)}
+											{panels.sources && (
+												<Box width={bottomWidth} flexDirection="column">
+													<AppPanel name="sources">
+														<ChatSources fill width={bottomWidth - 2} />
+													</AppPanel>
+												</Box>
+											)}
 										</Box>
 									)}
-									<Editor
-										disabled={
-											page !== "chat" ||
-											statuses.some((status) => !status.passive)
-										}
-										usage={usage}
-										categories={categories}
-									/>
+									{page === "chat" && <ChatEffects />}
+									<Box flexDirection="column">
+										{/* A page opens over the chat from the top of the editor, as its
+								    completions do, rather than pushing the chat up. */}
+										{page !== "chat" && (
+											<Box
+												ref={pageRef}
+												position="absolute"
+												bottom="100%"
+												left={0}
+												right={0}
+												flexDirection="column"
+											>
+												{page === "uploads" && <Uploads />}
+												{page === "github" && <GitHub />}
+												{page === "memories" && <Memories />}
+												{page === "actions" && <Actions />}
+												{page === "settings" && <Settings />}
+												{page === "config" && <ChatConfig />}
+											</Box>
+										)}
+										<Editor
+											disabled={
+												page !== "chat" ||
+												statuses.some((status) => !status.passive)
+											}
+											usage={usage}
+											categories={categories}
+										/>
+									</Box>
 								</Box>
+							</FindScope>
+						</WidthContext.Provider>
+						{right > 0 && (
+							<Box width={right} flexShrink={0} flexDirection="column">
+								<AppPanel name="sources">
+									<ChatSources fill width={right - 2} />
+								</AppPanel>
 							</Box>
-						</FindScope>
-					</WidthContext.Provider>
-					{right > 0 && (
-						<Box width={right} flexShrink={0} flexDirection="column">
-							<AppPanel name="files">
-								<ChatSources fill width={right - 2} />
-							</AppPanel>
-						</Box>
-					)}
-					<CitationCard />
-					{page === "fullscreen" && <ContentFullscreen />}
-					{page === "console" && <Console />}
-					{/* The keys go to whichever page is up; the fullscreen one has its own bar. */}
-					<Find
-						targetRef={rootRef}
-						root={FIND_ROOT}
-						disabled={page !== "chat"}
-					/>
+						)}
+						{page === "fullscreen" && <ContentFullscreen />}
+						{page === "console" && <Console />}
+						{/* The keys go to whichever page is up; the fullscreen one has its own bar. */}
+						<Find
+							targetRef={rootRef}
+							root={FIND_ROOT}
+							disabled={page !== "chat"}
+						/>
+					</Popover.Provider>
 				</FindScope>
 			</MessageProvider>
-		</FocusProvider>
+		</Focus.Provider>
 	);
 }
 

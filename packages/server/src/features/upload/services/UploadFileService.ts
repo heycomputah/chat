@@ -6,6 +6,7 @@ import type { zUser } from "#core/features/data/types/user.ts";
 import { FileTypeUtils } from "#core/features/file/utils/FileTypeUtils.ts";
 import { PathUtils } from "#core/features/file/utils/PathUtils.ts";
 import { UploadUtils } from "#server/features/upload/utils/UploadUtils.ts";
+import { UsageService } from "#server/features/user/services/UsageService.ts";
 
 /**
  * File preprocessing and upload handling.
@@ -159,6 +160,27 @@ export const UploadFileService = {
 			`${toCreate.length} to create, ${toUpdate.length} to update, ${toDelete.length} to delete`,
 		);
 
+		await UsageService.assertCanStore({
+			user,
+			bytes: () => {
+				const removed = new Set([
+					...toDelete,
+					...toUpdate.map((file) => file.id),
+				]);
+				const freed =
+					existing?.files.reduce(
+						(sum, file) =>
+							removed.has(file.id) ? sum + file.data.byteLength : sum,
+						0,
+					) ?? 0;
+				const added = [...toCreate, ...toUpdate].reduce(
+					(sum, file) => sum + file.data.byteLength,
+					existing ? 0 : (thumbnail?.byteLength ?? 0),
+				);
+				return added - freed;
+			},
+		});
+
 		const uploadId = existing?.id ?? CommonUtils.getRandomId();
 
 		const upload = await globalThis.db.orm.public.Upload.where({
@@ -208,12 +230,13 @@ export const UploadFileService = {
 	},
 
 	/**
-	 * Compress images and prepare a thumbnail.
+	 * Detect a file's type and, for an image, prepare a thumbnail.
 	 *
-	 * Everything else is stored exactly as it arrived. Documents used to be
-	 * converted to markdown here, which meant the stored file was no longer the
-	 * file the user sent; they are now unpacked when something reads one, by
-	 * `FileExtractionService`.
+	 * The file itself is stored exactly as it arrived. Documents used to be
+	 * converted to markdown here, and images re-encoded as WebP, which meant
+	 * the stored file was no longer the file the user sent. Both now happen
+	 * when a model reads one, by `FileConvertService`, in a format that model
+	 * takes.
 	 */
 	_preprocess: async ({
 		data,
@@ -225,7 +248,7 @@ export const UploadFileService = {
 		fallbackMime?: string;
 	}) => {
 		let thumbnail: Uint8Array<ArrayBuffer> | undefined;
-		let mime =
+		const mime =
 			(await FileTypeUtils.getMime({
 				data,
 				path: filename,
@@ -239,22 +262,14 @@ export const UploadFileService = {
 				(type) => mime.includes(type),
 			)
 		) {
+			// Only a preview: an image it can't be made from is still uploaded.
 			try {
-				mime = "image/webp";
-				data = await sharp(data, { failOn: "none", animated: true })
-					.resize(1024, 1024, { fit: "inside", withoutEnlargement: true })
-					.webp({ quality: 80 })
-					.toBuffer();
 				thumbnail = await sharp(data, { failOn: "none" })
 					.resize(256, 256, { fit: "inside", withoutEnlargement: true })
 					.webp({ quality: 20 })
 					.toBuffer();
-				console.log(
-					`optimized image: ${data.byteLength}B (thumbnail: ${thumbnail.length})`,
-				);
 			} catch (e) {
-				console.error(e);
-				throw e;
+				console.warn(`could not make a thumbnail of ${filename}:`, e);
 			}
 		}
 

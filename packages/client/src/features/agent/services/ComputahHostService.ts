@@ -3,7 +3,7 @@ import {
 	createComputer,
 	createTerminal,
 	type InstallProgress,
-} from "computah";
+} from "@computah/tools";
 import {
 	type ClientComputah,
 	COMPUTAH_METHODS,
@@ -11,7 +11,7 @@ import {
 } from "#client/features/agent/types/computah.ts";
 
 /** What the virtual cursor wears as its badge. */
-const SESSION = "Tiny Chat";
+const SESSION = "Computah";
 
 /**
  * computah's controllers for runtimes with Node's APIs: the CLI holds them

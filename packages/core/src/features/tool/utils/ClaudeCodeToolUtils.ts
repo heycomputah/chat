@@ -22,7 +22,7 @@ const edit = (input: AgentToolInput) =>
 	});
 
 /**
- * How Claude Code's own tools are shown, in the look of their Tiny Chat
+ * How Claude Code's own tools are shown, in the look of their Computah
  * counterparts. Their results are mostly text, which every call shows as is;
  * the images and documents `Read` takes in are shown as files.
  */
@@ -123,7 +123,7 @@ displays.Agent = displays.Task;
 displays.TaskOutput = displays.BashOutput;
 displays.TaskStop = displays.KillShell;
 displays.KillBash = displays.KillShell;
-// Answered through the user's feedback, as Tiny Chat's own questions are.
+// Answered through the user's feedback, as Computah's own questions are.
 displays.AskUserQuestion = askQuestionDisplay;
 
 export const ClaudeCodeToolUtils = {

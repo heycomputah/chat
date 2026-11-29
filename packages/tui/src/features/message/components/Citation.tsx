@@ -1,23 +1,6 @@
-import {
-	Box,
-	contains,
-	getBounds,
-	getTextBounds,
-	isCovered,
-	Span,
-	Text,
-	useMouse,
-	useMouseLayer,
-} from "better-ink-ui";
-import { type DOMElement, useWindowSize } from "ink";
-import {
-	type ReactNode,
-	useEffect,
-	useId,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-} from "react";
+import { Popover, Text } from "better-ink-ui";
+import { useWindowSize } from "ink";
+import { type ReactNode, useMemo } from "react";
 import { ComponentUtils } from "#client/core/utils/ComponentUtils.ts";
 import { useMessageStore } from "#client/features/message/stores/useMessageStore.ts";
 import {
@@ -26,7 +9,6 @@ import {
 } from "#core/features/data/utils/SourceUtils.ts";
 import Anchor from "#tui/core/components/Anchor.tsx";
 import SourceChip from "#tui/features/message/components/SourceChip.tsx";
-import { useCitationStore } from "#tui/features/message/stores/useCitationStore.ts";
 
 const CARD_WIDTH = 60;
 /** The app clamps a citation's title to two lines. */
@@ -68,135 +50,64 @@ export function Citation({
 	/** What the citation is attached to, which a web source's snippet is picked by. */
 	cited?: ReactNode;
 }) {
-	const id = useId();
-	const ref = useRef<DOMElement>(null);
-	const isOpen = useCitationStore((state) => state.open?.citation.id === id);
-	const register = useCitationStore((state) => state.register);
-
-	// Read only once the card opens, so a render costs nothing past the emoji.
-	const latest = useRef({ sourceKey, sources, cited });
-	useLayoutEffect(() => {
-		latest.current = { sourceKey, sources, cited };
-	});
-
-	useEffect(() => {
-		const node = ref.current;
-		if (!node) return;
-		return register({
-			id,
-			node,
-			getSource: () => {
-				const { sourceKey, sources, cited } = latest.current;
-				return SourceUtils.getDisplay({
-					sources,
-					key: sourceKey,
-					text: ComponentUtils.text({ children: cited }),
-				});
-			},
-		});
-	}, [id, register]);
-
 	return (
 		<>
 			{" "}
-			<Span ref={ref}>
-				<Text backgroundColor={isOpen ? "interior" : undefined}>
-					{SourceUtils.getEmoji({ sources, key: sourceKey })}
-				</Text>
-			</Span>
+			<Popover
+				// Only built once the card opens, so a render costs nothing past the emoji.
+				content={({ close }) => (
+					<CitationCard
+						sourceKey={sourceKey}
+						sources={sources}
+						cited={cited}
+						onClose={close}
+					/>
+				)}
+				contentProps={{ width: CARD_WIDTH }}
+			>
+				{({ isOpen }) => (
+					<Text backgroundColor={isOpen ? "interior" : undefined}>
+						{SourceUtils.getEmoji({ sources, key: sourceKey })}
+					</Text>
+				)}
+			</Popover>
 		</>
 	);
 }
 
 /**
- * The card for whichever citation is hovered or was clicked last. Mounted
- * once, over everything else, and only listening to the mouse while there are
- * citations. A source that has a chip shows it, which opens the source in the
- * chat's sources; any other, its title and description.
+ * The card a citation opens. A source that has a chip shows it, which opens
+ * the source in the chat's sources; any other, its title and description.
  */
-export function CitationCard() {
-	const { rows, columns } = useWindowSize();
-	const active = useCitationStore((state) => state.active);
-	const open = useCitationStore((state) => state.open);
-	const setOpen = useCitationStore((state) => state.setOpen);
-	const cardRef = useRef<DOMElement>(null);
-
-	useMouse(
-		(event) => {
-			const { open, citations } = useCitationStore.getState();
-
-			// Scrolling moves the citation out from under its card.
-			if (event.type === "wheel") {
-				if (open) setOpen(null);
-				return;
-			}
-			// A hover, or a click where the terminal reports no motion.
-			const isHover = event.type === "move" && event.button === "none";
-			const isClick = event.type === "down" && event.button === "left";
-			if (!isHover && !isClick) return;
-
-			if (
-				open &&
-				cardRef.current &&
-				contains(getBounds(cardRef.current, rows), event)
-			) {
-				return;
-			}
-
-			for (const citation of citations) {
-				const bounds = getTextBounds(citation.node, rows);
-				if (
-					bounds &&
-					contains(bounds, event) &&
-					!isCovered(citation.node, event, rows)
-				) {
-					if (open?.citation !== citation) setOpen({ citation, bounds });
-					return;
-				}
-			}
-
-			if (open) setOpen(null);
-		},
-		{ isActive: active, motion: active },
+function CitationCard({
+	sourceKey,
+	sources,
+	cited,
+	onClose,
+}: {
+	sourceKey: string;
+	sources?: Source[];
+	cited?: ReactNode;
+	onClose: () => void;
+}) {
+	const { columns } = useWindowSize();
+	// A web source's snippet is not free.
+	const citedText = ComponentUtils.text({ children: cited });
+	const source = useMemo(
+		() => SourceUtils.getDisplay({ sources, key: sourceKey, text: citedText }),
+		[sources, sourceKey, citedText],
 	);
-
-	// The card is placed by where the citation was, which a resize moves.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: closes on resize only.
-	useEffect(() => {
-		useCitationStore.getState().setOpen(null);
-	}, [rows, columns]);
-
-	const source = useMemo(() => open?.citation.getSource(), [open]);
-	useMouseLayer(cardRef, !!source);
-	if (!open || !source) return null;
-
-	const { bounds } = open;
-	const close = () => setOpen(null);
-	const width = Math.max(1, Math.min(CARD_WIDTH, columns - 2));
-	const inner = width - 2;
-	// Below the citation in the top half of the screen, above it in the bottom.
-	const below = bounds.y < rows / 2;
+	// Inside the card's border and padding, narrowed with the window.
+	const inner = Math.max(1, Math.min(CARD_WIDTH, columns) - 4);
 
 	return (
-		<Box
-			ref={cardRef}
-			position="absolute"
-			top={below ? bounds.y + 1 : undefined}
-			bottom={below ? undefined : rows - bounds.y}
-			left={Math.max(0, Math.min(bounds.x, columns - width))}
-			width={width}
-			flexDirection="column"
-			backgroundColor="interior"
-			borderStyle="round"
-			border={true}
-			paddingX={1}
-		>
+		<>
 			{source.type === "web" && (
 				<>
 					<SourceChip
 						path={`web:${source.value.url}`}
 						web={source.value}
-						onOpen={close}
+						onOpen={onClose}
 					>
 						<Text bold wrap="truncate-end">
 							{source.value.title || source.value.url}
@@ -208,7 +119,7 @@ export function CitationCard() {
 				</>
 			)}
 			{(source.type === "memory" || source.type === "action") && (
-				<SourceChip path={`${source.type}:${source.value.id}`} onOpen={close}>
+				<SourceChip path={`${source.type}:${source.value.id}`} onOpen={onClose}>
 					<Text wrap="truncate-end">{source.title}</Text>
 				</SourceChip>
 			)}
@@ -216,7 +127,7 @@ export function CitationCard() {
 				<SourceChip
 					path={source.value.path}
 					directory={source.value.directory}
-					onOpen={close}
+					onOpen={onClose}
 				>
 					<Text wrap="truncate-start">{source.value.path}</Text>
 				</SourceChip>
@@ -227,6 +138,6 @@ export function CitationCard() {
 					<Text color="textSubtle">{source.description}</Text>
 				</>
 			)}
-		</Box>
+		</>
 	);
 }

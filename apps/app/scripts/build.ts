@@ -18,7 +18,7 @@ import { fingerprint } from "./fingerprint.ts";
  * and `build.ts android` assembles the release APKs under
  * `android/app/build/outputs/apk/release`. Signing is left to whoever
  * distributes them. Either also leaves its web build under `build/` as a live
- * update, `Tiny.Chat_Mobile.zip` and `mobile-update.json`, for any binary
+ * update, `Computah_Mobile.zip` and `mobile-update.json`, for any binary
  * with the same native code to update to.
  */
 const platform = process.argv[2];
@@ -91,7 +91,7 @@ await proc({
 });
 
 const out = fileURLToPath(new URL("../build", import.meta.url));
-const bundle = `${out}/Tiny.Chat_Mobile.zip`;
+const bundle = `${out}/Computah_Mobile.zip`;
 await mkdir(out, { recursive: true });
 await rm(bundle, { force: true });
 await proc({

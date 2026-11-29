@@ -63,7 +63,7 @@ export default function App() {
 	const setPanel = useLayoutStore((s) => s.setPanel);
 	const sidebarWidth = useAppStore((s) => s.sidebarWidth);
 	const setSidebarWidth = useAppStore((s) => s.setSidebarWidth);
-	const isAsideOpen = useLayoutStore((s) => s.panels.files);
+	const isAsideOpen = useLayoutStore((s) => s.panels.sources);
 	const asideWidth = useAppStore((s) => s.asideWidth);
 	const setAsideWidth = useAppStore((s) => s.setAsideWidth);
 	const [isResizingSidebar, setIsResizingSidebar] = useState(false);
@@ -140,7 +140,7 @@ export default function App() {
 		({ first, last, xy: [pointerX] }) => {
 			if (first) {
 				setIsResizingAside(true);
-				setPanel("files", true);
+				setPanel("sources", true);
 			}
 			const width = Math.min(
 				window.innerWidth,
@@ -162,7 +162,7 @@ export default function App() {
 			if (last) {
 				const staysOpen = width > 300;
 				if (staysOpen) setAsideWidth(width);
-				setPanel("files", staysOpen);
+				setPanel("sources", staysOpen);
 				setIsResizingAside(false);
 			}
 		},

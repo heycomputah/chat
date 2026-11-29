@@ -50,7 +50,7 @@ export default function SourceChip({
 				useChatSourcesStore
 					.getState()
 					.viewFile({ path, directory, chatId, web });
-				useAppStore.getState().openPanel("files");
+				useAppStore.getState().openPanel("sources");
 			}
 			onOpen?.();
 		},

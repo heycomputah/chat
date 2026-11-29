@@ -24,7 +24,7 @@ const absolute = (...paths: string[]) =>
 /** Variables that describe the shell that printed them rather than the user. */
 const SKIP = new Set(["PWD", "OLDPWD", "SHLVL", "_"]);
 
-const MARKER = "__TINY_CHAT_ENV__";
+const MARKER = "__COMPUTAH_ENV__";
 
 /**
  * The environment of the user's own shell, read once from an interactive

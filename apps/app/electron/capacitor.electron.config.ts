@@ -43,7 +43,7 @@ export default defineConfig({
 	// through `@capacitor/app`'s `appUrlOpen`. Not for a dev build on the Vite
 	// server, whose GUI signs in without it (`client-runtime.ts`), and which
 	// would otherwise take the scheme from an installed app.
-	deepLinks: dev ? undefined : { scheme: "tinychat" },
+	deepLinks: dev ? undefined : { scheme: "computah" },
 	hooks: {
 		beforeReady: () => {
 			// Closing the window quits, on macOS too: there is only the one.

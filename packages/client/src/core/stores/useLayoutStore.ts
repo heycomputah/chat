@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 /** The chat list, and the sources of the open chat. */
-export type Panel = "chats" | "files";
+export type Panel = "chats" | "sources";
 
 interface LayoutStore {
 	/** Kept across launches by `usePersistedPanels`. */
@@ -18,7 +18,7 @@ interface LayoutStore {
  * past this — the focus it moves, the modal it shows — is its own.
  */
 export const useLayoutStore = create<LayoutStore>((set) => ({
-	panels: { chats: false, files: false },
+	panels: { chats: false, sources: false },
 	setPanel: (panel, open) =>
 		set(({ panels }) =>
 			panels[panel] === open ? {} : { panels: { ...panels, [panel]: open } },

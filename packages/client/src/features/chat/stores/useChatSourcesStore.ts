@@ -23,6 +23,6 @@ export const useChatSourcesStore = create<ChatSourcesStore>((set) => ({
 	viewedFile: null,
 	viewFile: (viewedFile) => {
 		set({ viewedFile });
-		if (viewedFile) useLayoutStore.getState().setPanel("files", true);
+		if (viewedFile) useLayoutStore.getState().setPanel("sources", true);
 	},
 }));

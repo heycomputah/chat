@@ -135,19 +135,19 @@ export interface ModelProvider<T extends ProviderV3 | ProviderV4>
 	keepsContext?: boolean;
 
 	/**
-	 * Tools only the provider's model calls that Tiny Chat answers, such as
+	 * Tools only the provider's model calls that Computah answers, such as
 	 * Claude Code's own questions. Never offered to other models.
 	 */
 	getTools?: (args: { config: zConfig }) => Tool<any, any>[];
 
-	/** The provider's own tools to declare for a step, beside Tiny Chat's. */
+	/** The provider's own tools to declare for a step, beside Computah's. */
 	getSdkTools?: (args: { config: zConfig }) => Record<string, SdkTool>;
 
 	/**
 	 * Whether a step's model may run tools of its own (Claude Code's, Codex's)
-	 * without Tiny Chat running them. What those change is then found by
+	 * without Computah running them. What those change is then found by
 	 * comparing the user's repositories from the start of the step, since such
-	 * a call can be running before Tiny Chat hears of it.
+	 * a call can be running before Computah hears of it.
 	 */
 	runsTools?: (args: { config: zConfig }) => boolean;
 

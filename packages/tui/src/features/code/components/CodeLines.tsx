@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/suspicious/noArrayIndexKey: lines stay in order */
 
-import { Unselectable } from "better-ink-ui";
+import { Selection } from "better-ink-ui";
 import chalk, { type ChalkInstance } from "chalk";
 import { Box, Text } from "ink";
 import { useCode } from "#client/core/hooks/useCode.ts";
@@ -40,7 +40,7 @@ export default function CodeLines({
 			// Beside the line rather than in it, so it is never found as part of it.
 			return (
 				<Box key={lineIndex}>
-					<Unselectable flexShrink={0}>
+					<Selection.Unselectable flexShrink={0}>
 						<Text>
 							{chalk.gray(
 								`${(lineIndex + startLine)
@@ -48,7 +48,7 @@ export default function CodeLines({
 									.padStart(lineNumberLength, " ")}. `,
 							)}
 						</Text>
-					</Unselectable>
+					</Selection.Unselectable>
 					<Text>{node}</Text>
 				</Box>
 			);

@@ -273,7 +273,7 @@ export const AgentService = {
 			?.features.includes("language:tools");
 
 		// The tools only the provider's model calls (Claude Code's questions),
-		// found as Tiny Chat's own are, but never offered to the model by it.
+		// found as Computah's own are, but never offered to the model by it.
 		const providerTools = provider.getTools?.({ config }) ?? [];
 		const lookupToolsets: Toolset<any>[] = providerTools.length
 			? [
@@ -580,7 +580,7 @@ export const AgentService = {
 				>();
 
 				for (const toolCall of toolCalls) {
-					// The provider's own: only its approval is Tiny Chat's to settle.
+					// The provider's own: only its approval is Computah's to settle.
 					if (toolCall.providerExecuted) {
 						waiting.set(toolCall.id, { toolCall, tool: null });
 						continue;
@@ -1140,7 +1140,7 @@ export const AgentService = {
 					if (stepWindow) changes?.cancel();
 				}
 
-				// Tiny Chat's calls, and approvals of the provider's own it asked for.
+				// Computah's calls, and approvals of the provider's own it asked for.
 				const toolCalls = [
 					...parts.filter(
 						(p): p is zToolCallPart =>

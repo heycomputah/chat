@@ -3,10 +3,9 @@ import {
 	type BoxProps,
 	ScrollView,
 	type ScrollViewRef,
-	Selectable,
+	Selection,
 	Text,
 	Textarea,
-	Unselectable,
 	useMouseLayer,
 	useScrollSticky,
 } from "better-ink-ui";
@@ -104,7 +103,7 @@ function ContentActions({
 
 	return (
 		// Drawn over the block, but never found or selected as part of it.
-		<Unselectable position="absolute" top={top} right={2} gap={1}>
+		<Selection.Unselectable position="absolute" top={top} right={2} gap={1}>
 			{editor ? (
 				<>
 					<Button
@@ -127,7 +126,7 @@ function ContentActions({
 					<Button label={open ? "+" : "×"} onClick={open ?? close} />
 				</>
 			)}
-		</Unselectable>
+		</Selection.Unselectable>
 	);
 }
 
@@ -197,7 +196,7 @@ export default function Content({
 			border={true}
 			{...props}
 		>
-			<Selectable>{children}</Selectable>
+			<Selection.Selectable>{children}</Selection.Selectable>
 			<ContentActions
 				formatter={formatter}
 				streaming={streaming}
@@ -364,7 +363,9 @@ export function ContentFullscreen() {
 									overscan={Number.POSITIVE_INFINITY}
 								>
 									<ErrorBoundary label="this block" resetKey={content.children}>
-										<Selectable>{content.children}</Selectable>
+										<Selection.Selectable>
+											{content.children}
+										</Selection.Selectable>
 									</ErrorBoundary>
 								</ScrollView>
 							)}

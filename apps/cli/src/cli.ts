@@ -41,8 +41,8 @@ const parser = longestMatch(
 
 const program = defineProgram({
 	metadata: {
-		name: "tiny-chat",
-		brief: message`Tiny Chat in the terminal.`,
+		name: "computah",
+		brief: [{ type: "text", text: workspace.description }],
 	},
 	parser,
 });

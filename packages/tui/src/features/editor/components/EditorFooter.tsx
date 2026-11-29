@@ -1,11 +1,14 @@
-import { Box, Text } from "better-ink-ui";
-import type { Usage } from "#client/features/editor/hooks/useEstimatedTokens.ts";
+import { Box } from "better-ink-ui";
+import type { DOMElement } from "ink";
+import type { RefObject } from "react";
+import type {
+	Categories,
+	Usage,
+} from "#client/features/editor/hooks/useEstimatedTokens.ts";
 import Button from "#tui/core/components/Button.tsx";
 import { useAppStore } from "#tui/core/stores/useAppStore.ts";
 import type { Color } from "#tui/core/utils/ColorTypes.ts";
 import TokenUsage from "#tui/features/editor/components/TokenUsage.tsx";
-
-const Separator = () => <Text color="textSubtle"> · </Text>;
 
 /**
  * The composer's bottom row, as the app's right section: the token pie, which
@@ -14,7 +17,8 @@ const Separator = () => <Text color="textSubtle"> · </Text>;
  */
 export default function EditorFooter({
 	usage,
-	onTokensOpenChange,
+	categories,
+	tokensAnchor,
 	model,
 	unavailable,
 	maxModelWidth,
@@ -23,7 +27,9 @@ export default function EditorFooter({
 	onStop,
 }: {
 	usage: Usage<Color>;
-	onTokensOpenChange: (open: boolean) => void;
+	categories: Categories;
+	/** What the breakdown opens above. */
+	tokensAnchor: RefObject<DOMElement | null>;
 	model: string | undefined;
 	unavailable: boolean;
 	maxModelWidth: number;
@@ -35,9 +41,14 @@ export default function EditorFooter({
 	const setFocus = useAppStore((state) => state.setFocus);
 
 	return (
-		<Box justifyContent="flex-end" flexShrink={0}>
-			<TokenUsage usage={usage} onOpenChange={onTokensOpenChange} />
-			<Separator />
+		<Box justifyContent="flex-end" flexShrink={0} gap={1}>
+			<Box paddingRight={1}>
+				<TokenUsage
+					usage={usage}
+					categories={categories}
+					anchor={tokensAnchor}
+				/>
+			</Box>
 			<Button
 				color={unavailable ? "redBright" : "textSubtle"}
 				wrap="truncate-start"
@@ -50,7 +61,6 @@ export default function EditorFooter({
 							: model
 				}
 			/>
-			<Separator />
 			{onStop ? (
 				<Button label="stop" onClick={onStop} />
 			) : (

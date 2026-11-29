@@ -368,7 +368,7 @@ describe("ToolCallUtils", () => {
 			]);
 		});
 
-		it("shows Cursor's own calls as their Tiny Chat counterparts", () => {
+		it("shows Cursor's own calls as their Computah counterparts", () => {
 			const shell = ToolCallUtils.getDisplay({
 				part: result(call("shell", { command: "git status" }), [
 					{

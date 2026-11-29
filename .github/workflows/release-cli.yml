@@ -44,11 +44,11 @@ jobs:
       matrix:
         include:
           - platform: "xcode-27"
-            asset: "Tiny.Chat_CLI_macOS"
+            asset: "Computah_CLI_macOS"
           - platform: "ubuntu-latest"
-            asset: "Tiny.Chat_CLI_Linux"
+            asset: "Computah_CLI_Linux"
           - platform: "windows-latest"
-            asset: "Tiny.Chat_CLI_Windows.exe"
+            asset: "Computah_CLI_Windows.exe"
 
     runs-on: ${{ matrix.platform }}
     environment: production
@@ -99,7 +99,7 @@ jobs:
       - name: Package binary
         shell: bash
         run: |
-          BIN=$(find apps/cli/dist -maxdepth 1 -name "tiny-chat*" -type f | head -1)
+          BIN=$(find apps/cli/dist -maxdepth 1 -name "computah*" -type f | head -1)
           echo "Found: $BIN"
           cp "$BIN" "$RUNNER_TEMP/${{ matrix.asset }}"
 

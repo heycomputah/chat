@@ -6,8 +6,8 @@ import { UpdateService } from "#tui/features/update/services/UpdateService.ts";
 let directory: string;
 let binary: string;
 beforeEach(async () => {
-	directory = await mkdtemp(join(tmpdir(), "tiny-chat-update-"));
-	binary = join(directory, "tiny-chat");
+	directory = await mkdtemp(join(tmpdir(), "computah", "update"));
+	binary = join(directory, "computah");
 	await writeFile(binary, "working build", { mode: 0o751 });
 	vi.spyOn(UpdateService, "binary").mockReturnValue(binary);
 });

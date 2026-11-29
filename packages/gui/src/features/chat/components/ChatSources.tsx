@@ -366,7 +366,7 @@ function GoToMessage({ id }: { id: string }) {
 			onClick={() => {
 				// Close up front: the message may be in another chat, which unmounts
 				// this button before the mutation settles.
-				if (isMobile) setPanel("files", false);
+				if (isMobile) setPanel("sources", false);
 				openMessage.mutate(id);
 			}}
 		>
@@ -588,7 +588,7 @@ export default function ChatSources() {
 	const { messages } = useMessages();
 	const lastMessageId = messages.data?.messages.at(-1)?.id;
 	const chatId = useChatStore((state) => state.active.chatId);
-	const isAsideOpen = useLayoutStore((state) => state.panels.files);
+	const isAsideOpen = useLayoutStore((state) => state.panels.sources);
 	// Read again only while the sources are open.
 	const launches = useLaunches({ enabled: isAsideOpen });
 	const setPanel = useLayoutStore((state) => state.setPanel);
@@ -718,7 +718,7 @@ export default function ChatSources() {
 		<Stack flex={1} h="100%" p={5} gap="xs">
 			<Burger
 				opened={isAsideOpen}
-				onClick={() => setPanel("files", !isAsideOpen)}
+				onClick={() => setPanel("sources", !isAsideOpen)}
 				size="sm"
 			/>
 			<ScrollArea
@@ -784,7 +784,7 @@ export default function ChatSources() {
 					</Text>
 				)}
 				<Text size="sm" fw={600} mt="md" mb="xs">
-					Web sources
+					Web
 				</Text>
 				<Stack gap="xs">
 					{webSources.map((source) => (

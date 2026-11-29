@@ -3,6 +3,7 @@ import {
 	type GoogleGenerativeAIProvider,
 	type GoogleLanguageModelOptions,
 } from "@ai-sdk/google";
+import type { Format } from "@computah/files";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type { zDataPart } from "#core/features/data/types/part.ts";
 import type {
@@ -11,6 +12,30 @@ import type {
 	zModelArg,
 } from "#core/features/provider/types/model.ts";
 import { ModelProviderUtils } from "#core/features/provider/utils/ModelProviderUtils.ts";
+
+/** What Gemini reads as it is: images, audio, video and PDF. */
+const FORMATS: Format[] = [
+	"image/png",
+	"image/jpeg",
+	"image/webp",
+	"image/heic",
+	"image/heif",
+	"audio/wav",
+	"audio/mpeg",
+	"audio/aiff",
+	"audio/aac",
+	"audio/ogg",
+	"audio/flac",
+	"video/mp4",
+	"video/mpeg",
+	"video/quicktime",
+	"video/x-msvideo",
+	"video/x-flv",
+	"video/webm",
+	"video/x-ms-wmv",
+	"video/3gpp",
+	"application/pdf",
+];
 
 export const GoogleProvider: ModelProvider<GoogleGenerativeAIProvider> = {
 	name: "google",
@@ -165,14 +190,13 @@ export const GoogleProvider: ModelProvider<GoogleGenerativeAIProvider> = {
 			parts.push(part);
 		}
 
-		return await Promise.all(
-			parts.map((part) =>
-				ModelProviderUtils.getPartTransformed({
-					part,
-					supportedFileTypes: ["video/", "image/", "application/pdf"],
-				}),
-			),
-		);
+		return (
+			await Promise.all(
+				parts.map((part) =>
+					ModelProviderUtils.getPartTransformed({ part, formats: FORMATS }),
+				),
+			)
+		).flat();
 	},
 
 	getPartSignature({ config, event }) {

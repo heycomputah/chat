@@ -1,4 +1,4 @@
-import { Selectable } from "better-ink-ui";
+import { Selection } from "better-ink-ui";
 import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import { Fragment, memo } from "react";
 import { StreamContext } from "#client/features/message/components/StreamContext.tsx";
@@ -62,7 +62,7 @@ export default function Markdown({
 
 	// Only the last block can still be growing; the ones above it are final.
 	return (
-		<Selectable flexDirection="column" gap={1} color={textColor}>
+		<Selection.Selectable flexDirection="column" gap={1} color={textColor}>
 			{blocks.map((block, index) => (
 				<StreamContext
 					// biome-ignore lint/suspicious/noArrayIndexKey: blocks stay in order
@@ -74,6 +74,6 @@ export default function Markdown({
 					</ErrorBoundary>
 				</StreamContext>
 			))}
-		</Selectable>
+		</Selection.Selectable>
 	);
 }

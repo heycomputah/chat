@@ -75,7 +75,7 @@ const generate = async (prompt: LanguageModelV4Prompt) => {
 describe("TestProvider", () => {
 	it("greets without a script", async () => {
 		expect(await generate([sent("hello")])).toEqual([
-			expect.stringMatching(/^text:Welcome to Tiny Chat/),
+			expect.stringMatching(/^text:Welcome to Computah/),
 		]);
 	}, 5000);
 

@@ -120,7 +120,7 @@ export const ClientMcpService = {
 		name: string;
 		server: McpServerSetting;
 	}): Promise<McpServer> => {
-		const mcpClient = new McpClient({ version: "0", name: "tiny-chat" });
+		const mcpClient = new McpClient({ version: "0", name: "computah" });
 
 		let tools: Tool[] = [];
 		let error: unknown;

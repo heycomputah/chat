@@ -1,6 +1,7 @@
-import { Box, Text, useMouseInput } from "better-ink-ui";
+import { Box, Popover, Text } from "better-ink-ui";
+import type { DOMElement } from "ink";
 import Spinner from "ink-spinner";
-import { useEffect, useState } from "react";
+import type { RefObject } from "react";
 import type {
 	Categories,
 	CategoryId,
@@ -67,14 +68,7 @@ export function TokenBreakdown({
 	const filled = bar.reduce((sum, run) => sum + run.cells, 0);
 
 	return (
-		<Box
-			flexDirection="column"
-			backgroundColor="interior"
-			borderStyle="round"
-			border
-			paddingX={1}
-			width={BAR_WIDTH + 4}
-		>
+		<>
 			<Box justifyContent="space-between">
 				<Text bold>context</Text>
 				<Text color="textSubtle">
@@ -119,37 +113,36 @@ export function TokenBreakdown({
 					</Text>
 				</Box>
 			))}
-		</Box>
+		</>
 	);
 }
 
 /**
- * The pie, as the app's ring. It opens the breakdown while hovered, and a
- * click holds it open until the next — drawn by the editor, over the chat.
+ * The pie, as the app's ring. It opens the breakdown above `anchor` while
+ * hovered, and a click holds it open until the next, or one elsewhere.
  */
 export default function TokenUsage({
 	usage,
-	onOpenChange,
+	categories,
+	anchor,
 }: {
 	usage: Usage<Color>;
-	onOpenChange: (open: boolean) => void;
+	categories: Categories;
+	anchor?: RefObject<DOMElement | null>;
 }) {
-	const [pinned, setPinned] = useState(false);
-	const [hovered, setHovered] = useState(false);
-	const { mouseRef } = useMouseInput({
-		onHoverStart: () => setHovered(true),
-		onHoverEnd: () => setHovered(false),
-		onClick: () => setPinned(!pinned),
-	});
-
-	const open = pinned || hovered;
-	useEffect(() => onOpenChange(open), [open, onOpenChange]);
-
 	return (
-		<Box ref={(element) => mouseRef(element, 0)} flexShrink={0}>
-			<Text color={usage.color} dimColor={hovered && !pinned}>
-				{usage.loading ? <Spinner type="dots" /> : pie(usage.percent)}
-			</Text>
-		</Box>
+		<Popover
+			content={<TokenBreakdown usage={usage} categories={categories} />}
+			anchor={anchor}
+			position="top"
+			align="end"
+			contentProps={{ width: BAR_WIDTH + 4 }}
+		>
+			{({ isHovered, isPinned }) => (
+				<Text color={usage.color} dimColor={isHovered && !isPinned}>
+					{usage.loading ? <Spinner type="dots" /> : pie(usage.percent)}
+				</Text>
+			)}
+		</Popover>
 	);
 }

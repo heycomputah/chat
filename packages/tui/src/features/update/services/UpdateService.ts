@@ -6,15 +6,11 @@ import { pipeline } from "node:stream/promises";
 import type { ReadableStream } from "node:stream/web";
 import workspace from "../../../../../../package.json" with { type: "json" };
 
-/** where every platform's build of a release is published */
-const RELEASE =
-	"https://github.com/ryangarber/tiny-chat/releases/latest/download";
-
 /** the asset each platform's binary is published as, named by release-cli.yml */
 const ASSETS: Partial<Record<NodeJS.Platform, string>> = {
-	darwin: "Tiny.Chat_CLI_macOS",
-	linux: "Tiny.Chat_CLI_Linux",
-	win32: "Tiny.Chat_CLI_Windows.exe",
+	darwin: "Computah_CLI_macOS",
+	linux: "Computah_CLI_Linux",
+	win32: "Computah_CLI_Windows.exe",
 };
 
 export const UpdateService = {
@@ -37,9 +33,12 @@ export const UpdateService = {
 
 	/** The released version, if it is a release after the one running. */
 	check: async (): Promise<string | null> => {
-		const response = await fetch(`${RELEASE}/latest.json`, {
-			headers: { accept: "application/json" },
-		});
+		const response = await fetch(
+			`${workspace.releases}/latest/download/latest.json`,
+			{
+				headers: { accept: "application/json" },
+			},
+		);
 		if (!response.ok) {
 			throw new Error(`${response.status} ${response.statusText}`);
 		}
@@ -87,7 +86,9 @@ export const UpdateService = {
 		const asset = ASSETS[process.platform];
 		if (!binary || !asset) throw new Error("this build cannot update itself");
 
-		const response = await fetch(`${RELEASE}/${asset}`);
+		const response = await fetch(
+			`${workspace.releases}/latest/download/${asset}`,
+		);
 		if (!response.ok || !response.body) {
 			throw new Error(`${response.status} ${response.statusText}`);
 		}

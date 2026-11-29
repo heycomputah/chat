@@ -4,12 +4,22 @@ import type {
 } from "@ai-sdk/anthropic";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { Anthropic } from "@anthropic-ai/sdk";
+import type { Format } from "@computah/files";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type {
 	ModelProvider,
 	zModelArg,
 } from "#core/features/provider/types/model.ts";
 import { ModelProviderUtils } from "#core/features/provider/utils/ModelProviderUtils.ts";
+
+/** What Claude reads as it is: https://docs.claude.com/en/docs/build-with-claude/vision */
+const FORMATS: Format[] = [
+	"image/png",
+	"image/jpeg",
+	"image/gif",
+	"image/webp",
+	"application/pdf",
+];
 
 export const AnthropicProvider: ModelProvider<_AnthropicProvider> = {
 	name: "anthropic",
@@ -127,12 +137,10 @@ export const AnthropicProvider: ModelProvider<_AnthropicProvider> = {
 	},
 
 	async getPartTransformed({ part }) {
-		return [
-			await ModelProviderUtils.getPartTransformed({
-				part,
-				supportedFileTypes: ["image/", "application/pdf"],
-			}),
-		];
+		return await ModelProviderUtils.getPartTransformed({
+			part,
+			formats: FORMATS,
+		});
 	},
 
 	getPartSignature({ config, event }) {

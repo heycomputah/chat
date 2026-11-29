@@ -1,5 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
-import { Box, Text, useWindowSize } from "ink";
+import { Box, Popover, Text } from "better-ink-ui";
+import { useWindowSize } from "ink";
 import stringWidth from "string-width";
 import { beforeEach, expect, it } from "vitest";
 import { useLayoutStore } from "#client/core/stores/useLayoutStore.ts";
@@ -12,7 +13,6 @@ import type { Source } from "#core/features/data/utils/SourceUtils.ts";
 import { render } from "#tui/core/utils/RenderTestUtils.tsx";
 import {
 	Citation,
-	CitationCard,
 	Citations,
 } from "#tui/features/message/components/Citation.tsx";
 
@@ -36,7 +36,7 @@ const click = (x: number, y: number) =>
 const hover = (x: number, y: number) => `\x1b[<35;${x + 1};${y + 1}M`;
 
 beforeEach(() => {
-	useLayoutStore.setState({ panels: { chats: false, files: false } });
+	useLayoutStore.setState({ panels: { chats: false, sources: false } });
 	useChatSourcesStore.setState({ viewedFile: null });
 });
 
@@ -45,15 +45,16 @@ function Screen() {
 	const { rows } = useWindowSize();
 	return (
 		<Box flexDirection="column" height={rows} width={40}>
-			<Text>
-				the quick brown fox jumps over the lazy dog
-				<Citation
-					sourceKey="https://example.com/article"
-					sources={sources}
-					cited="quick brown fox"
-				/>
-			</Text>
-			<CitationCard />
+			<Popover.Provider>
+				<Text>
+					the quick brown fox jumps over the lazy dog
+					<Citation
+						sourceKey="https://example.com/article"
+						sources={sources}
+						cited="quick brown fox"
+					/>
+				</Text>
+			</Popover.Provider>
 		</Box>
 	);
 }
@@ -142,7 +143,7 @@ it("opens the source in the chat's sources from the card's chip", async () => {
 		path: "web:https://example.com/article",
 		web: sources[0]?.value,
 	});
-	expect(useLayoutStore.getState().panels.files).toBe(true);
+	expect(useLayoutStore.getState().panels.sources).toBe(true);
 	expect(frame()).not.toContain("An Example Article");
 
 	screen.unmount();

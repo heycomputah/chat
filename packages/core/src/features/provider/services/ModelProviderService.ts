@@ -15,7 +15,6 @@ import type {
 import type { zConfig } from "#core/features/data/types/message.ts";
 import type { zUser } from "#core/features/data/types/user.ts";
 import { AnthropicProvider } from "#core/features/provider/providers/model/AnthropicProvider.ts";
-import { AntigravityProvider } from "#core/features/provider/providers/model/AntigravityProvider.ts";
 import { AwsProvider } from "#core/features/provider/providers/model/AwsProvider.ts";
 import { AzureProvider } from "#core/features/provider/providers/model/AzureProvider.ts";
 import { CustomProvider } from "#core/features/provider/providers/model/CustomProvider.ts";
@@ -46,7 +45,6 @@ export type RunLanguageModelOptions = Omit<
 export const ModelProviderService = {
 	providers: [
 		AnthropicProvider,
-		AntigravityProvider,
 		AwsProvider,
 		AzureProvider,
 		CustomProvider,

@@ -5,7 +5,7 @@ import {
 	zTerminalScreen,
 	zTerminalSession,
 	zTerminalStep,
-} from "computah/schema";
+} from "@computah/tools/schema";
 import { z } from "zod";
 import type {
 	ShellCapability,

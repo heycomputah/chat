@@ -80,7 +80,8 @@ export function RootErrorBoundary({ children }: { children?: ReactNode }) {
 						<WarningCircleIcon size={40} />
 						<Title order={3}>Something went wrong</Title>
 						<Text c="dimmed" ta="center">
-							Tiny Chat couldn’t draw this screen. Your chats are saved.
+							An error occurred while rendering this screen. Your chats have
+							been saved.
 						</Text>
 						<Code block w="100%" style={{ whiteSpace: "pre-wrap" }}>
 							{error.message}
