@@ -35,6 +35,7 @@ export default function Details({
 	refresh,
 	before,
 	after,
+	tabs,
 }: {
 	groups: CompletionGroup<DetailsItem>[];
 	selected: number;
@@ -53,6 +54,8 @@ export default function Details({
 		run: () => void;
 	};
 	refresh?: { run: () => void };
+	/** Narrows the page to one named group at a time with ←→. */
+	tabs?: boolean;
 	before?: ReactNode;
 	after?: ReactNode;
 }) {
@@ -76,6 +79,7 @@ export default function Details({
 			selected={selected}
 			setSelected={setSelected}
 			selectFirstOnChange={false}
+			tabs={tabs}
 			before={before}
 			after={after}
 			itemProps={{

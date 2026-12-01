@@ -64,6 +64,16 @@ describe("SkillService discovery", () => {
 		});
 		expect(skills.map((skill) => skill.path)).toEqual(paths);
 		expect(skills.every((skill) => skill.name === "example")).toBe(true);
+		// The first found keeps the name; the rest are listed but ignored.
+		expect(skills.map((skill) => !!skill.error)).toEqual([
+			false,
+			true,
+			true,
+			true,
+			true,
+			true,
+		]);
+		expect(skills[1]?.error).toContain(paths[0]);
 	});
 
 	it("finds multiple nested Codex system skills when other roots are missing", async () => {

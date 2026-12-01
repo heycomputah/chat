@@ -38,7 +38,7 @@ export const SkillService = {
 			}),
 		);
 		// Nested collections (such as Codex's .system) can contain several skills.
-		// Keep identity by path: two skills with the same name remain selectable.
+		// Identity is by path; a name found again is flagged by `dedupe`.
 		const paths = [
 			...new Set(
 				listings.flatMap(
@@ -57,7 +57,7 @@ export const SkillService = {
 			paths,
 			maxBytes: MAX_SKILL_MD_BYTES,
 		});
-		return paths.map((path, index) => {
+		const skills = paths.map((path, index): zSkill => {
 			try {
 				const file = files[index];
 				const skill =
@@ -69,9 +69,11 @@ export const SkillService = {
 			return {
 				path,
 				name: "",
-				description: "Error: unrecognized format",
+				description: "",
 				attributes: {},
+				error: "Unrecognized format",
 			};
 		});
+		return SkillUtils.dedupe(skills);
 	},
 } as const;

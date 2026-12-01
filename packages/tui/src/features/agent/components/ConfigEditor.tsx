@@ -13,6 +13,7 @@ import type { zConfig } from "#core/features/data/types/message.ts";
 import { zMCPServers } from "#core/features/data/types/user.ts";
 import { DataUtils } from "#core/features/data/utils/DataUtils.ts";
 import type { zSkill } from "#core/features/skill/types/skill.ts";
+import { SkillUtils } from "#core/features/skill/utils/SkillUtils.ts";
 import type { Toolset } from "#core/features/tool/types/tool.ts";
 import { ToolUtils } from "#core/features/tool/utils/ToolUtils.ts";
 import Completions from "#tui/core/components/Completions.tsx";
@@ -76,7 +77,7 @@ export default function ConfigEditor({
 	const { modelArgs, setModel, setModelArg, toggleToolset, toggleSkill } =
 		useConfigEditor({ config, setConfig });
 	const { nativeTools, mcpTools, refreshMcpServers } = useTools();
-	const { nativeSkills, localSkills } = useSkills();
+	const { nativeSkills, localSkills, local, native } = useSkills();
 	const { subagentConfig, updateSubagentConfig } = useModelSettings();
 	const { mcpServerSettingsUnparsed, setMcpServerSettings } =
 		useMcpServerSettings();
@@ -265,7 +266,8 @@ export default function ConfigEditor({
 						maxLength: 60,
 					}),
 					enabled: config.skills.includes(skill.path),
-					disabled: !skill.name,
+					disabled: !SkillUtils.usable(skill),
+					error: skill.error,
 					onSelect: () => toggleSkill(skill.path),
 				}),
 			),
@@ -278,8 +280,8 @@ export default function ConfigEditor({
 				name: "MCP tools",
 				items: (mcpNamesKey ? mcpNamesKey.split(",") : []).map(mcpItem),
 			},
-			skills("Native skills", nativeSkills.data ?? []),
-			skills("Local skills", localSkills.data ?? []),
+			skills("Native skills", native),
+			skills("Local skills", local),
 		].filter((group) => group.items.length > 0);
 	}, [
 		config,
@@ -288,8 +290,8 @@ export default function ConfigEditor({
 		nativeTools.data,
 		mcpNamesKey,
 		mcpItem,
-		nativeSkills.data,
-		localSkills.data,
+		native,
+		local,
 		toolsetItem,
 		toggleSkill,
 		setModelArg,
@@ -415,6 +417,7 @@ export default function ConfigEditor({
 			selected={selected}
 			setSelected={setSelected}
 			selectFirstOnChange={false}
+			tabs
 			renderItem={({ item }) => <ConfigItemText item={item} />}
 			renderEmpty={() => "nothing here yet"}
 			bindings={{
@@ -463,7 +466,8 @@ export default function ConfigEditor({
 						arg.name,
 						Math.min(arg.max, Math.max(arg.min, Number(next.toPrecision(6)))),
 					);
-					return true;
+					// Not also a step between the tabs.
+					return false;
 				}
 			}}
 			actions={[

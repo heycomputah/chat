@@ -26,6 +26,7 @@ import { PlanService } from "#core/features/agent/services/PlanService.ts";
 import { ChatUtils } from "#core/features/data/utils/ChatUtils.ts";
 import type { ModelProviderStatus } from "#core/features/provider/types/model.ts";
 import type { ProviderState } from "#core/features/provider/types/provider.ts";
+import { SkillUtils } from "#core/features/skill/utils/SkillUtils.ts";
 
 /** The budgets the memory can be filled up to, as the app's slider steps. */
 const MEMORY_BUDGETS = Array.from({ length: 21 }, (_, i) => i * 500);
@@ -215,10 +216,12 @@ export const useCommands = ({
 			},
 		];
 
-		const skillItems: CommandItem[] = skills.map((skill) => ({
-			name: skill.name,
-			value: `skill:${skill.path}`,
-		}));
+		const skillItems: CommandItem[] = skills
+			.filter(SkillUtils.usable)
+			.map((skill) => ({
+				name: skill.name,
+				value: `skill:${skill.path}`,
+			}));
 
 		/** A command the host runs, offered only where it has one. */
 		const hosted = (name: string, run?: () => void): CommandItem[] =>

@@ -139,9 +139,10 @@ export default function Settings() {
 	const [selected, setSelected] = useState(0);
 
 	const root = useMemo<CompletionGroup<DetailsItem>[]>(() => {
+		// Grouped as the app's settings are, its "app" being the CLI here.
 		const groups: CompletionGroup<DetailsItem>[] = [
 			{
-				name: "appearance",
+				name: "cli",
 				items: [
 					{ name: "theme", value: "theme", state: theme, route: "theme" },
 					{
@@ -156,11 +157,6 @@ export default function Settings() {
 						state: tuiImages,
 						route: "tuiImages",
 					},
-				],
-			},
-			{
-				name: "performance",
-				items: [
 					{
 						name: "provider cache",
 						value: "provider cache",
@@ -173,27 +169,28 @@ export default function Settings() {
 						state: onOff(!useBrowserModels),
 						route: "browserModels",
 					},
-				],
-			},
-			{
-				name: "preferred models",
-				items: [
 					{
-						name: "generation",
-						value: "generation",
+						name: "generation models",
+						value: "generation models",
 						state: `${hiddenModels?.language?.length ?? 0} hidden`,
 						route: "hiddenLanguage",
 					},
 					{
-						name: "embedding",
-						value: "embedding",
+						name: "embedding models",
+						value: "embedding models",
 						state: `${hiddenModels?.embedding?.length ?? 0} hidden`,
 						route: "hiddenEmbedding",
+					},
+					{
+						name: "ffmpeg",
+						value: "ffmpeg",
+						state: FfmpegUtils.summary(ffmpegStatus.data),
+						route: "ffmpeg",
 					},
 				],
 			},
 			{
-				name: "context",
+				name: "chat",
 				items: [
 					{
 						name: "instructions",
@@ -207,11 +204,6 @@ export default function Settings() {
 						state: String(memoryBudget),
 						route: "memoryBudget",
 					},
-				],
-			},
-			{
-				name: "shell",
-				items: [
 					...(client.desktop
 						? [
 								{
@@ -228,11 +220,6 @@ export default function Settings() {
 						state: String(commands.length),
 						route: "commands",
 					},
-				],
-			},
-			{
-				name: "retrieval",
-				items: [
 					{
 						name: "embedding model",
 						value: "embedding model",
@@ -245,38 +232,17 @@ export default function Settings() {
 						state: onOff(useEmbeddingSearch),
 						route: "smartSearch",
 					},
-				],
-			},
-			{
-				name: "agents",
-				items: [
 					{
 						name: "dreaming model",
 						value: "dreaming model",
 						state: dreamConfig?.model,
 						route: "dreamConfig",
 					},
-				],
-			},
-			{
-				name: "web",
-				items: [
 					{
-						name: "preferred provider",
-						value: "preferred provider",
+						name: "web provider",
+						value: "web provider",
 						state: preferredWebProvider ?? undefined,
 						route: "webProvider",
-					},
-				],
-			},
-			{
-				name: "media",
-				items: [
-					{
-						name: "ffmpeg",
-						value: "ffmpeg",
-						state: FfmpegUtils.summary(ffmpegStatus.data),
-						route: "ffmpeg",
 					},
 				],
 			},
@@ -600,6 +566,7 @@ export default function Settings() {
 	return (
 		<Details
 			groups={root}
+			tabs
 			selected={selected}
 			setSelected={setSelected}
 			onOpen={push}

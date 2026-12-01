@@ -12,6 +12,7 @@ import { useConfigEditor } from "#client/features/agent/hooks/useConfigEditor.ts
 import { useSkills } from "#client/features/agent/hooks/useSkills.ts";
 import { useTools } from "#client/features/agent/hooks/useTools.ts";
 import type { zConfig } from "#core/features/data/types/message.ts";
+import { SkillUtils } from "#core/features/skill/utils/SkillUtils.ts";
 import { ToolUtils } from "#core/features/tool/utils/ToolUtils.ts";
 import ModelSelect from "#gui/core/components/ModelSelect.tsx";
 import type { CapabilitiesType } from "#gui/core/stores/useAppStore.ts";
@@ -104,7 +105,7 @@ export default function ConfigPanel({
 						key: skill.path,
 						name: skill.name,
 						checked: config.skills.includes(skill.path),
-						disabled: !skill.name,
+						disabled: !SkillUtils.usable(skill),
 						onToggle: () => toggleSkill(skill.path),
 					}))
 				: [],

@@ -49,7 +49,9 @@ export const SettingsUtils = {
 	/**
 	 * The project a runtime launched in `cwd` opens: the one with a folder
 	 * holding it most closely, then the one listing that folder highest, then
-	 * the first listed. `toShellPath` spells a folder the way `cwd` is spelled.
+	 * the first listed. Pass only the folders on this device, so a folder
+	 * missing here doesn't push the rest down. `toShellPath` spells a folder the
+	 * way `cwd` is spelled.
 	 */
 	launchProject: <T extends { folders: string[] }>({
 		projects,

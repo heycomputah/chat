@@ -64,8 +64,9 @@ export const useSkills = () => {
 					skill ?? {
 						path: PathUtils.toMount({ mount: "skills", id }),
 						name: "",
-						description: "Error: unrecognized format",
+						description: "",
 						attributes: {},
+						error: "Unrecognized format",
 					},
 				);
 			}
@@ -85,9 +86,29 @@ export const useSkills = () => {
 		},
 	});
 
-	const skills = useMemo(() => {
-		return [...(localSkills.data ?? []), ...(nativeSkills.data ?? [])];
+	/**
+	 * Every skill, local first, each named like one before it ignored with an
+	 * error; `local` and `native` are its two parts, to list apart.
+	 */
+	const { skills, local, native } = useMemo(() => {
+		const localCount = localSkills.data?.length ?? 0;
+		const skills = SkillUtils.dedupe([
+			...(localSkills.data ?? []),
+			...(nativeSkills.data ?? []),
+		]);
+		return {
+			skills,
+			local: skills.slice(0, localCount),
+			native: skills.slice(localCount),
+		};
 	}, [localSkills.data, nativeSkills.data]);
 
-	return { localSkills, nativeSkills, deleteNativeSkill, skills };
+	return {
+		localSkills,
+		nativeSkills,
+		deleteNativeSkill,
+		skills,
+		local,
+		native,
+	};
 };

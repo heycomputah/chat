@@ -99,6 +99,25 @@ describe("WorkingDirectoryService", () => {
 		expect(cwd).toBe(join(root, "other"));
 	});
 
+	it("ranks launch projects by their folders on this device", async () => {
+		directory = WorkingDirectoryService.create({
+			shell,
+			activate: async ({ projectId }) => ({ id: projectId, candidates: [] }),
+			projects: async () => [
+				// Its primary here is /project, as a missing folder comes first.
+				{
+					id: "synced",
+					title: "S",
+					folders: [join(root, "missing"), join(root, "project")],
+				},
+				{ id: "later", title: "L", folders: [join(root, "project")] },
+			],
+		});
+		await directory.ready();
+		expect(useChatStore.getState().active.project?.id).toBe("synced");
+		expect(cwd).toBe(join(root, "project", "nested"));
+	});
+
 	it("leaves a chat opened before the launch project is found", async () => {
 		useChatStore.getState().open("chat");
 		directory = WorkingDirectoryService.create({

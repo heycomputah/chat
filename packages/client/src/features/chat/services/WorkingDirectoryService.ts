@@ -31,6 +31,29 @@ export const WorkingDirectoryService = {
 		/** The folders that resolved here, in their order: the primary first. */
 		let resolved: string[] = [];
 
+		/**
+		 * The paths that exist on this device, in order, each resolved from the
+		 * launch directory; all of them when the shell can't tell. Leaves the
+		 * shell in its original directory; only call inside `queue`, which owns
+		 * the shell's directory.
+		 */
+		const available = async (paths: string[]) => {
+			if (!shell?.chdir || !startingCwd) return paths;
+			const found: string[] = [];
+			const original = await startingCwd;
+			for (const path of paths) {
+				try {
+					await shell.chdir({ path: original });
+					await shell.chdir({ path });
+					found.push(path);
+				} catch {
+					/* Not on this device. */
+				}
+			}
+			await shell.chdir({ path: original });
+			return found;
+		};
+
 		const sync = () => {
 			const chat = useChatStore.getState().active;
 			const chatId = chat.chatId;
@@ -66,16 +89,7 @@ export const WorkingDirectoryService = {
 
 					// Folders sync across devices: start in the first that exists here.
 					const original = await startingCwd;
-					const found: string[] = [];
-					for (const path of target.candidates) {
-						try {
-							await shell.chdir({ path: original });
-							await shell.chdir({ path });
-							found.push(path);
-						} catch {
-							/* Not on this device. */
-						}
-					}
+					const found = await available(target.candidates);
 					try {
 						await shell.chdir({ path: original });
 						if (found[0]) await shell.chdir({ path: found[0] });
@@ -94,18 +108,38 @@ export const WorkingDirectoryService = {
 		sync();
 
 		// Launched inside a project's folder: open that project, unless
-		// something else was opened first.
+		// something else was opened first. Folders sync across devices, so a
+		// project's primary is its first folder on this one.
 		const launched = (async () => {
 			if (!startingCwd || !projects) return;
 			const [cwd, list] = await Promise.all([startingCwd, projects()]);
+			const probe = queue
+				.catch(() => {})
+				.then(async () => {
+					const here = await shell?.cwd?.();
+					try {
+						// One at a time: probing moves the shell's directory.
+						const result = [];
+						for (const project of list)
+							result.push({
+								project,
+								folders: await available(project.folders),
+							});
+						return result;
+					} finally {
+						if (here) await shell?.chdir?.({ path: here });
+					}
+				});
+			queue = probe;
+			const onDevice = await probe;
 			const project = SettingsUtils.launchProject({
-				projects: list,
+				projects: onDevice,
 				cwd,
 				toShellPath: (path) => shell?.toShellPath?.({ path }) ?? path,
 			});
 			const { active, start } = useChatStore.getState();
 			if (project && active.status === "new" && !active.project)
-				start({ id: project.id, title: project.title });
+				start({ id: project.project.id, title: project.project.title });
 		})().catch((error) =>
 			console.warn("Opening the launch project failed", error),
 		);

@@ -58,6 +58,7 @@ import type { zMCPServers } from "#core/features/data/types/user.ts";
 import { DataUtils } from "#core/features/data/utils/DataUtils.ts";
 import { PathUtils } from "#core/features/file/utils/PathUtils.ts";
 import type { zSkill } from "#core/features/skill/types/skill.ts";
+import { SkillUtils } from "#core/features/skill/utils/SkillUtils.ts";
 import { read_files } from "#core/features/tool/tools/shell/read_files.ts";
 import type { Toolset } from "#core/features/tool/types/tool.ts";
 import { ToolUtils } from "#core/features/tool/utils/ToolUtils.ts";
@@ -743,7 +744,7 @@ function SkillView({ skills, native }: { skills: zSkill[]; native?: boolean }) {
 				<Checkbox.Card
 					p="xs"
 					checked={config.skills?.includes(skill.path)}
-					disabled={!skill.name}
+					disabled={!SkillUtils.usable(skill)}
 					onClick={() => {
 						setConfig({
 							...config,
@@ -768,6 +769,12 @@ function SkillView({ skills, native }: { skills: zSkill[]; native?: boolean }) {
 							>
 								{DataUtils.getTextCleaned({ data: skill.description })}
 							</Text>
+							{!!skill.error && (
+								<Group gap="xs" c="red" wrap="nowrap">
+									<WarningCircleIcon size={14} />
+									<Text size="xs">{skill.error}</Text>
+								</Group>
+							)}
 							{config.skills?.includes(skill.path) &&
 								!config.toolsets?.includes(SHELL_TOOLSET) && (
 									<Group gap={5} c="yellow">
@@ -812,7 +819,7 @@ function SkillView({ skills, native }: { skills: zSkill[]; native?: boolean }) {
 export default function Capabilities() {
 	const client = useContext(ClientContext);
 	const { nativeTools, mcpTools, refreshMcpServers } = useTools();
-	const { localSkills, nativeSkills } = useSkills();
+	const { localSkills, nativeSkills, local, native } = useSkills();
 	const { mcpServerSettingsUnparsed, setMcpServerSettings } =
 		useMcpServerSettings();
 
@@ -949,7 +956,7 @@ export default function Capabilities() {
 					<Space h="md" />
 					<ScrollArea type="auto" offsetScrollbars h={280}>
 						<Stack gap="xs">
-							<SkillView skills={nativeSkills.data ?? []} native />
+							<SkillView skills={native} native />
 						</Stack>
 					</ScrollArea>
 				</Tabs.Panel>
@@ -977,7 +984,7 @@ export default function Capabilities() {
 									</ActionIcon>
 								}
 							/>
-							<SkillView skills={localSkills.data ?? []} />
+							<SkillView skills={local} />
 						</Stack>
 					</ScrollArea>
 				</Tabs.Panel>

@@ -32,6 +32,7 @@ import {
 } from "#core/features/provider/services/ModelProviderService.ts";
 import type { ModelProvider } from "#core/features/provider/types/model.ts";
 import type { zSkill } from "#core/features/skill/types/skill.ts";
+import { SkillUtils } from "#core/features/skill/utils/SkillUtils.ts";
 import type {
 	Tool,
 	ToolDefinition,
@@ -73,7 +74,9 @@ export const AgentService = {
 		);
 		if (VERBOSE) console.log("[AgentService] enabled tools:", enabledToolsets);
 		const enabledSkills = skills.filter(
-			(skill) => skill.name && prompt?.config?.skills?.includes(skill.path),
+			(skill) =>
+				SkillUtils.usable(skill) &&
+				prompt?.config?.skills?.includes(skill.path),
 		);
 		if (VERBOSE) console.log("[AgentService] enabled skills:", enabledSkills);
 		const enabledTools = enabledToolsets.flatMap((toolset) =>
