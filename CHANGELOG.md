@@ -1,3 +1,14 @@
+## 0.10.26 (2026-12-02)
+
+### Features
+
+- **tui:** improved config and settings navigation ([bb9fd6b](https://github.com/heycomputah/chat/commit/bb9fd6bd8f9c19d79070b104f6da424ed8debdf2))
+- deduplicate skills with same name ([bb9fd6b](https://github.com/heycomputah/chat/commit/bb9fd6bd8f9c19d79070b104f6da424ed8debdf2))
+
+### Bug Fixes
+
+- project folder priority ignores availability ([bb9fd6b](https://github.com/heycomputah/chat/commit/bb9fd6bd8f9c19d79070b104f6da424ed8debdf2))
+
 ## 0.10.25 (2026-11-29)
 
 ### Features
