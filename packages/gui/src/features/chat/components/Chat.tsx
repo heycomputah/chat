@@ -26,6 +26,7 @@ import ChapterRail from "#gui/features/chapter/components/ChapterRail.tsx";
 import Actions from "#gui/features/chat/components/Actions.tsx";
 import ChatEffects from "#gui/features/chat/components/ChatEffects.tsx";
 import ChatHeader from "#gui/features/chat/components/ChatHeader.tsx";
+import ChatPlan from "#gui/features/chat/components/ChatPlan.tsx";
 import GetStarted from "#gui/features/chat/components/GetStarted.tsx";
 import Editor from "#gui/features/editor/components/Editor.tsx";
 import { useEditorStore } from "#gui/features/editor/stores/useEditorStore.ts";
@@ -344,6 +345,7 @@ export default function Chat() {
 						zIndex: "calc(var(--mantine-z-index-app) + 1)",
 					}}
 				>
+					<ChatPlan />
 					<Editor
 						key={_key}
 						width={inputWidth}

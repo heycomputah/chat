@@ -25,10 +25,10 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'fc38c12f519691b04f842e7ec53874864fa8a67f54d4d42d3850e6cf2fc0f90c'>;
+  StorageHashBase<'9d5a91de913ee9e71f219fe30ff0c206e6c1a96ffb3ec1ccf4ebfd20ef1af926'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
-  ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
+  ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
 export type CodecTypes = PgTypes & PgVectorTypes;
 export type LaneCodecTypes = CodecTypes;
@@ -1685,19 +1685,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'message_context';
-                    readonly columns: readonly ['messageId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'message';
-                    readonly columns: readonly ['id'];
-                  };
-                  readonly name: 'message_context_messageId_fkey';
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'message_context';
                     readonly columns: readonly ['memoryId'];
                   };
                   readonly target: {
@@ -1706,6 +1693,19 @@ type ContractBase = Omit<
                     readonly columns: readonly ['id'];
                   };
                   readonly name: 'message_context_memoryId_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'message_context';
+                    readonly columns: readonly ['messageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'message';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'message_context_messageId_fkey';
                 },
               ];
             };
@@ -3866,42 +3866,30 @@ type ContractBase = Omit<
       };
     };
   };
-  readonly capabilities: {
-    readonly postgres: {
-      readonly distinctOn: true;
-      readonly forKeyShare: true;
-      readonly forNoKeyUpdate: true;
-      readonly jsonAgg: true;
-      readonly lateral: true;
-      readonly limit: true;
-      readonly orderBy: true;
-      readonly 'paradedb/bm25': true;
-      readonly 'pgvector.cosine': true;
-      readonly returning: true;
-    };
-    readonly sql: {
-      readonly checkConstraint: true;
-      readonly defaultInInsert: true;
-      readonly enums: true;
-      readonly forShare: true;
-      readonly forUpdate: true;
-      readonly insertOnConflictSkip: true;
-      readonly insertOnConflictTarget: true;
-      readonly insertOnConflictWithoutTarget: true;
-      readonly jsonAgg: true;
-      readonly jsonAggWithoutTruncation: true;
-      readonly lateral: true;
-      readonly lockNowait: true;
-      readonly lockOf: true;
-      readonly lockSkipLocked: true;
-      readonly outerReferencesInDerivedTables: true;
-      readonly returning: true;
-      readonly scalarList: true;
-    };
-  };
+  readonly requiredCapabilities: readonly (
+    | 'conn.interactiveTransactions'
+    | 'db.checkConstraint'
+    | 'db.defaultInInsert'
+    | 'db.distinctOn'
+    | 'db.forKeyShare'
+    | 'db.forNoKeyUpdate'
+    | 'db.forShare'
+    | 'db.forUpdate'
+    | 'db.insertOnConflictSkip'
+    | 'db.insertOnConflictTarget'
+    | 'db.insertOnConflictWithoutTarget'
+    | 'db.jsonAgg'
+    | 'db.jsonAggWithoutTruncation'
+    | 'db.lateral'
+    | 'db.lockNowait'
+    | 'db.lockOf'
+    | 'db.lockSkipLocked'
+    | 'db.outerReferencesInDerivedTables'
+    | 'db.returning'
+    | 'db.scalarList'
+  )[];
   readonly extensions: {
     readonly paradedb: {
-      readonly capabilities: { readonly postgres: { readonly 'paradedb/bm25': true } };
       readonly familyId: 'sql';
       readonly id: 'paradedb';
       readonly kind: 'extension';
@@ -3909,7 +3897,6 @@ type ContractBase = Omit<
       readonly version: '0.0.1';
     };
     readonly pgvector: {
-      readonly capabilities: { readonly postgres: { readonly 'pgvector.cosine': true } };
       readonly familyId: 'sql';
       readonly id: 'pgvector';
       readonly kind: 'extension';

@@ -23,8 +23,6 @@ import {
 	FileUtils,
 } from "#core/features/file/utils/FileUtils.ts";
 import { PathUtils } from "#core/features/file/utils/PathUtils.ts";
-import { plan } from "#core/features/tool/tools/plan/plan.ts";
-import type { Toolset } from "#core/features/tool/types/tool.ts";
 import { VERBOSE } from "#core/logger.ts";
 
 /** Directory levels shown in an attached folder's XML tree. */
@@ -34,11 +32,9 @@ export const AgentMessagesService = {
 	buildMessages: async ({
 		context,
 		capabilities,
-		enabledToolsets = [],
 	}: {
 		context: zAgentContext;
 		capabilities: Capabilities;
-		enabledToolsets?: Pick<Toolset<any>, "name">[];
 	}): Promise<{ messages: zAgentMessage[]; customInstructions?: string }> => {
 		const messages: zAgentMessage[] = [];
 
@@ -104,18 +100,7 @@ export const AgentMessagesService = {
 								})),
 							);
 						} else if (part.name === PlanService.command) {
-							// The plan lives in the chat's directory, so a chat not
-							// yet saved has nowhere to keep one.
-							if (context.chat?.id)
-								extraContext.push(
-									PlanService.getContext({
-										path: PlanService.path(context.chat.id),
-										tool: plan.name,
-										shell: enabledToolsets.some(
-											(toolset) => toolset.name === "shell",
-										),
-									}),
-								);
+							extraContext.push(PlanService.getContext());
 						} else if (part.name === "system-prompt") {
 							customInstructions = part.argument;
 							console.log(

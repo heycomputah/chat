@@ -18,9 +18,8 @@ function noPartIds(message: zAgentMessageNoPartIds): zAgentMessage {
 	} as zAgentMessage;
 }
 
-const buildPlanText = async (enabledToolsets: { name: string }[] = []) => {
+const buildPlanText = async () => {
 	const { messages } = await AgentMessagesService.buildMessages({
-		enabledToolsets,
 		context: {
 			user: { id: "u", name: "u", settings: {}, isEphemeral: true },
 			chat: { id: "c1", project: null, incognito: true, temporary: false },
@@ -58,21 +57,14 @@ const buildPlanText = async (enabledToolsets: { name: string }[] = []) => {
 describe("AgentMessagesService", () => {
 	it("puts a plan in the context of the message that asked for it", async () => {
 		const text = await buildPlanText();
-		expect(text).toContain('<context>\n<plan path="/mnt/chat/c1/plan.md">');
-		expect(text).toContain("`plan`");
-		// Without the file tools, `plan` is the only way to reach the file.
-		expect(text).toContain("no other tool can reach this file");
+		expect(text).toContain("<context>\n<plan>");
+		expect(text).toContain("`propose_plan`");
+		expect(text).toContain("`update_plan`");
 		expect(text).toContain(
 			'<quote source="/mnt/chat/c1/plan.md">\nWeed the beds\n</quote>',
 		);
 		// The command is read as the context it adds, not as text.
 		expect(text).not.toMatch(/(^|\s)\/plan\b/m);
-	});
-
-	it("lets the file tools reach the plan when they are on", async () => {
-		const text = await buildPlanText([{ name: "shell" }]);
-		expect(text).toContain("`plan`");
-		expect(text).not.toContain("no other tool can reach this file");
 	});
 
 	it("builds model parts from a stored attachment without reading it again", () => {

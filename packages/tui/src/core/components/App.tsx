@@ -32,6 +32,7 @@ import ChatConfig from "#tui/features/agent/components/ChatConfig.tsx";
 import Chat from "#tui/features/chat/components/Chat.tsx";
 import ChatEffects from "#tui/features/chat/components/ChatEffects.tsx";
 import ChatList from "#tui/features/chat/components/ChatList.tsx";
+import ChatPlan from "#tui/features/chat/components/ChatPlan.tsx";
 import ChatSources from "#tui/features/chat/components/ChatSources.tsx";
 import Editor from "#tui/features/editor/components/Editor.tsx";
 import Find from "#tui/features/find/components/Find.tsx";
@@ -173,6 +174,7 @@ export default function App() {
 											)}
 										</Box>
 									)}
+									{page === "chat" && <ChatPlan />}
 									{page === "chat" && <ChatEffects />}
 									<Box flexDirection="column">
 										{/* A page opens over the chat from the top of the editor, as its

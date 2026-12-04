@@ -1,6 +1,8 @@
 import type { GitHubCapability } from "#core/core/types/capability.ts";
 import type { zAgentContext } from "#core/features/agent/types/agent.ts";
 import { createGitHubCompareTool } from "#core/features/tool/tools/github/compare.ts";
+import { createGitHubListCommitsTool } from "#core/features/tool/tools/github/list_commits.ts";
+import { createGitHubViewCommitTool } from "#core/features/tool/tools/github/view_commit.ts";
 import { createGitHubViewFileTool } from "#core/features/tool/tools/github/view_file.ts";
 import { createGitHubViewIssueTool } from "#core/features/tool/tools/github/view_issue.ts";
 import { createGitHubViewRepositoryTool } from "#core/features/tool/tools/github/view_repository.ts";
@@ -245,5 +247,89 @@ describe("github tools", () => {
 				files: [{ filename: "src/a.ts", patch: "+new" }],
 			},
 		});
+	});
+
+	it("caps commit lists and shortens long commit messages", async () => {
+		let perPage: unknown;
+		const github: GitHubCapability = {
+			request: async ({ query }) => {
+				perPage = query?.per_page;
+				return Array.from({ length: 50 }, (_, i) => ({
+					sha: `sha${i}`,
+					html_url: `https://github.com/acme/tool/commit/sha${i}`,
+					author: null,
+					committer: null,
+					commit: {
+						message: `Bump dep\n\n${"release notes ".repeat(5_000)}`,
+						author: { name: "a", email: "a@x", date: "2026-01-01" },
+						committer: { name: "a", email: "a@x", date: "2026-01-01" },
+					},
+				}));
+			},
+		};
+		const tool = await createGitHubListCommitsTool({
+			capabilities: { github },
+		});
+		const result = await execute(tool, {
+			owner: "acme",
+			repository: "tool",
+			limit: 500,
+		});
+
+		expect(perPage).toBe(50);
+		expect(JSON.stringify(result).length).toBeLessThan(70_000);
+		expect(result[0].value.message.startsWith("Bump dep")).toBe(true);
+	});
+
+	it("shares one budget across a commit's patches", async () => {
+		const github: GitHubCapability = {
+			request: async () => ({
+				sha: "abc",
+				html_url: "https://github.com/acme/tool/commit/abc",
+				author: null,
+				committer: null,
+				commit: {
+					message: "Big change",
+					author: { name: "a", email: "a@x", date: "2026-01-01" },
+					committer: { name: "a", email: "a@x", date: "2026-01-01" },
+				},
+				stats: { total: 1, additions: 1, deletions: 0 },
+				files: [
+					...Array.from({ length: 30 }, (_, i) => ({
+						filename: `big${i}.ts`,
+						status: "modified",
+						additions: 1,
+						deletions: 0,
+						changes: 1,
+						raw_url: "r",
+						blob_url: "b",
+						patch: "+x\n".repeat(10_000),
+					})),
+					{
+						filename: "small.ts",
+						status: "modified",
+						additions: 1,
+						deletions: 0,
+						changes: 1,
+						raw_url: "r",
+						blob_url: "b",
+						patch: "+small",
+					},
+				],
+			}),
+		};
+		const tool = await createGitHubViewCommitTool({ capabilities: { github } });
+		const [part] = await execute(tool, {
+			owner: "acme",
+			repository: "tool",
+			ref: "abc",
+		});
+		const patches = part.value.files.map(
+			(file: { patch?: string }) => file.patch ?? "",
+		);
+
+		expect(patches.join("").length).toBeLessThan(60_000);
+		expect(patches.at(-1)).toBe("+small");
+		expect(patches[0]).toMatch(/github_view_file/);
 	});
 });

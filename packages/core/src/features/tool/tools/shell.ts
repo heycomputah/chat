@@ -1,9 +1,10 @@
 import type { Capabilities } from "#core/core/types/capability.ts";
-import { createEditFilesTool } from "#core/features/tool/tools/shell/edit_files.ts";
+import { createEditFileTool } from "#core/features/tool/tools/shell/edit_file.ts";
 import { createGlobFilesTool } from "#core/features/tool/tools/shell/glob_files.ts";
 import { createReadFilesTool } from "#core/features/tool/tools/shell/read_files.ts";
 import { createSearchFilesTool } from "#core/features/tool/tools/shell/search_files.ts";
 import { createShellExecTool } from "#core/features/tool/tools/shell/shell_exec.ts";
+import { createWriteFileTool } from "#core/features/tool/tools/shell/write_file.ts";
 import type {
 	Toolset,
 	ToolsetFactory,
@@ -18,7 +19,8 @@ export const createShellToolset: ToolsetFactory<
 			await createReadFilesTool(options),
 			await createGlobFilesTool(options),
 			await createSearchFilesTool(options),
-			await createEditFilesTool(options),
+			await createWriteFileTool(options),
+			await createEditFileTool(options),
 			await createShellExecTool(options),
 		],
 		...options,

@@ -48,7 +48,10 @@ export const github_view_issue = {
 			.number()
 			.optional()
 			.describe("Comments of each kind (default 20)."),
-		max_files: z.number().optional().describe("Changed files (default 30)."),
+		max_files: z
+			.number()
+			.optional()
+			.describe("Changed files (default 30, at most 50)."),
 	}),
 	output: z.object({
 		item: zGitHubIssueSummaryOutput.extend({ body: z.string().nullable() }),
@@ -150,7 +153,7 @@ export const createGitHubViewIssueTool: ToolFactory<
 				path: `${pullPath}/files`,
 				query: {
 					page: filePage,
-					per_page: GitHubToolUtils.limit(input.max_files, 30),
+					per_page: GitHubToolUtils.limit(input.max_files, 30, 50),
 				},
 				schema: z.array(zGitHubFileDiff),
 			}),
@@ -172,17 +175,12 @@ export const createGitHubViewIssueTool: ToolFactory<
 						...pullRequest,
 						body: GitHubToolUtils.clip(pullRequest.body),
 					},
-					files: files.map((file) => ({
-						...file,
-						...(file.patch
-							? { patch: GitHubToolUtils.clip(file.patch, 12_000) ?? undefined }
-							: {}),
-					})),
+					files: GitHubToolUtils.clipPatches(files),
 					review_comments: reviewComments.map(({ user, ...comment }) => ({
 						...comment,
 						author: user?.login ?? null,
 						body: GitHubToolUtils.clip(comment.body, 8_000) ?? "",
-						diff_hunk: GitHubToolUtils.clip(comment.diff_hunk, 8_000) ?? "",
+						diff_hunk: GitHubToolUtils.clip(comment.diff_hunk, 2_000) ?? "",
 					})),
 					comment_page: commentPage,
 					file_page: filePage,

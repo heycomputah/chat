@@ -10,7 +10,6 @@ import {
 	AgentTokensService,
 	type CompactionResult,
 } from "#core/features/agent/services/AgentTokensService.ts";
-import { PlanService } from "#core/features/agent/services/PlanService.ts";
 import type {
 	zAgentContext,
 	zAgentEvent,
@@ -43,6 +42,7 @@ import type {
 	Toolset,
 } from "#core/features/tool/types/tool.ts";
 import { ToolCallUtils } from "#core/features/tool/utils/ToolCallUtils.ts";
+import { ToolOutputUtils } from "#core/features/tool/utils/ToolOutputUtils.ts";
 import { ToolUtils } from "#core/features/tool/utils/ToolUtils.ts";
 import { VERBOSE } from "#core/logger.ts";
 
@@ -95,7 +95,6 @@ export const AgentService = {
 			await AgentMessagesService.buildMessages({
 				context,
 				capabilities,
-				enabledToolsets,
 			});
 
 		const instructions = skipInstructions
@@ -284,15 +283,6 @@ export const AgentService = {
 			[builtInstructions, extraInstructions].filter(Boolean).join("\n\n") ||
 			undefined;
 
-		// A plan is a file from the moment it is asked for, so it is in the
-		// chat's sources and an edit has something to land on.
-		const chatId = context.chat?.id;
-		if (chatId && PlanService.isActive(context.messages)) {
-			await PlanService.ensure({ capabilities, chatId }).catch((error) =>
-				console.warn("[AgentService] could not create the plan:", error),
-			);
-		}
-
 		if (!config) throw new Error("missing config");
 		const supportsTools = (
 			await provider.getStatus({ user: context.user })
@@ -415,7 +405,9 @@ export const AgentService = {
 						type: "toolResult",
 						id: toolCall.id,
 						name: toolCall.name,
-						output: value.map((part) => ({
+						// Bounded once, here, so the stored result is what the model
+						// reads on every later step.
+						output: ToolOutputUtils.getPartsBounded(value).map((part) => ({
 							...part,
 							id: CommonUtils.getRandomId(),
 						})),
@@ -449,7 +441,12 @@ export const AgentService = {
 						output: [
 							{
 								type: "text",
-								value: CommonUtils.formatError({ error, details: true }),
+								value: ToolOutputUtils.getPartsBounded([
+									{
+										type: "text" as const,
+										value: CommonUtils.formatError({ error, details: true }),
+									},
+								])[0].value,
 								id: CommonUtils.getRandomId(),
 							},
 						],

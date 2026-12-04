@@ -22,6 +22,10 @@ interface Item {
 	number?: number;
 	approved?: boolean;
 	submit?: boolean;
+	/** A submit button's label, sent under `controls.submit.name`. */
+	label?: string;
+	/** Whether it can be sent before the fields are filled. */
+	early?: boolean;
 }
 
 /**
@@ -72,6 +76,7 @@ export default function ToolControls({
 	// Claude Code, so there is no separate action to move on to.
 	const quick =
 		!controls.approval &&
+		!controls.submit &&
 		controls.fields.length === 1 &&
 		!controls.fields[0]?.multiple;
 	const groups = useMemo(() => {
@@ -109,7 +114,18 @@ export default function ToolControls({
 					{ name: "approve", value: "approve", submit: true, approved: true },
 					{ name: "deny", value: "deny", submit: true, approved: false },
 				]
-			: [{ name: "continue", value: "continue", submit: true }];
+			: controls.submit
+				? // The main one first, as approve is.
+					[...controls.submit.labels].reverse().map(
+						(label, index): Item => ({
+							name: label.toLowerCase(),
+							value: `submit:${label}`,
+							submit: true,
+							label,
+							early: index > 0,
+						}),
+					)
+				: [{ name: "continue", value: "continue", submit: true }];
 		return [...fields, { name: undefined, items: actions }];
 	}, [controls, quick]);
 
@@ -162,7 +178,7 @@ export default function ToolControls({
 					}
 					// Deny can be sent without filling the fields; approve and continue cannot.
 					const unavailable =
-						item.submit && item.approved !== false && !complete;
+						item.submit && item.approved !== false && !item.early && !complete;
 					return (
 						<Text color={!focused || unavailable ? "textSubtle" : undefined}>
 							{item.name}
@@ -202,7 +218,7 @@ export default function ToolControls({
 							return false;
 						}
 						if (!item.submit) return false;
-						if (item.approved !== false && !complete) {
+						if (item.approved !== false && !item.early && !complete) {
 							const position = groups
 								.flatMap((group) => group.items)
 								.findIndex((entry) =>
@@ -215,7 +231,12 @@ export default function ToolControls({
 							return false;
 						}
 						setFocus("editor");
-						submit(item.approved);
+						submit(
+							item.approved,
+							item.label && controls.submit
+								? { [controls.submit.name]: item.label }
+								: undefined,
+						);
 						return false;
 					}
 				}}

@@ -1,0 +1,15 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index 1b37254e18d999f3795d3d0196727bff7910927d..abe644a9a9ee3006d1f9f80c167f200e7106f102 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -29,7 +29,9 @@ buildscript {
+ }
+ 
+ apply plugin: 'com.android.library'
+-apply plugin: 'org.jetbrains.kotlin.android'
++if (extensions.findByName('kotlin') == null) {
++    apply plugin: 'org.jetbrains.kotlin.android'
++}
+ 
+ android {
+     namespace = "io.capawesome.capacitorjs.plugins.liveupdate"

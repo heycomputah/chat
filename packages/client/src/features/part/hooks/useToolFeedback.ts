@@ -70,7 +70,9 @@ export const useToolFeedback = ({
 	// while a generation is busy elsewhere is held until it gets to the call.
 	const locked = sendToolFeedback.isPending || answered;
 
-	const complete = controls.fields.every((field) => !!answers[field.name]);
+	const complete = controls.fields.every(
+		(field) => field.optional || !!answers[field.name],
+	);
 
 	const submit = useCallback(
 		(approved?: boolean, overrides?: Record<string, string>) => {

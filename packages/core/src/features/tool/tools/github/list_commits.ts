@@ -35,14 +35,17 @@ const zCommit = z.object({
 export const github_list_commits = {
 	name: "github_list_commits",
 	description:
-		"List recent commits in a GitHub repository, optionally starting from a branch/tag/SHA or limited to a file path.",
+		"List recent commits in a GitHub repository, optionally starting from a branch/tag/SHA or limited to a file path. Long commit messages are shortened; use github_view_commit for one in full.",
 	input: z.object({
 		owner: z.string(),
 		repository: z.string(),
 		ref: z.string().optional().describe("Branch, tag, or commit SHA."),
 		path: z.string().optional().describe("Only commits touching this path."),
 		page: z.number().optional(),
-		limit: z.number().optional().describe("Commits to return (default 20)."),
+		limit: z
+			.number()
+			.optional()
+			.describe("Commits to return (default 20, at most 50)."),
 	}),
 	output: z.object({
 		sha: z.string(),
@@ -93,7 +96,7 @@ export const createGitHubListCommitsTool: ToolFactory<
 				sha: input.ref,
 				path: input.path,
 				page: GitHubToolUtils.page(input.page),
-				per_page: GitHubToolUtils.limit(input.limit, 20),
+				per_page: GitHubToolUtils.limit(input.limit, 20, 50),
 			},
 			schema: z.array(zCommit),
 		});
@@ -103,7 +106,7 @@ export const createGitHubListCommitsTool: ToolFactory<
 			value: {
 				sha: commit.sha,
 				html_url: commit.html_url,
-				message: commit.commit.message,
+				message: GitHubToolUtils.clip(commit.commit.message, 1_000) ?? "",
 				author: {
 					name: commit.commit.author.name,
 					login: commit.author?.login ?? null,

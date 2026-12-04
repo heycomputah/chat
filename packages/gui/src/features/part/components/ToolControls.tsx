@@ -37,9 +37,15 @@ export default function ToolControls({
 		locked,
 		complete,
 		sending,
+		mutation,
 	} = useToolFeedback({ message, part, controls });
 
 	const disabled = locked || !answerable;
+	const pressed = controls.submit
+		? (mutation.variables?.feedback as Record<string, string> | undefined)?.[
+				controls.submit.name
+			]
+		: undefined;
 
 	return (
 		<Stack gap="xs">
@@ -136,6 +142,23 @@ export default function ToolControls({
 							Approve
 						</Button>
 					</>
+				) : controls.submit ? (
+					controls.submit.labels.map((label, index, labels) => {
+						const main = index === labels.length - 1;
+						const name = controls.submit?.name ?? "";
+						return (
+							<Button
+								key={label}
+								size="xs"
+								variant={main ? undefined : "default"}
+								onClick={() => submit(undefined, { [name]: label })}
+								loading={sending !== undefined && pressed === label}
+								disabled={disabled || (main && !complete)}
+							>
+								{label}
+							</Button>
+						);
+					})
 				) : (
 					<Button
 						size="xs"

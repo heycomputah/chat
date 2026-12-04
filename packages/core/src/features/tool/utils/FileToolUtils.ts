@@ -79,4 +79,29 @@ export const FileToolUtils = {
 			contains(folder.path, normalized ?? localPath),
 		)?.whitelist;
 	},
+
+	/** `requiresApproval` for a file tool's path, looking up the shell's folders. */
+	approval: async ({
+		path,
+		context,
+		shell,
+	}: {
+		path: string;
+		context: zAgentContext;
+		shell?: ShellCapability;
+	}) => {
+		const [tmpdir, cwd] = await Promise.all([
+			shell?.tmpdir?.(),
+			shell?.cwd?.(),
+		]);
+		return {
+			approval: FileToolUtils.requiresApproval({
+				path,
+				context,
+				shell,
+				tmpdir,
+				cwd,
+			}),
+		};
+	},
 } as const;

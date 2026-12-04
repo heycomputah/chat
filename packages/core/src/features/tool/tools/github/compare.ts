@@ -34,7 +34,7 @@ const zComparison = z.object({
 export const github_compare = {
 	name: "github_compare",
 	description:
-		"Compare two GitHub branches, tags, or commit SHAs and view the commits and changed-file patches between them.",
+		"Compare two GitHub branches, tags, or commit SHAs and view the commits and changed-file patches between them. Long commit messages are shortened; use github_view_commit for one in full.",
 	input: z.object({
 		owner: z.string(),
 		repository: z.string(),
@@ -48,7 +48,7 @@ export const github_compare = {
 		max_commits: z
 			.number()
 			.optional()
-			.describe("Commits to return (default 30)."),
+			.describe("Commits to return (default 30, at most 50)."),
 	}),
 	output: z.object({
 		status: z.string(),
@@ -103,7 +103,7 @@ export const createGitHubCompareTool: ToolFactory<
 			}),
 			query: {
 				page,
-				per_page: GitHubToolUtils.limit(input.max_commits, 30),
+				per_page: GitHubToolUtils.limit(input.max_commits, 30, 50),
 			},
 			schema: zComparison,
 		});
@@ -123,16 +123,11 @@ export const createGitHubCompareTool: ToolFactory<
 					commits: comparison.commits.map((commit) => ({
 						sha: commit.sha,
 						html_url: commit.html_url,
-						message: commit.commit.message,
+						message: GitHubToolUtils.clip(commit.commit.message, 1_000) ?? "",
 						author: commit.commit.author.name,
 						date: commit.commit.author.date,
 					})),
-					files: comparison.files.map((file) => ({
-						...file,
-						...(file.patch
-							? { patch: GitHubToolUtils.clip(file.patch, 12_000) ?? undefined }
-							: {}),
-					})),
+					files: GitHubToolUtils.clipPatches(comparison.files),
 				},
 			},
 		];

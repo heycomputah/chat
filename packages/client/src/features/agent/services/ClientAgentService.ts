@@ -5,7 +5,6 @@ import {
 	ToolStreamService,
 } from "#client/core/services/StreamService.ts";
 import { ClientProviderService } from "#client/features/agent/services/ClientProviderService.ts";
-import { ChatSourcesService } from "#client/features/chat/services/ChatSourcesService.ts";
 import { useMessageQueueStore } from "#client/features/chat/stores/useMessageQueueStore.ts";
 import { ToolFeedbackService } from "#client/features/part/services/ToolFeedbackService.ts";
 import { AgentService } from "#core/features/agent/services/AgentService.ts";
@@ -22,10 +21,8 @@ import type {
 } from "#core/features/provider/types/provider.ts";
 import type { zSkill } from "#core/features/skill/types/skill.ts";
 import { ToolService } from "#core/features/tool/services/ToolService.ts";
-import { isPlanChange, plan } from "#core/features/tool/tools/plan/plan.ts";
 import type { Toolset } from "#core/features/tool/types/tool.ts";
 import { ToolCallUtils } from "#core/features/tool/utils/ToolCallUtils.ts";
-import { ToolUtils } from "#core/features/tool/utils/ToolUtils.ts";
 
 export const ClientAgentService = {
 	/** Run the generation loop, pumping deltas into the stream registry. */
@@ -160,10 +157,6 @@ export const ClientAgentService = {
 			},
 		});
 
-		// The plan opens in the chat's sources the first time it is written in a
-		// run, and is only refreshed after that, so closing it sticks.
-		let planShown = false;
-
 		try {
 			for await (const event of agent) {
 				if (event.type === "toolInput" && event.name !== undefined) {
@@ -186,20 +179,6 @@ export const ClientAgentService = {
 					}
 					if (event.value.type === "toolResult")
 						ToolFeedbackService.settle(event.value.id);
-					if (
-						event.value.type === "toolResult" &&
-						event.value.name === plan.name &&
-						!event.value.error &&
-						isPlanChange(ToolUtils.json<typeof plan>(event.value)) &&
-						chat.id
-					) {
-						void ChatSourcesService.showPlan({
-							client,
-							chatId: chat.id,
-							open: !planShown,
-						});
-						planShown = true;
-					}
 					if (
 						event.value.type === "toolResult" &&
 						// A call settles with this while it runs on in the background.

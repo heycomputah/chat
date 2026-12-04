@@ -19,6 +19,9 @@ const config: CapacitorConfig = {
 			readyTimeout: 10000,
 			autoDeleteBundles: true,
 		},
+		SystemBars: {
+			insetsHandling: "css",
+		},
 	},
 	experimental: {
 		ios: {

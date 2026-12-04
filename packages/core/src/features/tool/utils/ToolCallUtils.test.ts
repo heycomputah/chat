@@ -79,15 +79,10 @@ describe("ToolCallUtils", () => {
 				statusOf(done(call("read_files", { reads: [{ path: "b.txt" }] }))),
 				statusOf(
 					done(
-						call("edit_files", {
-							steps: [
-								{
-									action: "edit",
-									path: "a.txt",
-									old_string: "a",
-									new_string: "b",
-								},
-							],
+						call("edit_file", {
+							path: "a.txt",
+							old_string: "a",
+							new_string: "b",
 						}),
 					),
 				),
@@ -169,8 +164,8 @@ describe("ToolCallUtils", () => {
 		it("shows input as it streams in", () => {
 			const display = ToolCallUtils.getDisplay({
 				part: call(
-					"edit_files",
-					{ steps: [{ action: "write", path: "/a.ts", content: "const a" }] },
+					"write_file",
+					{ path: "/a.ts", content: "const a" },
 					{ partial: true },
 				),
 				toolsets,

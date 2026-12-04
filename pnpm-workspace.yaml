@@ -4,29 +4,20 @@ packages:
   - "apps/app/electron-plugin"
   - "packages/*"
 allowBuilds:
-  "@google/genai": true
   "@mongodb-js/zstd": true
-  "@prisma/engines": true
   electron: true
   electron-winstaller: true
   esbuild: true
   koffi: true
-  msgpackr-extract: true
   node-liblzma: true
-  node-pty: true
-  onnxruntime-node: true
   prisma: true
-  protobufjs: true
-  sharp: true
-  tesseract.js: true
-  tree-sitter-bash: true
-  unrs-resolver: true
-  workerd: true
+  sharp: tru
 minimumReleaseAgeExclude:
   - "@afmize/*"
   - "@prisma/*"
   - "@ryangarber/*"
   - "@computah/*"
+  - turbo
   - prisma
   - better-ink-ui
   - better-auth-prisma-orm
@@ -34,11 +25,19 @@ minimumReleaseAgeExclude:
   - ink-nightly
   - legiscan-ts
   - markitdown-core
-  - playwright-core@1.65.1
+  - "@koromix/*"
+  - koffi
+  - "@turbo/darwin-64@2.11.14"
+  - "@turbo/darwin-arm64@2.11.14"
+  - "@turbo/linux-64@2.11.14"
+  - "@turbo/linux-arm64@2.11.14"
+  - "@turbo/windows-64@2.11.14"
+  - "@turbo/windows-arm64@2.11.14"
 peerDependencyRules:
   allowedVersions:
     "@browser-ai/web-llm>ai": "7"
     "capnp-es>typescript": "7"
+    "rolldown-plugin-dts>typescript": "7"
     "alchemy>mysql2": "3"
     "@better-fetch/fetch": "1"
     "vitest": "5"
@@ -47,6 +46,7 @@ peerDependencyRules:
 overrides:
   effect: "^4.0.5"
   ink: "npm:ink-nightly"
+  "@prisma/composer-prisma-cloud>tsdown": "-"
 catalogs:
   typescript:
     "typescript": "7.1.0-beta"
@@ -58,23 +58,40 @@ catalogs:
     "react-devtools-core": "^8.0.0"
     "babel-plugin-react-compiler": "^1.0.0"
   prisma:
-    "prisma": 8.0.0-rc.35
-    "@prisma/orm-postgres": 8.0.0-rc.25
-    "@prisma/orm-extension-paradedb": 8.0.0-rc.25
-    "@prisma/orm-extension-pgvector": 8.0.0-rc.25
-    "prisma-orm-extension-zod": 0.3.3
-    "better-auth-prisma-orm": 0.2.2
+    "prisma": 8.0.0-rc.39
+    "@prisma/orm-postgres": 8.0.0-rc.28
+    "@prisma/orm-extension-paradedb": 8.0.0-rc.28
+    "@prisma/orm-extension-pgvector": 8.0.0-rc.28
+    "prisma-orm-extension-zod": 0.4.0
+    "better-auth-prisma-orm": 0.2.3
   ai:
-    "ai": ^7.0.188
-    "@ai-sdk/amazon-bedrock": ^5.0.153
-    "@ai-sdk/anthropic": ^4.0.113
-    "@ai-sdk/azure": ^4.0.136
-    "@ai-sdk/google": ^4.0.130
-    "@ai-sdk/openai": ^4.0.128
-    "@ai-sdk/openai-compatible": ^3.0.98
+    "ai": ^7.1.1
+    "@ai-sdk/amazon-bedrock": ^5.0.155
+    "@ai-sdk/anthropic": ^4.0.115
+    "@ai-sdk/azure": ^4.0.138
+    "@ai-sdk/google": ^4.0.133
+    "@ai-sdk/openai": ^4.0.130
+    "@ai-sdk/openai-compatible": ^3.0.100
     "@ai-sdk/provider": ^4.0.40
-    "@anthropic-ai/sdk": ^1.16.0
-    "openai": ^7.68.0
+    "@anthropic-ai/sdk": ^1.17.0
+    "openai": ^7.71.0
     "voyage-ai-provider": "^5.0.0"
     "@afmize/node": "^1.1.0"
     "@afmize/capacitor": "^1.1.0"
+patchedDependencies:
+  "@capawesome/capacitor-live-update@8.10.0": patches/@capawesome__capacitor-live-update@8.10.0.patch
+permissions:
+  "@optique/core":
+    skills: false
+  "@prisma/orm-postgres":
+    skills: false
+  "@trpc/client":
+    skills: false
+  "@trpc/server":
+    skills: false
+  "@trpc/tanstack-react-query":
+    skills: false
+  ai:
+    skills: false
+  prisma:
+    skills: false

@@ -117,6 +117,8 @@ export type ToolField = {
 	/** Whether something other than the options can be written in. */
 	custom?: boolean;
 	placeholder?: string;
+	/** Whether it can be left empty when the call is answered. */
+	optional?: boolean;
 };
 
 export interface ToolFieldOption {
@@ -128,6 +130,18 @@ export interface ToolControls {
 	/** Approve / deny, rather than just continue. */
 	approval: boolean;
 	fields: ToolField[];
+	/** Buttons that send the fields in place of continue, from `ToolDisplay.submit`. */
+	submit?: ToolSubmit;
+}
+
+/**
+ * Buttons that each send the call's feedback with `name` set to their label,
+ * such as Accept and Revise: the last is the main one. Only it waits for the
+ * fields that are not optional.
+ */
+export interface ToolSubmit {
+	name: string;
+	labels: string[];
 }
 
 /** What a tool's display functions are given about one of its calls. */
@@ -157,6 +171,8 @@ export interface ToolDisplay<T extends ToolDefinition> {
 	output?: (call: ToolCallContext<T>) => ToolBlock[];
 	/** What the user fills in, for a tool with `feedback`. */
 	fields?: (call: ToolCallContext<T>) => ToolField[];
+	/** Buttons that answer it, in place of a single continue. */
+	submit?: ToolSubmit;
 	/**
 	 * How text in the call's result is shown after `output`: as a `notice`
 	 * (truncation, a summary), as `prose` (a subagent's answer), or as code

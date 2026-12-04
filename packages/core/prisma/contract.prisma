@@ -1,13 +1,4 @@
 // use prisma-next
-// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
-types {
-  Embedding = pgvector.Vector()
-  zSettings = zod.Json("zSettings")
-  zCache = zod.Json("zCache")
-  zConfig = zod.Json("zConfig")
-  zData = zod.Json("zData")
-  zMetadata = zod.Json("zMetadata")
-}
 
 namespace public {
   model User {
@@ -19,8 +10,8 @@ namespace public {
     createdAt     TimestampTemporal(3) @default(now())
     updatedAt     TimestampTemporal(3)
     isAnonymous   Boolean?             @default(false)
-    settings      zSettings            @default(sql`'{}'::jsonb`)
-    cache         zCache               @default(sql`'{}'::jsonb`)
+    settings      zod.zSettings            @default(sql`'{}'::jsonb`)
+    cache         zod.zCache               @default(sql`'{}'::jsonb`)
     isEphemeral   Boolean?             @default(false)
     accounts      Account[]
     actions       Action[]
@@ -65,7 +56,7 @@ namespace public {
     createdAt TimestampTemporal(3) @default(now())
     chats     Chat[]
     user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "project_userId_fkey")
-    settings  zSettings            @default(sql`'{}'::jsonb`)
+    settings  zod.zSettings            @default(sql`'{}'::jsonb`)
 
     @@index([userId], map: "project_userId_idx")
     @@map("project")
@@ -109,10 +100,10 @@ namespace public {
     chatId     String
     previousId String?
     author     pg.enum(Author)
-    config     zConfig
-    data       zData
-    metadata   zMetadata
-    embedding  Embedding?
+    config     zod.zConfig
+    data       zod.zData
+    metadata   zod.zMetadata
+    embedding  pgvector.Vector()?
     createdAt  TimestampTemporal(3)  @default(now())
     updatedAt  TimestampTemporal(3)?
     actions    Action[]
@@ -135,9 +126,9 @@ namespace public {
     id        String                @id(map: "action_pkey")
     userId    String
     schedule  String
-    config    zConfig
-    data      zData
-    embedding Embedding?
+    config    zod.zConfig
+    data      zod.zData
+    embedding pgvector.Vector()?
     createdAt TimestampTemporal(3)  @default(now())
     messageId String
     lastRanAt TimestampTemporal(3)?
@@ -153,10 +144,10 @@ namespace public {
   model Dream {
     id        String               @id(map: "dream_pkey")
     userId    String
-    data      zData
-    metadata  zMetadata
+    data      zod.zData
+    metadata  zod.zMetadata
     createdAt TimestampTemporal(3) @default(now())
-    config    zConfig
+    config    zod.zConfig
     messages  Message[]
     user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "dream_userId_fkey")
 
@@ -197,7 +188,7 @@ namespace public {
     path      String[]
     mime      String
     data      Bytes
-    embedding Embedding?
+    embedding pgvector.Vector()?
     createdAt TimestampTemporal(3)  @default(now())
     updatedAt TimestampTemporal(3)?
     chatId    String?
@@ -214,13 +205,13 @@ namespace public {
   model Memory {
     id         String                   @id(map: "memory_pkey")
     userId     String
-    config     zConfig?
+    config     zod.zConfig?
     fact       String
     category   pg.enum(MemoryCategory)
     stability  pg.enum(MemoryStability)
     evidence   String[]
     confidence Float
-    embedding  Embedding?
+    embedding  pgvector.Vector()?
     createdAt  TimestampTemporal(3)     @default(now())
     updatedAt  TimestampTemporal(3)?
     messageId  String?
@@ -252,9 +243,9 @@ namespace public {
   model Subagent {
     id        String               @id(map: "subagent_pkey")
     createdAt TimestampTemporal(3) @default(now())
-    data      zData
+    data      zod.zData
     messages  Message[]
-    metadata  zMetadata
+    metadata  zod.zMetadata
     userId    String
     user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "subagent_userId_fkey")
     partId    String

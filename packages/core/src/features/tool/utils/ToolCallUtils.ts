@@ -421,6 +421,7 @@ export const ToolCallUtils = {
 					? {
 							approval: !!part.validation?.approval,
 							fields: display.fields?.(context) ?? [],
+							...(display.submit ? { submit: display.submit } : {}),
 						}
 					: undefined,
 		};

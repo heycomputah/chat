@@ -10,10 +10,10 @@ import type {
 import { DataUtils } from "#core/features/data/utils/DataUtils.ts";
 import { PathUtils } from "#core/features/file/utils/PathUtils.ts";
 import type { zWebContext } from "#core/features/provider/types/web.ts";
-import { plan } from "#core/features/tool/tools/plan/plan.ts";
-import { edit_files } from "#core/features/tool/tools/shell/edit_files.ts";
+import { edit_file } from "#core/features/tool/tools/shell/edit_file.ts";
 import { read_files } from "#core/features/tool/tools/shell/read_files.ts";
 import { search_files } from "#core/features/tool/tools/shell/search_files.ts";
+import { write_file } from "#core/features/tool/tools/shell/write_file.ts";
 import { search_web } from "#core/features/tool/tools/web/search_web.ts";
 import { view_web } from "#core/features/tool/tools/web/view_web.ts";
 import type { Toolset } from "#core/features/tool/types/tool.ts";
@@ -218,32 +218,15 @@ const fromToolCall = ({
 				directory: false,
 			},
 		}));
-	} else if (ToolUtils.is(toolsets, part, plan)) {
-		return ToolUtils.json<typeof plan>(result).flatMap((output) =>
-			output.steps.flatMap((step): Source[] =>
-				step.error
-					? []
-					: [
-							{
-								key: step.path,
-								type: "file",
-								value: { path: step.path, directory: false },
-							},
-						],
-			),
-		);
-	} else if (ToolUtils.is(toolsets, part, edit_files)) {
-		// What each step left behind: nothing of a deleted file, and a renamed
-		// one where it went.
-		return ToolUtils.json<typeof edit_files>(result).flatMap((output) =>
-			output.steps.flatMap((step): Source[] => {
-				if (step.error || step.action === "delete") return [];
-				const path = step.action === "rename" ? step.to : step.path;
-				return path
-					? [{ key: path, type: "file", value: { path, directory: false } }]
-					: [];
-			}),
-		);
+	} else if (
+		ToolUtils.is(toolsets, part, write_file) ||
+		ToolUtils.is(toolsets, part, edit_file)
+	) {
+		return ToolUtils.json<typeof write_file>(result).map(({ path }) => ({
+			key: path,
+			type: "file",
+			value: { path, directory: false },
+		}));
 	}
 	return [];
 };

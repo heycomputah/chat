@@ -26,7 +26,10 @@ export const github_list_issues = {
 		sort: z.enum(["created", "updated"]).optional().default("updated"),
 		direction: z.enum(["asc", "desc"]).optional().default("desc"),
 		page: z.number().optional(),
-		limit: z.number().optional().describe("Items to return (default 20)."),
+		limit: z
+			.number()
+			.optional()
+			.describe("Items to return (default 20, at most 50)."),
 	}),
 	output: zGitHubIssueSummaryOutput,
 } as const satisfies ToolDefinition;

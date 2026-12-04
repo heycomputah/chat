@@ -11,7 +11,7 @@ import type {
 	ToolFactory,
 } from "#core/features/tool/types/tool.ts";
 
-const zQuestion = z.object({
+export const zQuestion = z.object({
 	question: z
 		.string()
 		.describe(
@@ -94,6 +94,26 @@ const getAnswers = (
 		}),
 	);
 
+/** A field for each question, its answer sent under `field(index)`. */
+const getFields = (questions: Question[], optional?: boolean) =>
+	questions.map(
+		(question, index): ToolField => ({
+			type: "choice",
+			name: field(index),
+			label: questions.length > 1 ? question.question : undefined,
+			header: question.header,
+			options: (question.options ?? []).flatMap((option) =>
+				option?.label
+					? [{ label: option.label, description: option.description }]
+					: [],
+			),
+			multiple: !!question.multiSelect,
+			custom: true,
+			placeholder: "Something else…",
+			...(optional ? { optional } : {}),
+		}),
+	);
+
 const answerBlocks = (answers: Record<string, string>): ToolBlock[] => {
 	const entries = Object.entries(answers);
 	return entries.map(([question, answer]) => ({
@@ -129,25 +149,7 @@ export const askQuestionDisplay: ToolDisplay<ToolDefinition> = {
 			? [{ type: "markdown", value: questions[0].question ?? "" }]
 			: [];
 	},
-	fields: ({ input }) => {
-		const questions = getQuestions(input);
-		return questions.map(
-			(question, index): ToolField => ({
-				type: "choice",
-				name: field(index),
-				label: questions.length > 1 ? question.question : undefined,
-				header: question.header,
-				options: (question.options ?? []).flatMap((option) =>
-					option?.label
-						? [{ label: option.label, description: option.description }]
-						: [],
-				),
-				multiple: !!question.multiSelect,
-				custom: true,
-				placeholder: "Something else…",
-			}),
-		);
-	},
+	fields: ({ input }) => getFields(getQuestions(input)),
 	output: ({ input, output }) => {
 		const [result] = output as {
 			answers?: Record<string, string>;
@@ -172,4 +174,9 @@ export const createAskQuestionTool: ToolFactory<
 	},
 });
 
-export const AskQuestionUtils = { getQuestions, getAnswers } as const;
+export const AskQuestionUtils = {
+	getQuestions,
+	getAnswers,
+	getFields,
+	answerBlocks,
+} as const;

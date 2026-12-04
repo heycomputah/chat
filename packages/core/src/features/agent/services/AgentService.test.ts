@@ -21,7 +21,7 @@ import { ToolCallUtils } from "#core/features/tool/utils/ToolCallUtils.ts";
 /** A write and a read of `path`, made together. */
 const calls = ({ path = "", background = false } = {}) => [
 	{
-		tool: "edit_files",
+		tool: "edit_file",
 		input: {
 			steps: [{ action: "write", path: `${path}0.txt`, content: "Hello!" }],
 			...(background ? { background } : {}),
@@ -252,7 +252,7 @@ describe("AgentService", () => {
 		const hang = () => {
 			let started = 0;
 			let finished = 0;
-			const tools = ["edit_files", "read_files"].map(
+			const tools = ["edit_file", "read_files"].map(
 				(name) =>
 					({
 						name,
@@ -366,7 +366,7 @@ describe("AgentService", () => {
 		}) => {
 			const log: string[] = [];
 			const gates = new Map<string, () => void>();
-			const tools = ["edit_files", "read_files"].map(
+			const tools = ["edit_file", "read_files"].map(
 				(name) =>
 					({
 						name,
@@ -467,14 +467,14 @@ describe("AgentService", () => {
 
 			// The second finishes first, which it only can if both are running.
 			await release("read_files");
-			await release("edit_files");
+			await release("edit_file");
 			await done;
 
 			expect(log).toEqual([
-				"start edit_files",
+				"start edit_file",
 				"start read_files",
 				"end read_files",
-				"end edit_files",
+				"end edit_file",
 			]);
 			// Results are put back in the order of the calls.
 			const step = data.find((parts) =>
@@ -487,25 +487,25 @@ describe("AgentService", () => {
 					)
 					.map((part) => `${part.type} ${"name" in part ? part.name : ""}`),
 			).toEqual([
-				"toolCall edit_files",
+				"toolCall edit_file",
 				"toolCall read_files",
-				"toolResult edit_files",
+				"toolResult edit_file",
 				"toolResult read_files",
 			]);
 		});
 
 		it("runs a sequential call alone", async () => {
-			const { toolset, log, release } = gated({ sequential: ["edit_files"] });
+			const { toolset, log, release } = gated({ sequential: ["edit_file"] });
 			const { events } = generate(script.tools(), toolset);
 			const done = drain(events);
 
-			await release("edit_files");
+			await release("edit_file");
 			await release("read_files");
 			await done;
 
 			expect(log).toEqual([
-				"start edit_files",
-				"end edit_files",
+				"start edit_file",
+				"end edit_file",
 				"start read_files",
 				"end read_files",
 			]);
@@ -559,7 +559,7 @@ describe("AgentService", () => {
 		});
 
 		it("carries on while a background call runs, then reports it", async () => {
-			const { toolset, log, release } = gated({ background: ["edit_files"] });
+			const { toolset, log, release } = gated({ background: ["edit_file"] });
 			const { data, events } = generate(script.tasks, toolset);
 			const done = drain(events);
 
@@ -568,7 +568,7 @@ describe("AgentService", () => {
 			while (!data.flat().some((part) => part.type === "text" && !!part.value))
 				await new Promise((r) => setTimeout(r, 5));
 			expect(log).toEqual([
-				"start edit_files",
+				"start edit_file",
 				"start read_files",
 				"end read_files",
 			]);
@@ -581,12 +581,12 @@ describe("AgentService", () => {
 			await new Promise((r) => setTimeout(r, 50));
 			expect(ended).toBe(false);
 
-			await release("edit_files");
+			await release("edit_file");
 			await done;
 
 			const parts = data.flat();
 			const placeholder = parts.find(
-				(part) => part.type === "toolResult" && part.name === "edit_files",
+				(part) => part.type === "toolResult" && part.name === "edit_file",
 			);
 			expect(
 				placeholder?.type === "toolResult" &&
@@ -596,13 +596,13 @@ describe("AgentService", () => {
 				(part): part is zInterjectionPart =>
 					part.type === "interjection" && !!part.task,
 			);
-			expect(report?.task?.name).toBe("edit_files");
+			expect(report?.task?.name).toBe("edit_file");
 			expect(report?.value).toMatchObject([
-				{ type: "text", value: "edit_files done" },
+				{ type: "text", value: "edit_file done" },
 			]);
 			// Its time runs to its report, not to its placeholder.
 			const call = parts.find(
-				(part) => part.type === "toolCall" && part.name === "edit_files",
+				(part) => part.type === "toolCall" && part.name === "edit_file",
 			);
 			expect(call?.time?.end).toBeGreaterThanOrEqual(
 				report?.time?.start ?? Number.POSITIVE_INFINITY,
@@ -616,7 +616,7 @@ describe("AgentService", () => {
 		});
 
 		it("stops background calls with the generation", async () => {
-			const { toolset, release } = gated({ background: ["edit_files"] });
+			const { toolset, release } = gated({ background: ["edit_file"] });
 			const abort = new AbortController();
 			const { data, events } = generate(script.tasks, toolset, abort.signal);
 			const done = drain(events);
@@ -668,7 +668,7 @@ describe("AgentService", () => {
 					.find((part) => part.type === "toolResult" && part.name === name);
 
 			it("takes an answer while another call runs, and carries on", async () => {
-				const { toolset, log, release } = gated({ approval: ["edit_files"] });
+				const { toolset, log, release } = gated({ approval: ["edit_file"] });
 				const { toolFeedback, answer } = answering();
 				const { data, events } = generate(script.tools(), toolset, undefined, {
 					toolFeedback,
@@ -676,19 +676,19 @@ describe("AgentService", () => {
 				const done = drain(events);
 
 				// Answered with the other call still running, so it starts at once.
-				await answer("edit_files", { approved: true });
-				await release("edit_files");
+				await answer("edit_file", { approved: true });
+				await release("edit_file");
 				await release("read_files");
 				await done;
 
 				expect(log).toEqual([
 					"start read_files",
-					"start edit_files",
-					"end edit_files",
+					"start edit_file",
+					"end edit_file",
 					"end read_files",
 				]);
-				expect(result(data, "edit_files")).toMatchObject({
-					output: [{ type: "text", value: "edit_files done" }],
+				expect(result(data, "edit_file")).toMatchObject({
+					output: [{ type: "text", value: "edit_file done" }],
 				});
 				// No stop for the user: the model goes on after the results.
 				expect(data.flat().at(-1)?.type).toBe("text");
@@ -697,7 +697,7 @@ describe("AgentService", () => {
 			it("takes an answer while a background call runs", async () => {
 				const { toolset, log, release } = gated({
 					approval: ["read_files"],
-					background: ["edit_files"],
+					background: ["edit_file"],
 				});
 				const { toolFeedback, answer } = answering();
 				const { data, events } = generate(script.tasks, toolset, undefined, {
@@ -713,12 +713,12 @@ describe("AgentService", () => {
 				)
 					await new Promise((r) => setTimeout(r, 5));
 				expect(log).toEqual([
-					"start edit_files",
+					"start edit_file",
 					"start read_files",
 					"end read_files",
 				]);
 
-				await release("edit_files");
+				await release("edit_file");
 				await done;
 				expect(result(data, "read_files")).toMatchObject({
 					output: [{ type: "text", value: "read_files done" }],
@@ -726,7 +726,7 @@ describe("AgentService", () => {
 			});
 
 			it("times a call from its answer to its result, leaving out the wait", async () => {
-				const { toolset, release } = gated({ approval: ["edit_files"] });
+				const { toolset, release } = gated({ approval: ["edit_file"] });
 				const { toolFeedback, answer } = answering();
 				const { data, events } = generate(script.tools(), toolset, undefined, {
 					toolFeedback,
@@ -735,9 +735,9 @@ describe("AgentService", () => {
 
 				await new Promise((r) => setTimeout(r, 150));
 				const answered = Date.now();
-				await answer("edit_files", { approved: true });
+				await answer("edit_file", { approved: true });
 				await new Promise((r) => setTimeout(r, 100));
-				await release("edit_files");
+				await release("edit_file");
 				await release("read_files");
 				await done;
 
@@ -745,7 +745,7 @@ describe("AgentService", () => {
 					.flat()
 					.find(
 						(part): part is zToolCallPart =>
-							part.type === "toolCall" && part.name === "edit_files",
+							part.type === "toolCall" && part.name === "edit_file",
 					);
 				expect(call?.time?.start).toBeGreaterThanOrEqual(answered);
 				const took = (call?.time?.end ?? 0) - (call?.time?.start ?? 0);
@@ -754,19 +754,19 @@ describe("AgentService", () => {
 			});
 
 			it("rejects a call the user denies", async () => {
-				const { toolset, log, release } = gated({ approval: ["edit_files"] });
+				const { toolset, log, release } = gated({ approval: ["edit_file"] });
 				const { toolFeedback, answer } = answering();
 				const { data, events } = generate(script.tools(), toolset, undefined, {
 					toolFeedback,
 				});
 				const done = drain(events);
 
-				await answer("edit_files", { approved: false });
+				await answer("edit_file", { approved: false });
 				await release("read_files");
 				await done;
 
 				expect(log).toEqual(["start read_files", "end read_files"]);
-				const rejected = result(data, "edit_files");
+				const rejected = result(data, "edit_file");
 				expect(
 					rejected?.type === "toolResult" &&
 						ToolCallUtils.isRejection(rejected.output),
@@ -775,7 +775,7 @@ describe("AgentService", () => {
 			});
 
 			it("stops waiting once nothing else runs, and ends", async () => {
-				const { toolset, release } = gated({ approval: ["edit_files"] });
+				const { toolset, release } = gated({ approval: ["edit_file"] });
 				const { toolFeedback, waits } = answering();
 				const { data, events } = generate(script.tools(), toolset, undefined, {
 					toolFeedback,
@@ -785,20 +785,20 @@ describe("AgentService", () => {
 				await release("read_files");
 				await done;
 
-				expect(waits.get("edit_files")?.signal.aborted).toBe(true);
-				expect(result(data, "edit_files")).toBeUndefined();
+				expect(waits.get("edit_file")?.signal.aborted).toBe(true);
+				expect(result(data, "edit_file")).toBeUndefined();
 				expect(result(data, "read_files")).toBeDefined();
 				expect(data.flat().at(-1)?.type).toBe("toolResult");
 			});
 
 			it("resumes with an answer given ahead, and runs the call", async () => {
-				const { toolset, log, release } = gated({ approval: ["edit_files"] });
+				const { toolset, log, release } = gated({ approval: ["edit_file"] });
 				const data: zData = [
 					[
 						{
 							type: "toolCall",
 							id: "write",
-							name: "edit_files",
+							name: "edit_file",
 							input: { path: "/a" },
 							validation: { approval: true },
 						},
@@ -822,10 +822,10 @@ describe("AgentService", () => {
 				});
 				const done = drain(events);
 
-				await release("edit_files");
+				await release("edit_file");
 				await done;
 
-				expect(log).toEqual(["start edit_files", "end edit_files"]);
+				expect(log).toEqual(["start edit_file", "end edit_file"]);
 				// Results stay after the calls, in their order, before the reply.
 				expect(
 					data[0].map((part) =>

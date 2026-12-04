@@ -139,7 +139,7 @@ const expectStablePrefix = (requests: Request[]) => {
 const calls = (count: number, { background = false } = {}) =>
 	Array.from({ length: count }, (_, n) => [
 		{
-			tool: "edit_files",
+			tool: "edit_file",
 			input: { path: `${n}.txt`, ...(background ? { background } : {}) },
 			delay: 0,
 		},
@@ -193,7 +193,7 @@ const files = ({
 	status: { valid: true },
 	tools: (
 		[
-			["edit_files", 30],
+			["edit_file", 30],
 			["read_dir", 5],
 		] as const
 	).map(
@@ -347,7 +347,7 @@ describe("AgentService prompt prefix", () => {
 	it("keeps the prefix while a background call runs and reports in", async () => {
 		const { provider, requests } = recording();
 		await chat(provider).send(script.tasks, {
-			toolset: files({ background: ["edit_files"] }),
+			toolset: files({ background: ["edit_file"] }),
 		});
 
 		// Calls, the answer with the write still running, then its report.
@@ -375,7 +375,7 @@ describe("AgentService prompt prefix", () => {
 	it("keeps the prefix when a call waits on the user and the reply resumes", async () => {
 		const { provider, requests } = recording();
 		const { send, resume } = chat(provider);
-		const toolset = files({ approval: ["edit_files"] });
+		const toolset = files({ approval: ["edit_file"] });
 
 		// Nobody answers, so the reply stops with the write unsettled.
 		await send(script.tools(1), { toolset });
@@ -420,13 +420,13 @@ describe("AgentService prompt prefix", () => {
 		const { send, resume, messages } = chat(provider);
 
 		await send(script.tasks, {
-			toolset: files({ background: ["edit_files"] }),
+			toolset: files({ background: ["edit_file"] }),
 		});
 		await send(script.tools(2), {
 			toolset: files(),
 			interjections: interjecting("Make it quick"),
 		});
-		const toolset = files({ approval: ["edit_files"] });
+		const toolset = files({ approval: ["edit_file"] });
 		await send(script.tools(1), { toolset });
 		await resume({ toolset, toolFeedback: async () => ({ approved: true }) });
 		await send(script.mixed, { toolset: files() });

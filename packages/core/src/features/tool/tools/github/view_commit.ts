@@ -55,7 +55,10 @@ export const github_view_commit = {
 		repository: z.string(),
 		ref: z.string().describe("Commit SHA, branch, or tag."),
 		file_page: z.number().optional(),
-		max_files: z.number().optional().describe("Files to return (default 30)."),
+		max_files: z
+			.number()
+			.optional()
+			.describe("Files to return (default 30, at most 50)."),
 	}),
 	output: z.object({
 		sha: z.string(),
@@ -112,7 +115,7 @@ export const createGitHubViewCommitTool: ToolFactory<
 			}),
 			query: {
 				page: filePage,
-				per_page: GitHubToolUtils.limit(input.max_files, 30),
+				per_page: GitHubToolUtils.limit(input.max_files, 30, 50),
 			},
 			schema: zCommit,
 		});
@@ -123,7 +126,7 @@ export const createGitHubViewCommitTool: ToolFactory<
 				value: {
 					sha: commit.sha,
 					html_url: commit.html_url,
-					message: commit.commit.message,
+					message: GitHubToolUtils.clip(commit.commit.message) ?? "",
 					author: {
 						name: commit.commit.author.name,
 						login: commit.author?.login ?? null,
@@ -136,12 +139,7 @@ export const createGitHubViewCommitTool: ToolFactory<
 					},
 					stats: commit.stats,
 					file_page: filePage,
-					files: commit.files.map((file) => ({
-						...file,
-						...(file.patch
-							? { patch: GitHubToolUtils.clip(file.patch, 12_000) ?? undefined }
-							: {}),
-					})),
+					files: GitHubToolUtils.clipPatches(commit.files),
 				},
 			},
 		];
