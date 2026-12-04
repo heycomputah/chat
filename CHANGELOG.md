@@ -1,3 +1,16 @@
+## 0.10.27 (2026-12-04)
+
+### Bug Fixes
+
+- incorrect image token estimates ([bfedcbe](https://github.com/heycomputah/chat/commit/bfedcbe828333c20f7753582327f297a7d8c5d75))
+- large message parts cause performance drop ([bfedcbe](https://github.com/heycomputah/chat/commit/bfedcbe828333c20f7753582327f297a7d8c5d75))
+- **tui:** fullscreening nested code blocks prevents focus ([bfedcbe](https://github.com/heycomputah/chat/commit/bfedcbe828333c20f7753582327f297a7d8c5d75))
+- **gui:** update prompt reappears while waiting for restart ([bfedcbe](https://github.com/heycomputah/chat/commit/bfedcbe828333c20f7753582327f297a7d8c5d75))
+
+### Other
+
+- upgrade dependencies ([bfedcbe](https://github.com/heycomputah/chat/commit/bfedcbe828333c20f7753582327f297a7d8c5d75))
+
 ## 0.10.26 (2026-12-02)
 
 ### Features
