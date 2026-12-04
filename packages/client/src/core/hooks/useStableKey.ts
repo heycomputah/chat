@@ -19,6 +19,46 @@ import type { zSkill } from "#core/features/skill/types/skill.ts";
 import type { Toolset } from "#core/features/tool/types/tool.ts";
 import { ToolUtils } from "#core/features/tool/utils/ToolUtils.ts";
 
+/**
+ * Strings this long are hashed once per object holding them: an attachment's
+ * base64 is megabytes, and the message holding it is keyed on every keystroke.
+ */
+const LARGE = 64 * 1024;
+
+/**
+ * The hash of each large string, by the object and property holding it. The
+ * string is kept to check against, so an object changed in place is hashed
+ * again: the same string is the same reference, which `===` compares at once.
+ */
+const largeHashes = new WeakMap<
+	object,
+	Map<string, { value: string; hash: string }>
+>();
+
+const hashString = (text: string) => {
+	let first = 0x811c9dc5;
+	let second = 0x9e3779b9;
+	for (let i = 0; i < text.length; i++) {
+		const code = text.charCodeAt(i);
+		first = Math.imul(first ^ code, 0x01000193) >>> 0;
+		second = Math.imul(second ^ code, 0x85ebca6b) >>> 0;
+	}
+	return `${text.length.toString(36)}:${first.toString(36)}:${second.toString(36)}`;
+};
+
+const getLargeHash = (owner: object, property: string, text: string) => {
+	let hashes = largeHashes.get(owner);
+	if (!hashes) {
+		hashes = new Map();
+		largeHashes.set(owner, hashes);
+	}
+	const known = hashes.get(property);
+	if (known?.value === text) return known.hash;
+	const hash = hashString(text);
+	hashes.set(property, { value: text, hash });
+	return hash;
+};
+
 /** A compact, order-stable fingerprint for large query inputs. */
 export function getValueKey(value: unknown): string {
 	let first = 0x811c9dc5;
@@ -36,11 +76,14 @@ export function getValueKey(value: unknown): string {
 		}
 	};
 
-	const visit = (item: unknown) => {
+	const visit = (item: unknown, owner?: object, property?: string) => {
 		if (item === null) return write("null;");
 		if (item === undefined) return write("undefined;");
-		if (typeof item === "string")
+		if (typeof item === "string") {
+			if (item.length >= LARGE && owner && property !== undefined)
+				return write(`large:${getLargeHash(owner, property, item)};`);
 			return write(`string:${item.length}:${item};`);
+		}
 		if (typeof item === "number" || typeof item === "boolean")
 			return write(`${typeof item}:${String(item)};`);
 		if (typeof item === "bigint") return write(`bigint:${item.toString()};`);
@@ -54,7 +97,7 @@ export function getValueKey(value: unknown): string {
 
 		if (Array.isArray(item)) {
 			write(`array:${item.length}[`);
-			for (const value of item) visit(value);
+			for (let i = 0; i < item.length; i++) visit(item[i], item, String(i));
 			return write("];");
 		}
 		if (item instanceof Map) {
@@ -88,7 +131,7 @@ export function getValueKey(value: unknown): string {
 		write(`object:${keys.length}{`);
 		for (const key of keys) {
 			write(`${key.length}:${key}=`);
-			visit(record[key]);
+			visit(record[key], record, key);
 		}
 		write("};");
 	};

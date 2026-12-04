@@ -77,12 +77,20 @@ export const CustomProvider: ModelProvider<OpenAICompatibleProvider> = {
 		return this.getSdk({ user, model, env })?.embeddingModel(model) ?? null;
 	},
 
-	async getPartTransformed({ part }) {
+	getFileProfile() {
 		// An OpenAI-compatible server's image formats aren't known: PNG is
-		// the one every model that takes images reads.
+		// the one every model that takes images reads. Nor is how it prices
+		// them, so they are counted as a model nothing is known about.
+		return {
+			formats: [...FileConvertService.unknownImages, "application/pdf"],
+			tokens: FileConvertService.defaultProfile.tokens,
+		};
+	},
+
+	async getPartTransformed({ config, part }) {
 		return await ModelProviderUtils.getPartTransformed({
 			part,
-			formats: [...FileConvertService.unknownImages, "application/pdf"],
+			profile: this.getFileProfile?.({ config }),
 		});
 	},
 };

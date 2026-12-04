@@ -160,6 +160,15 @@ export const AwsProvider: ModelProvider<
 		};
 	},
 
+	getFileProfile({ config }) {
+		return ModelProviderUtils.getFileProfile({
+			provider: ModelProviderUtils.isModel(config.model, "claude")
+				? AnthropicProvider
+				: undefined,
+			config,
+		});
+	},
+
 	getPartTransformed({ user, config, part }) {
 		if (ModelProviderUtils.isModel(config.model, "claude")) {
 			return AnthropicProvider.getPartTransformed?.({

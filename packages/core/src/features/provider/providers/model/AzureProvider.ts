@@ -117,6 +117,15 @@ export const AzureProvider: ModelProvider<
 		return this.getSdk({ user, model, env })?.embeddingModel(model) ?? null;
 	},
 
+	getFileProfile({ config }) {
+		return ModelProviderUtils.getFileProfile({
+			provider: ModelProviderUtils.isModel(config.model, "claude")
+				? AnthropicProvider
+				: OpenAiProvider,
+			config,
+		});
+	},
+
 	getPartTransformed({ user, config, part }) {
 		if (ModelProviderUtils.isModel(config.model, "claude")) {
 			return (

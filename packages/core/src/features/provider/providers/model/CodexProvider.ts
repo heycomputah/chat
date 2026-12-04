@@ -379,14 +379,21 @@ export const createCodexProvider = (
 			return isNative(config) ? [requestUserInput] : [];
 		},
 
-		async getPartTransformed({ part }) {
+		getFileProfile(_) {
+			return {
+				formats: SUPPORTED_FILES,
+				tokens: { family: "openai" as const },
+			};
+		},
+
+		async getPartTransformed({ config, part }) {
 			// What Codex told Computah, it already knows.
 			if (part.type === "interjection" && part.signature?.model === NAME)
 				return [];
 			if (part.type !== "file") return undefined;
 			return await ModelProviderUtils.getPartTransformed({
 				part,
-				formats: SUPPORTED_FILES,
+				profile: this.getFileProfile?.({ config }),
 			});
 		},
 

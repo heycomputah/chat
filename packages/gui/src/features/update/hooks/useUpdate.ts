@@ -41,9 +41,21 @@ export const useUpdate = () => {
 					onProgress: (fraction) =>
 						void useUpdateStore.getState().updateTask("update", fraction * 100),
 				});
-			} finally {
+			} catch (error) {
 				void useUpdateStore.getState().removeTask("update");
+				throw error;
 			}
+
+			// Installed, the app is on its way out, which can take a few seconds:
+			// it stays up as restarting rather than offering the update again.
+			void useUpdateStore
+				.getState()
+				.updateTask(
+					"update",
+					100,
+					"Restarting to finish updating",
+					`Installing v${update.version}`,
+				);
 		},
 	});
 

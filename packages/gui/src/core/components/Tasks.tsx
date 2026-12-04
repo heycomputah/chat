@@ -248,7 +248,9 @@ export default function Tasks() {
 
 	useEffect(() => {
 		if (update.data && update.isSuccess) {
-			if (!installUpdate.isPending) showUpdate();
+			// Offered again only if installing it failed: once installed, the
+			// app restarts on its own.
+			if (installUpdate.isIdle || installUpdate.isError) showUpdate();
 			else hideUpdate();
 		}
 	}, [
@@ -256,7 +258,8 @@ export default function Tasks() {
 		showUpdate,
 		update.data,
 		update.isSuccess,
-		installUpdate.isPending,
+		installUpdate.isIdle,
+		installUpdate.isError,
 	]);
 
 	const updateTimeAgo: string | null = update.data?.date

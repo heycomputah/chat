@@ -1,7 +1,9 @@
-import type { Format } from "@computah/files";
 import { zConfig } from "#core/features/data/types/message.ts";
 import type { zDataPart } from "#core/features/data/types/part.ts";
-import { FileConvertService } from "#core/features/file/services/FileConvertService.ts";
+import {
+	FileConvertService,
+	type FileProfile,
+} from "#core/features/file/services/FileConvertService.ts";
 import type {
 	ModelProvider,
 	ModelProviderStatus,
@@ -164,24 +166,51 @@ export const ModelProviderUtils = {
 		),
 
 	/**
+	 * How a Claude model reads images: models from Opus 4.7 and Sonnet 5 on
+	 * take up to 2576px and 3.75 MP; earlier ones scale anything past 1568px
+	 * and ~1.15 MP down themselves.
+	 */
+	getClaudeTokens: (model: string): FileProfile["tokens"] => {
+		const name = model.toLowerCase().replace(/[+_.:]/g, "-");
+		const legacy =
+			/claude-[1-3](?!\d)|claude-instant|haiku-4|(?:opus|sonnet)-4(?:-[0-6])?(?!-?\d(?!\d))/.test(
+				name,
+			);
+		return legacy
+			? { family: "anthropic" }
+			: { family: "anthropic", maxDimension: 2576, maxPixels: 3_750_000 };
+	},
+
+	/** How `provider` reads files for `config`'s model. */
+	getFileProfile: ({
+		provider,
+		config,
+	}: {
+		provider?: Pick<ModelProvider<any>, "getFileProfile">;
+		config: zConfig;
+	}): FileProfile =>
+		provider?.getFileProfile?.({ config }) ?? FileConvertService.defaultProfile,
+
+	/**
 	 * A part in forms this model can actually take.
 	 *
-	 * A file in one of `formats` is passed through untouched — a provider that
+	 * A file in one of `profile.formats` is passed through untouched — a provider that
 	 * reads PDFs natively sees the page as it was laid out, which no conversion
 	 * can give back. Anything else is converted to what the model does read:
 	 * a document to Markdown, an image to a format it takes, a video to
 	 * frames and captions, audio to spectrograms. A model whose image formats
 	 * aren't known exactly is given PNG (`FileConvertService.unknownImages`).
+	 * An image is scaled down to the largest the model reads.
 	 */
 	getPartTransformed: async ({
 		part,
-		formats = [],
+		profile,
 	}: {
 		part: zDataPart;
-		formats?: readonly Format[];
+		profile?: FileProfile;
 	}): Promise<zDataPart[]> => {
 		if (part.type !== "file") return [part];
-		return await FileConvertService.toParts({ part, formats });
+		return await FileConvertService.toParts({ part, profile });
 	},
 
 	applyDefaultArgs: ({

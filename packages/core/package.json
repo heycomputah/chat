@@ -26,7 +26,7 @@
 		"@ai-sdk/provider": "catalog:ai",
 		"@anthropic-ai/sdk": "catalog:ai",
 		"@computah/agents": "^0.2.1",
-		"@computah/files": "^0.1.2",
+		"@computah/files": "^0.1.3",
 		"@computah/tools": "^0.1.11",
 		"@prisma/orm-extension-paradedb": "catalog:prisma",
 		"@prisma/orm-extension-pgvector": "catalog:prisma",

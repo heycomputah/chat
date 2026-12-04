@@ -408,3 +408,48 @@ describe("AgentTokensService", () => {
 		expect(result.text).toBe(0);
 	});
 });
+
+describe("AgentTokensService files", () => {
+	/** A PNG's header, for an image of this size, padded to `bytes`. */
+	const screenshot = (bytes: number) => {
+		const data = new Uint8Array(bytes);
+		data.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+		data.set([0x49, 0x48, 0x44, 0x52], 12);
+		new DataView(data.buffer).setUint32(16, 3024);
+		new DataView(data.buffer).setUint32(20, 1964);
+		return Buffer.from(data).toString("base64");
+	};
+
+	it("counts a file at what it is measured to cost, not its bytes", async () => {
+		const part = {
+			type: "file" as const,
+			id: "screenshot",
+			mime: "image/png",
+			data: screenshot(4_000_000),
+		};
+		const result = await AgentTokensService.compactMessages({
+			messages: [message("USER", [part])],
+			config: config(200_000),
+			measure: async () => 1_600,
+		});
+		expect(result.before.files).toBeCloseTo(1_600);
+		expect(result.compaction.size).toBe(0);
+		expect(result.messages[0]?.data.flat()[0]?.type).toBe("file");
+	});
+
+	it("guesses an unmeasured image at what a model charges for its largest", () => {
+		const tokens = AgentTokensService.tokenizeMessages({
+			messages: [
+				message("USER", [
+					{
+						type: "file",
+						id: "unmeasured",
+						mime: "image/png",
+						data: screenshot(4_000_000),
+					},
+				]),
+			],
+		});
+		expect(tokens.files).toBeLessThan(2_000);
+	});
+});

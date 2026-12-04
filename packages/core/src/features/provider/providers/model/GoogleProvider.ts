@@ -154,6 +154,10 @@ export const GoogleProvider: ModelProvider<GoogleGenerativeAIProvider> = {
 		return this.getSdk({ user, model, env })?.embeddingModel(model) ?? null;
 	},
 
+	getFileProfile() {
+		return { formats: FORMATS, tokens: { family: "gemini" } };
+	},
+
 	async getPartTransformed({ config, part }) {
 		const parts: zDataPart[] = [];
 
@@ -193,7 +197,10 @@ export const GoogleProvider: ModelProvider<GoogleGenerativeAIProvider> = {
 		return (
 			await Promise.all(
 				parts.map((part) =>
-					ModelProviderUtils.getPartTransformed({ part, formats: FORMATS }),
+					ModelProviderUtils.getPartTransformed({
+						part,
+						profile: this.getFileProfile?.({ config }),
+					}),
 				),
 			)
 		).flat();

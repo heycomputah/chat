@@ -20,17 +20,20 @@ import type { zConfig } from "#core/features/data/types/message.ts";
 import type {
 	zData,
 	zDataPart,
+	zFilePart,
 	zInterjectionPart,
 	zMetadata,
 	zToolCallPart,
 	zToolResultPart,
 } from "#core/features/data/types/part.ts";
 import { FileChangeService } from "#core/features/file/services/FileChangeService.ts";
+import { FileConvertService } from "#core/features/file/services/FileConvertService.ts";
 import {
 	ModelProviderService,
 	type RunLanguageModelOptions,
 } from "#core/features/provider/services/ModelProviderService.ts";
 import type { ModelProvider } from "#core/features/provider/types/model.ts";
+import { ModelProviderUtils } from "#core/features/provider/utils/ModelProviderUtils.ts";
 import type { zSkill } from "#core/features/skill/types/skill.ts";
 import { SkillUtils } from "#core/features/skill/utils/SkillUtils.ts";
 import type {
@@ -154,10 +157,29 @@ export const AgentService = {
 		}
 	},
 
+	/**
+	 * What a file costs the model `config` names, as `provider` reads it:
+	 * converted for it as it will be when sent, and priced as it prices it.
+	 */
+	getFileMeasure:
+		({
+			provider,
+			config,
+		}: {
+			provider?: Pick<ModelProvider<any>, "getFileProfile">;
+			config: zConfig;
+		}) =>
+		(part: zFilePart) =>
+			FileConvertService.getTokens({
+				part,
+				profile: ModelProviderUtils.getFileProfile({ provider, config }),
+			}),
+
 	estimate: async ({
 		context,
 		capabilities,
 		config,
+		provider,
 		toolsets,
 		skills,
 		supportsTools = true,
@@ -166,6 +188,8 @@ export const AgentService = {
 		context: zAgentContext;
 		capabilities: Capabilities;
 		config: zConfig;
+		/** The model's provider, for its files to be counted as it reads them. */
+		provider?: Pick<ModelProvider<any>, "getFileProfile">;
 		toolsets: Toolset<any>[];
 		skills: zSkill[];
 		supportsTools?: boolean;
@@ -184,6 +208,7 @@ export const AgentService = {
 			instructions,
 			config,
 			tools: supportsTools ? enabledTools : [],
+			measure: AgentService.getFileMeasure({ provider, config }),
 		});
 	},
 
@@ -877,6 +902,7 @@ export const AgentService = {
 									messages,
 									config,
 									tools: supportsTools ? enabledTools : [],
+									measure: AgentService.getFileMeasure({ provider, config }),
 								})
 							).messages;
 					const stream = ModelProviderService.runLanguageModel({

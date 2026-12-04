@@ -53,3 +53,23 @@ describe("useStableKey", () => {
 		);
 	});
 });
+
+describe("getValueKey with large strings", () => {
+	const large = (fill: string) => fill.repeat(100_000);
+
+	it("tells large strings apart, and agrees on equal ones", () => {
+		const a = { data: large("a") };
+		expect(getValueKey(a)).toBe(getValueKey({ data: large("a") }));
+		expect(getValueKey(a)).not.toBe(getValueKey({ data: `${large("a")}b` }));
+		expect(getValueKey(a)).not.toBe(
+			getValueKey({ data: `b${large("a").slice(1)}` }),
+		);
+	});
+
+	it("hashes again when the object holding one is changed in place", () => {
+		const part = { data: large("a") };
+		const before = getValueKey([part]);
+		part.data = `${large("a").slice(1)}b`;
+		expect(getValueKey([part])).not.toBe(before);
+	});
+});

@@ -21,7 +21,7 @@
 	},
 	"dependencies": {
 		"@afmize/node": "catalog:ai",
-		"@babel/core": "^8.1.4",
+		"@babel/core": "^8.1.5",
 		"@napi-rs/keyring": "^2.1.2",
 		"@tanstack/react-query": "^5.108.4",
 		"better-ink-ui": "^0.1.4",

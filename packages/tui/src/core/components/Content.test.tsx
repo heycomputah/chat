@@ -5,6 +5,8 @@ import { Box, ScrollView, type ScrollViewRef, Text } from "better-ink-ui";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import Content, { ContentFullscreen } from "#tui/core/components/Content.tsx";
+import { getFocus } from "#tui/core/stores/useAppStore.ts";
+import { useContentStore } from "#tui/core/stores/useContentStore.ts";
 import { render } from "#tui/core/utils/RenderTestUtils.tsx";
 
 const rows = (screen: { lastFrame: () => string | undefined }) =>
@@ -135,6 +137,39 @@ describe("ContentFullscreen", () => {
 		await vi.waitFor(() => expect(rows(screen).join("\n")).toContain(" edit "));
 		expect(rows(screen).join("\n")).not.toContain("xhello");
 		expect(saved).toEqual([]);
+		screen.cleanup();
+	});
+
+	it("closes a block opened from inside an open one back to that one", async () => {
+		const screen = render(
+			<Box flexDirection="column" height={24}>
+				<Content formatter={() => "outer"}>
+					<Text>outer</Text>
+					<Content formatter={() => "inner"}>
+						<Text>inner</Text>
+					</Content>
+				</Content>
+				<ContentFullscreen />
+			</Box>,
+		);
+		await screen.idle();
+		const returnFocus = getFocus();
+		await pressButton(screen, "+");
+		expect(useContentStore.getState().stack).toHaveLength(1);
+
+		// The nested block's own [+], now the first on screen inside the open one.
+		await pressButton(screen, "+");
+		expect(useContentStore.getState().stack).toHaveLength(2);
+		expect(rows(screen).join("\n")).not.toContain("outer");
+
+		await pressButton(screen, "×");
+		expect(useContentStore.getState().stack).toHaveLength(1);
+		expect(rows(screen).join("\n")).toContain("outer");
+		expect(getFocus()).toBe("fullscreen");
+
+		await pressButton(screen, "×");
+		expect(useContentStore.getState().stack).toHaveLength(0);
+		expect(getFocus()).toBe(returnFocus);
 		screen.cleanup();
 	});
 });

@@ -91,6 +91,29 @@ const getSerialized = (value: unknown): string => {
 const getSerializedLength = (value: unknown): number =>
 	getSerialized(value).length;
 
+/**
+ * What a file costs, in tokens, as measured for the model it is going to
+ * (`measureFiles`): an image by its pixels, a clip by its length, a document
+ * by what it converts to. Kept by the part, which compaction never changes
+ * in place, so a measurement outlives no edit.
+ */
+const fileTokens = new WeakMap<object, number>();
+
+/** Images, sound and video: never text, however their bytes happen to decode. */
+const isMedia = (mime: string) => /^(image|audio|video)\//i.test(mime);
+
+/**
+ * A file's length in characters, at the rate text is counted: measured where
+ * it was, else guessed — an image at about what a model charges for its
+ * largest, anything else by its bytes.
+ */
+const getFileLength = (part: Pick<zFilePart, "mime" | "data">): number => {
+	const measured = fileTokens.get(part);
+	if (measured !== undefined) return measured * CHARS_PER_TOKEN;
+	if (part.mime.startsWith("image/")) return 1_600 * CHARS_PER_TOKEN;
+	return part.data.length * (2 / 3);
+};
+
 const getPartLength = (part: zDataPart | zDataSimplePart): number => {
 	if (part.type === "text" || part.type === "thought") return part.value.length;
 	if (part.type === "toolCall") {
@@ -117,10 +140,13 @@ const getPartLength = (part: zDataPart | zDataSimplePart): number => {
 			part.output.reduce((length, value) => length + getPartLength(value), 0)
 		);
 	}
-	if (part.type === "file") return part.data.length * (2 / 3);
+	if (part.type === "file") return getFileLength(part);
 	if (part.type === "json")
 		return `\`\`\`json\n${getSerialized(part.value)}\n\`\`\``.length;
-	if (part.type === "attachment") return getSerializedLength(part.content);
+	if (part.type === "attachment")
+		return part.content.type === "file"
+			? getFileLength(part.content)
+			: getSerializedLength(part.content);
 	if (part.type === "quote" || part.type === "paste") return part.text.length;
 	if (part.type === "command") return EditorPartUtils.toText(part).length;
 	if (part.type === "abort" && part.reason === "checkpoint")
@@ -141,7 +167,7 @@ const getByteLength = (part: zDataSimplePart): number => {
 const getLineCount = (parts: zDataSimplePart[]): number =>
 	parts.reduce((lines, part) => {
 		if (part.type === "text") return lines + part.value.split("\n").length;
-		if (part.type === "file") {
+		if (part.type === "file" && !isMedia(part.mime)) {
 			try {
 				const text = FileUtils.getTextFromBytes(part);
 				if (text !== null) return lines + text.split("\n").length;
@@ -292,7 +318,7 @@ const preprocessParts = (
 				compaction.set(id, type);
 			}
 		}
-		if (part.type === "file") {
+		if (part.type === "file" && !isMedia(part.mime)) {
 			try {
 				const text = FileUtils.getTextFromBytes(part);
 				if (text !== null) {
@@ -549,7 +575,9 @@ const stages: {
 					if (part.type === "file") {
 						let text: string | null = null;
 						try {
-							text = FileUtils.getTextFromBytes(part);
+							text = isMedia(part.mime)
+								? null
+								: FileUtils.getTextFromBytes(part);
 						} catch {
 							text = null;
 						}
@@ -739,17 +767,54 @@ export const AgentTokensService = {
 	/**
 	 * Trims messages and data to fit the given token limit.
 	 */
+	/**
+	 * Measures every file in `messages` with `measure`, for what follows to
+	 * count each at what it will cost rather than by its bytes. Files are
+	 * measured together; one that fails is left to be guessed.
+	 */
+	measureFiles: async ({
+		messages,
+		measure,
+	}: {
+		messages: zAgentMessage[];
+		measure: (part: zFilePart) => Promise<number>;
+	}) => {
+		const files: zFilePart[] = [];
+		const collect = (part: zDataPart | zDataSimplePart) => {
+			if (part.type === "file") files.push(part);
+			else if (part.type === "interjection") part.value.forEach(collect);
+			else if (part.type === "toolResult") part.output.forEach(collect);
+		};
+		for (const message of messages) message.data.flat().forEach(collect);
+		await Promise.all(
+			files.map(async (part) => {
+				try {
+					fileTokens.set(part, await measure(part));
+				} catch (error) {
+					console.warn("[AgentTokensService] could not measure a file", error);
+				}
+			}),
+		);
+	},
+
 	compactMessages: async ({
 		instructions,
 		messages,
 		config,
 		tools = [],
+		measure,
 	}: {
 		instructions?: string;
 		messages: zAgentMessage[];
 		config?: zConfig | null;
 		tools?: ToolDefinition[];
+		/**
+		 * What a file costs the model it is going to: see `measureFiles`.
+		 * Without it, files are guessed at.
+		 */
+		measure?: (part: zFilePart) => Promise<number>;
 	}): Promise<CompactionResult> => {
+		if (measure) await AgentTokensService.measureFiles({ messages, measure });
 		const before = AgentTokensService.tokenizeMessages({
 			instructions,
 			messages,

@@ -21,6 +21,7 @@ import {
 	type zToolCallPart,
 } from "#core/features/data/types/part.ts";
 import type { zUser } from "#core/features/data/types/user.ts";
+import type { FileProfile } from "#core/features/file/services/FileConvertService.ts";
 import type {
 	Provider,
 	ProviderStatus,
@@ -109,6 +110,14 @@ export interface ModelProvider<T extends ProviderV3 | ProviderV4>
 		model: string;
 		env: Partial<zProviderEnv>;
 	}) => EmbeddingModel | null;
+
+	/**
+	 * How the model reads files: the formats it takes as they are (anything
+	 * else is converted), the largest image worth sending it, and how what
+	 * it is sent is priced in tokens. Without one, files are converted for a
+	 * model nothing is known about (`FileConvertService.defaultProfile`).
+	 */
+	getFileProfile?: (args: { config: zConfig }) => FileProfile;
 
 	getPartTransformed?: (args: {
 		user: zUser;

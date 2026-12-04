@@ -395,14 +395,21 @@ export const createClaudeCodeProvider = (
 			return isNative(config) ? [askUserQuestion] : [];
 		},
 
-		async getPartTransformed({ part }) {
+		getFileProfile({ config }) {
+			return {
+				formats: SUPPORTED_FILES,
+				tokens: ModelProviderUtils.getClaudeTokens(config.model),
+			};
+		},
+
+		async getPartTransformed({ config, part }) {
 			// What Claude Code told Computah, it already knows.
 			if (part.type === "interjection" && part.signature?.model === NAME)
 				return [];
 			if (part.type !== "file") return undefined;
 			return await ModelProviderUtils.getPartTransformed({
 				part,
-				formats: SUPPORTED_FILES,
+				profile: this.getFileProfile?.({ config }),
 			});
 		},
 

@@ -67,6 +67,10 @@ export const FileUtils = {
 
 	getBase64FromBytes: ({ data }: { data: Uint8Array | string }) => {
 		if (typeof data !== "string") {
+			// Native where the runtime has it: megabytes of media are not free to
+			// encode a character at a time.
+			const native = (data as { toBase64?: () => string }).toBase64;
+			if (native) return native.call(data);
 			const chunkSize = 65536;
 			let binary = "";
 			for (let i = 0; i < data.length; i += chunkSize) {
@@ -80,6 +84,16 @@ export const FileUtils = {
 
 	getBufferFromBytes: ({ data }: { data: Uint8Array | string }) => {
 		if (typeof data === "string") {
+			const native = (
+				Uint8Array as { fromBase64?: (value: string) => Uint8Array }
+			).fromBase64;
+			if (native) {
+				try {
+					return native.call(Uint8Array, data);
+				} catch {
+					// Not strict base64 (a data URL, say): decoded as before.
+				}
+			}
 			const binary = atob(data);
 			data = new Uint8Array(binary.length);
 			for (let i = 0; i < binary.length; i++) {

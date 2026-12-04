@@ -1,11 +1,13 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { ClientContext } from "#client/client.ts";
 import { useCapabilities } from "#client/core/hooks/useCapabilities.ts";
 import { useSession } from "#client/core/hooks/useSession.ts";
 import { useStableKey } from "#client/core/hooks/useStableKey.ts";
 import { useConfig } from "#client/features/agent/hooks/useConfig.ts";
 import { useSkills } from "#client/features/agent/hooks/useSkills.ts";
 import { useTools } from "#client/features/agent/hooks/useTools.ts";
+import { ClientProviderService } from "#client/features/agent/services/ClientProviderService.ts";
 import { useChat } from "#client/features/chat/hooks/useChat.ts";
 import { useComposerStore } from "#client/features/editor/stores/useComposerStore.ts";
 import { AgentService } from "#core/features/agent/services/AgentService.ts";
@@ -68,6 +70,7 @@ export const useEstimatedTokens = <T>({
 	draft: zData;
 	colors?: Partial<Record<UsageLevel, T>>;
 }) => {
+	const client = useContext(ClientContext);
 	const { session } = useSession();
 	const { nextChat } = useChat();
 	const { config: baseConfig, model, modelArgs, providers } = useConfig();
@@ -184,7 +187,17 @@ export const useEstimatedTokens = <T>({
 		queryFn: async (): Promise<CompactionResult> => {
 			if (!session.data) return ZERO;
 
+			// Files are counted as the chosen model reads them: converted for it,
+			// and priced by their pixels, length or pages rather than their bytes.
+			const provider = (
+				await ClientProviderService.getModelProviders({
+					client,
+					user: session.data.user,
+				})
+			).find((provider) => provider.name === config.provider);
+
 			return await AgentService.estimate({
+				provider,
 				context: {
 					user: session.data.user,
 					chat: nextChat,

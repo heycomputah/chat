@@ -145,10 +145,17 @@ export const OpenAiProvider: ModelProvider<_OpenAIProvider> = {
 		return this.getSdk({ user, model, env })?.embeddingModel(model) ?? null;
 	},
 
-	async getPartTransformed({ part }) {
+	getFileProfile() {
+		return {
+			formats: FORMATS,
+			tokens: { family: "openai" },
+		};
+	},
+
+	async getPartTransformed({ config, part }) {
 		return await ModelProviderUtils.getPartTransformed({
 			part,
-			formats: FORMATS,
+			profile: this.getFileProfile?.({ config }),
 		});
 	},
 

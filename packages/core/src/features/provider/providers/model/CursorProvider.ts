@@ -12,6 +12,7 @@ import type {
 	zDataSimplePart,
 	zSignature,
 } from "#core/features/data/types/part.ts";
+import { FileConvertService } from "#core/features/file/services/FileConvertService.ts";
 import type {
 	ModelProvider,
 	zModelArg,
@@ -363,13 +364,20 @@ export const createCursorProvider = (
 			return { [NAME]: JSON.parse(JSON.stringify(options)) };
 		},
 		runsTools: ({ config }) => isNative(config),
-		async getPartTransformed({ part }) {
+		getFileProfile(_) {
+			return {
+				formats: SUPPORTED_FILES,
+				tokens: FileConvertService.defaultProfile.tokens,
+			};
+		},
+
+		async getPartTransformed({ config, part }) {
 			if (part.type === "interjection" && part.signature?.model === NAME)
 				return [];
 			if (part.type !== "file") return undefined;
 			return await ModelProviderUtils.getPartTransformed({
 				part,
-				formats: SUPPORTED_FILES,
+				profile: this.getFileProfile?.({ config }),
 			});
 		},
 		getPartSignature: ({ event }) => signatureOf(event),

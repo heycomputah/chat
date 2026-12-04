@@ -136,10 +136,17 @@ export const AnthropicProvider: ModelProvider<_AnthropicProvider> = {
 		return null;
 	},
 
-	async getPartTransformed({ part }) {
+	getFileProfile({ config }) {
+		return {
+			formats: FORMATS,
+			tokens: ModelProviderUtils.getClaudeTokens(config.model),
+		};
+	},
+
+	async getPartTransformed({ config, part }) {
 		return await ModelProviderUtils.getPartTransformed({
 			part,
-			formats: FORMATS,
+			profile: this.getFileProfile?.({ config }),
 		});
 	},
 

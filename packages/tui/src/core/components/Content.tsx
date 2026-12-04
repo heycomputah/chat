@@ -28,7 +28,10 @@ import { usePage } from "#tui/core/hooks/usePage.ts";
 import { WidthContext } from "#tui/core/hooks/useWidth.ts";
 import { ClipboardService } from "#tui/core/services/ClipboardService.ts";
 import { useFocus } from "#tui/core/stores/useAppStore.ts";
-import { useContentStore } from "#tui/core/stores/useContentStore.ts";
+import {
+	topContent,
+	useContentStore,
+} from "#tui/core/stores/useContentStore.ts";
 import Find from "#tui/features/find/components/Find.tsx";
 import FindScope from "#tui/features/find/components/FindScope.tsx";
 
@@ -167,9 +170,11 @@ export default function Content({
 	const generatedId = useId();
 	const id = contentId ?? generatedId;
 	const blockRef = useRef<DOMElement>(null);
-	// Only whether this block is the one open is read, so a block renders no
-	// more often than it did before for being able to open.
-	const opened = useContentStore((state) => state.open?.id === id);
+	// Only whether this block is open is read, so a block renders no more
+	// often than it did before for being able to open.
+	const opened = useContentStore((state) =>
+		state.stack.some((open) => open.id === id),
+	);
 
 	const open = () =>
 		useContentStore
@@ -210,7 +215,8 @@ export default function Content({
 /**
  * The block opened with `[+]`, over everything else and alone taking the
  * mouse. Mounted only while one is open, it draws the very children that
- * block was given rather than a copy of them.
+ * block was given rather than a copy of them. A block opened from inside it
+ * is drawn in its place until closed, when the one beneath is back.
  *
  * A block that can be edited takes `e` or `[edit]` to swap what it draws for
  * its text in an editor, saved with Ctrl+S and left with Escape — pressed
@@ -218,7 +224,7 @@ export default function Content({
  */
 export function ContentFullscreen() {
 	const { rows, columns } = useWindowSize();
-	const content = useContentStore((state) => state.open);
+	const content = useContentStore(topContent);
 	const closeContent = useContentStore((state) => state.closeContent);
 	// The keys are the find bar's while it has them, over this page.
 	const active = useFocus() === "fullscreen";
@@ -267,7 +273,7 @@ export function ContentFullscreen() {
 	useMouseLayer(ref, !!content);
 
 	// Left some other way than closing it, the block is let go of all the same.
-	useEffect(() => () => useContentStore.setState({ open: null }), []);
+	useEffect(() => () => useContentStore.getState().clearContent(), []);
 
 	// Escape and Backspace are the editor's while it is open.
 	usePage({
@@ -356,6 +362,8 @@ export function ContentFullscreen() {
 								</Box>
 							) : (
 								<ScrollView
+									// Each block opened over another starts at its own top.
+									key={content.id}
 									ref={scrollRef}
 									paging={active}
 									flexShrink={1}
