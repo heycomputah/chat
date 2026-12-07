@@ -1,3 +1,14 @@
+## 0.10.28 (2026-12-07)
+
+### Features
+
+- improved /plan mode ([e739b23](https://github.com/heycomputah/chat/commit/e739b233c26e33e8371cbc1eb93f05865920720d))
+- simplified file tools ([e739b23](https://github.com/heycomputah/chat/commit/e739b233c26e33e8371cbc1eb93f05865920720d))
+
+### Other
+
+- upgrade dependencies ([e739b23](https://github.com/heycomputah/chat/commit/e739b233c26e33e8371cbc1eb93f05865920720d))
+
 ## 0.10.27 (2026-12-04)
 
 ### Bug Fixes
