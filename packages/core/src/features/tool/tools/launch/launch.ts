@@ -32,7 +32,7 @@ export const launch = {
 - \`status\`: state, pid, uptime, listening ports, CPU and memory, for one launch or (without \`name\`) all of them. This is the only source of truth for what is running; check it rather than assuming.
 - \`start\` / \`restart\`: (re)starts it and returns its status a moment later, with the first of its output, so a crash on startup shows. Starting one that is running leaves it be.
 - \`stop\`: SIGTERM (or \`signal\`), then SIGKILL for whatever is left after \`timeout\` ms.
-- \`signal\`: sends \`signal\`, e.g. SIGHUP to reload or SIGUSR1 for a custom handler. A launch with a \`signal-target\` sends it to that one process alone; nothing is sent if the pattern matches none or several, and the error lists the launch's processes. Without one, it reaches the launch and everything it started, including its shell, which most signals other than SIGINT/SIGTERM/SIGHUP kill. Windows only supports ending processes.
+- \`signal\`: sends \`signal\`, e.g. SIGHUP to reload or SIGUSR1 for a custom handler. With \`target\`, or the launch's \`signal-target\` when it is left out, it goes to that one process alone; nothing is sent if the pattern matches none or several, and the error lists the launch's processes to pick from. Without either, it reaches the launch and everything it started, including its shell, which most signals other than SIGINT/SIGTERM/SIGHUP kill. Windows only supports ending processes.
 - \`logs\`: the last \`lines\` of its output (stdout and stderr together), optionally only lines matching \`filter\`.`,
 	input: z.object({
 		action: zAction,
@@ -45,6 +45,12 @@ export const launch = {
 		signal: zLaunchSignal
 			.optional()
 			.describe("For `signal` (required) and `stop` (default SIGTERM)."),
+		target: z
+			.string()
+			.optional()
+			.describe(
+				"For `signal`: a regular expression for the one process of the launch to send it to, matched against each one's full command line (path and arguments). Overrides the launch's `signal-target`.",
+			),
 		timeout: z
 			.number()
 			.int()
@@ -157,6 +163,7 @@ export const createLaunchTool: ToolFactory<
 			throw new Error("`signal` needs a signal to send.");
 		}
 		if (input.filter) new RegExp(input.filter, "i");
+		if (input.target) new RegExp(input.target);
 		return undefined;
 	},
 	execute: async ({ input, context, abort }) => {
@@ -216,6 +223,7 @@ export const createLaunchTool: ToolFactory<
 			const { status, target: reached } = await capability.signal({
 				launch: target,
 				signal: input.signal,
+				target: input.target,
 			});
 			return [
 				json(target, status),

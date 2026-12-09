@@ -394,11 +394,13 @@ export interface LaunchCapability {
 
 	/**
 	 * Sends a signal to the launch's signal target when it has one, and to the
-	 * launch and everything it started when not.
+	 * launch and everything it started when not. `target` takes the place of
+	 * the launch's own for this signal.
 	 */
 	signal: (_: {
 		launch: zLaunch;
 		signal: zLaunchSignal;
+		target?: string;
 	}) => Promise<zLaunchSignalResult>;
 
 	/** The end of what its current or last run wrote, stdout and stderr together. */

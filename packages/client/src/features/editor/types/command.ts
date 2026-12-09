@@ -5,6 +5,8 @@ import type {
 
 export interface CommandChoiceItem extends CompletionItem {
 	run?: (command: CommandItem) => unknown;
+	/** Opens the choice in its editor, where the host has one. */
+	edit?: () => unknown;
 }
 
 export interface CommandChoiceGroup

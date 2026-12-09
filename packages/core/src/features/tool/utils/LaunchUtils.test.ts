@@ -23,38 +23,6 @@ describe("LaunchUtils", () => {
 		);
 	});
 
-	it("writes a launch on one line and reads it back", () => {
-		expect(LaunchUtils.parse("dev: pnpm dev:web")).toEqual({
-			name: "dev",
-			script: "pnpm dev:web",
-			signalTarget: "",
-		});
-		// No `: ` means no name: the script names itself.
-		expect(LaunchUtils.parse("pnpm dev:web")).toEqual({
-			name: "pnpm dev:web",
-			script: "pnpm dev:web",
-			signalTarget: "",
-		});
-		expect(
-			LaunchUtils.parse(
-				"app: flutter run -d macos # signal: flutter_tools\\.snapshot run",
-			),
-		).toEqual({
-			name: "app",
-			script: "flutter run -d macos",
-			signalTarget: "flutter_tools\\.snapshot run",
-		});
-		expect(LaunchUtils.parse("  ")).toBeNull();
-		for (const text of [
-			"dev: pnpm dev:web",
-			"pnpm dev",
-			"app: flutter run # signal: flutter_tools",
-		]) {
-			const parsed = LaunchUtils.parse(text);
-			expect(parsed && LaunchUtils.format(parsed)).toBe(text);
-		}
-	});
-
 	it("sums up a running launch", () => {
 		expect(LaunchUtils.details(running, 125_000)).toEqual([
 			"2m 5s",

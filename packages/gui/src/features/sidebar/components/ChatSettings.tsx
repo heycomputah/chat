@@ -15,7 +15,6 @@ import {
 import { useMutationState } from "@tanstack/react-query";
 import { useState } from "react";
 import { useProviders } from "#client/features/agent/hooks/useProviders.ts";
-import { useChatStore } from "#client/features/chat/stores/useChatStore.ts";
 import { useEmbeddingSettings } from "#client/features/settings/hooks/useEmbeddingSettings.ts";
 import { useModelSettings } from "#client/features/settings/hooks/useModelSettings.ts";
 import { useProviderSettings } from "#client/features/settings/hooks/useProviderSettings.ts";
@@ -30,8 +29,8 @@ import { StyleUtils } from "#gui/core/utils/StyleUtils.ts";
 import CommandSettings from "#gui/features/sidebar/components/CommandSettings.tsx";
 import ContextSettings from "#gui/features/sidebar/components/ContextSettings.tsx";
 import FolderSettings from "#gui/features/sidebar/components/FolderSettings.tsx";
-import LaunchSettings from "#gui/features/sidebar/components/LaunchSettings.tsx";
 
+/** The user's own settings; a project's are edited from the project itself. */
 export default function ChatSettings({
 	embeddingStatus,
 }: {
@@ -50,7 +49,6 @@ export default function ChatSettings({
 	const { dreamConfig, setDreamConfig } = useModelSettings();
 	const currentModal = useAppStore((state) => state.currentModal);
 	const setCurrentModal = useAppStore((state) => state.setCurrentModal);
-	const project = useChatStore((state) => state.active.project);
 
 	const [newEmbeddingConfig, setNewEmbeddingConfig] = useState<zConfig | null>(
 		null,
@@ -64,18 +62,12 @@ export default function ChatSettings({
 
 	return (
 		<Stack>
-			<ContextSettings project={project} />
+			<ContextSettings project={null} />
 			<Space />
-			<FolderSettings project={project} />
+			<FolderSettings project={null} />
 			<Space />
-			<CommandSettings project={project} />
+			<CommandSettings project={null} />
 			<Space />
-			{project && (
-				<>
-					<LaunchSettings project={project} />
-					<Space />
-				</>
-			)}
 			<Box>
 				<Text size="sm">Retrieval</Text>
 				<Text size="xs" c="dimmed">

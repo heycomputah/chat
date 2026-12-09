@@ -52,6 +52,8 @@ export const useCommands = ({
 	onOpenMemories,
 	onOpenActions,
 	onOpenConsole,
+	onEditChat,
+	onEditProject,
 	onQuit,
 	onLogin,
 	onLogout,
@@ -70,6 +72,10 @@ export const useCommands = ({
 	onOpenMemories: () => void;
 	onOpenActions: () => void;
 	onOpenConsole?: () => void;
+	/** Opens a chat offered by `/chats` in its editor. */
+	onEditChat?: (chat: { id: string; title: string }) => void;
+	/** Opens a project offered by `/projects` in its editor. */
+	onEditProject?: (id: string) => void;
 	/** Where the host can be quit from inside it. */
 	onQuit?: () => void;
 	/** Links an anonymous user to an account. */
@@ -399,6 +405,7 @@ export const useCommands = ({
 								value: recent.id,
 								active: project?.id === recent.id,
 								run: () => ChatService.newChat(recent),
+								edit: onEditProject && (() => onEditProject(recent.id)),
 							})),
 							more(() => onOpenProjects()),
 						],
@@ -417,6 +424,10 @@ export const useCommands = ({
 								value: recent.id,
 								active: chat.data?.id === recent.id,
 								run: () => ChatService.setChat(recent),
+								edit:
+									onEditChat &&
+									(() =>
+										onEditChat({ id: recent.id, title: recent.title ?? "" })),
 							})),
 							more(() => onOpenChats()),
 						],

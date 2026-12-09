@@ -40,6 +40,7 @@ export default function Commands({
 	const togglePanel = useAppStore((state) => state.togglePanel);
 	const openPanel = useAppStore((state) => state.openPanel);
 	const setPickingProject = useAppStore((state) => state.setPickingProject);
+	const openEditor = useAppStore((state) => state.openEditor);
 	const setStatus = useAppStore((state) => state.setStatus);
 	const unsetStatus = useAppStore((state) => state.unsetStatus);
 
@@ -62,6 +63,8 @@ export default function Commands({
 		onOpenMemories: () => setFocus("memories"),
 		onOpenActions: () => setFocus("actions"),
 		onOpenConsole: () => setFocus("console"),
+		onEditChat: (chat) => openEditor({ type: "chat", ...chat }),
+		onEditProject: (id) => openEditor({ type: "project", id }),
 		onQuit: () => exit(),
 		onLogin: () =>
 			requestClone.mutate(
@@ -119,13 +122,26 @@ export default function Commands({
 				groups={groups}
 				tabs
 				renderEmpty={() => CommandUtils.empty(query)}
-				onInput={({ item, key }) => {
+				onInput={({ item, input, key }) => {
 					if (key.escape) {
 						dismiss();
 						return false;
 					}
 					if (key.return && !item) {
 						apply(CommandUtils.applyContent({ content, query }));
+					}
+					// Letters are the query, so the edit key takes Ctrl here.
+					if (key.ctrl && input === "e" && item?.edit) {
+						apply(
+							CommandUtils.edit({
+								content,
+								from: query.from,
+								to: query.to,
+								text: "",
+							}),
+						);
+						item.edit();
+						return false;
 					}
 					if (key.return && item) {
 						apply(
@@ -151,6 +167,13 @@ export default function Commands({
 				actions={[
 					{ key: "tab", name: "fill" },
 					"select",
+					{
+						key: "ctrl+e",
+						name: "edit",
+						when: choiceGroups.some((group) =>
+							group.items.some((choice) => choice.edit),
+						),
+					},
 					{ key: "esc", name: "close", onClick: dismiss },
 				]}
 			/>

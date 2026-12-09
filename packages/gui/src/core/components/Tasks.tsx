@@ -292,14 +292,24 @@ export default function Tasks() {
 					</Group>
 				))}
 				{isUpdateShown && (
-					<Group key="update" justify="space-between" align="center">
-						<Stack gap={0}>
+					<Group
+						key="update"
+						justify="space-between"
+						align="center"
+						wrap="nowrap"
+					>
+						<Stack gap={0} flex={1} miw={0}>
 							<Text>Update available</Text>
 							<Text size="sm" c="dimmed">
 								v{update.data?.version} released {updateTimeAgo}
 							</Text>
 						</Stack>
-						<Stack gap={5} justify="space-between" align="end">
+						<Stack
+							gap={5}
+							justify="space-between"
+							align="end"
+							style={{ flexShrink: 0 }}
+						>
 							<CloseButton onClick={hideUpdate} mt={-5} mr={-5} />
 							<Button
 								variant="filled"

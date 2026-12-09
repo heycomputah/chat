@@ -24,9 +24,12 @@ import TextList, {
 /** The settings a project keeps for itself, like the app's project editor. */
 export default function ProjectEditor({
 	project,
+	launch,
 	onClose,
 }: {
 	project: ProjectState;
+	/** A launch to open on, as `edit` on one in the sources does. */
+	launch?: string;
 	onClose: () => void;
 }) {
 	const client = useContext(ClientContext);
@@ -38,7 +41,9 @@ export default function ProjectEditor({
 	const { commands, folders } = useShellSettings({ project });
 	const { launches } = useLaunchSettings({ project });
 
-	const [path, setPath] = useState<string[]>([]);
+	const [path, setPath] = useState<string[]>(() =>
+		launch ? ["launches"] : [],
+	);
 	const route = path.at(-1) ?? null;
 	const push = (next: string) => setPath((current) => [...current, next]);
 	const pop = () => setPath((current) => current.slice(0, -1));
@@ -47,8 +52,9 @@ export default function ProjectEditor({
 	const [selected, setSelected] = useState(0);
 
 	const { focused } = usePanel();
+	// Launches handle their own way back, as each opens a page of its own.
 	usePage({
-		active: focused,
+		active: focused && route !== "launches",
 		onBack: () => {
 			if (draft) setDraft(null);
 			else if (path.length) pop();
@@ -88,9 +94,7 @@ export default function ProjectEditor({
 		);
 	}
 	if (route === "launches") {
-		return (
-			<LaunchSettings project={project} draft={draft} setDraft={setDraft} />
-		);
+		return <LaunchSettings project={project} launch={launch} onBack={pop} />;
 	}
 	if (route === "folders") {
 		return (

@@ -347,12 +347,14 @@ function PreviewPane({
 	launches,
 	fill,
 	width,
+	onEditLaunch,
 }: {
 	preview: Preview;
 	repos: GitRepo[];
 	launches: Launches;
 	fill: boolean;
 	width?: number;
+	onEditLaunch: (launch: zLaunch) => void;
 }) {
 	const { rows } = useWindowSize();
 	const ref = useRef<ScrollViewRef>(null);
@@ -379,6 +381,8 @@ function PreviewPane({
 				openRecord("memories", preview.memory.id);
 			if (input === "e" && preview.type === "action")
 				openRecord("actions", preview.action.id);
+			if (input === "e" && preview.type === "launch")
+				onEditLaunch(preview.launch);
 			if (preview.type === "launch" && launches.supported) {
 				const { launch } = preview;
 				const active = LaunchUtils.isActive(launches.statusOf(launch).state);
@@ -504,7 +508,10 @@ function PreviewPane({
 					{
 						key: "e",
 						name: "edit",
-						when: preview.type === "memory" || preview.type === "action",
+						when:
+							preview.type === "memory" ||
+							preview.type === "action" ||
+							preview.type === "launch",
 					},
 					...(preview.type === "launch" && launches.supported
 						? [
@@ -648,6 +655,17 @@ function ChatSourcesList({
 	// just the way down to something, so the files themselves show at first.
 	const [toggled, setToggled] = useState<Map<string, boolean>>(() => new Map());
 	const [selected, setSelected] = useState(0);
+
+	// A launch is edited where it is set up: in its project's editor.
+	const openEditor = useAppStore((state) => state.openEditor);
+	const editLaunch = (launch: zLaunch) => {
+		if (launches.projectId)
+			openEditor({
+				type: "project",
+				id: launches.projectId,
+				launch: launch.id,
+			});
+	};
 
 	const { focused } = usePanel();
 	const closePanel = useAppStore((state) => state.closePanel);
@@ -914,10 +932,12 @@ function ChatSourcesList({
 							const row = byValue.get(item.value);
 							if (row?.type === "memory") openRecord("memories", row.memory.id);
 							if (row?.type === "action") openRecord("actions", row.action.id);
+							if (row?.type === "launch") editLaunch(row.launch);
 						},
 						when: (item) =>
 							item.value.startsWith("memory:") ||
-							item.value.startsWith("action:"),
+							item.value.startsWith("action:") ||
+							item.value.startsWith("launch:"),
 					},
 				}}
 				renderEmpty={() => "nothing here yet"}
@@ -934,6 +954,7 @@ function ChatSourcesList({
 						launches={launches}
 						fill={fill}
 						width={width}
+						onEditLaunch={editLaunch}
 					/>
 				</>
 			)}

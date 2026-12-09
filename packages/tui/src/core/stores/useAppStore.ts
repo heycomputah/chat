@@ -104,6 +104,10 @@ export const useFocused = (focusable: Focusable) => {
 	return useSyncExternalStore(focusManager.subscribe, get, get);
 };
 
+export type EditRequest =
+	| { type: "chat"; id: string; title: string }
+	| { type: "project"; id: string; launch?: string };
+
 interface AppStore {
 	/** Asks for the focus on a page or a focusable, through `focusManager`. */
 	setFocus: (focus: Focus) => void;
@@ -127,6 +131,14 @@ interface AppStore {
 	/** Opens the memories or actions page on the one with `id`, kept in `useLayoutStore`. */
 	openRecord: (page: "memories" | "actions", id: string) => void;
 	clearRecord: () => void;
+
+	/**
+	 * A chat or project asked to be edited from elsewhere, which the chats
+	 * panel opens in its editor (on one of its launches, if given) and clears.
+	 */
+	editRequest: EditRequest | null;
+	openEditor: (request: EditRequest) => void;
+	clearEditRequest: () => void;
 
 	statuses: Status[];
 	setStatus: (status: Status) => void;
@@ -167,6 +179,14 @@ export const useAppStore = create<AppStore>((set) => ({
 	},
 	clearRecord: () => useLayoutStore.getState().setRecord(null),
 
+	editRequest: null,
+	openEditor: (request) => {
+		set({ editRequest: request, pickingProject: request.type === "project" });
+		useLayoutStore.getState().setPanel("chats", true);
+		focusManager.focus("chats");
+	},
+	clearEditRequest: () => set({ editRequest: null }),
+
 	statuses: [],
 	setStatus: (status: Status) => {
 		set(({ statuses }) => {
@@ -198,3 +218,14 @@ export const useAppStore = create<AppStore>((set) => ({
 		});
 	},
 }));
+
+/**
+ * The edit request of `type`, if one is waiting, which is cleared as it is
+ * taken unless `clear` is false.
+ */
+export const takeRequest = (type: EditRequest["type"], clear = true) => {
+	const { editRequest, clearEditRequest } = useAppStore.getState();
+	if (editRequest?.type !== type) return null;
+	if (clear) clearEditRequest();
+	return editRequest;
+};

@@ -18,6 +18,7 @@ export default function Shell({ children }: { children: ReactNode }) {
 	return (
 		<Popover
 			opened={isOpen}
+			withinPortal={false}
 			position="top-start"
 			width="target"
 			offset={5}

@@ -1,7 +1,7 @@
 import { Box, Text, useMouseInput } from "better-ink-ui";
 import { useInput } from "ink";
 import Spinner from "ink-spinner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useChatList } from "#client/features/chat/hooks/useChatList.ts";
 import { useChatStatuses } from "#client/features/chat/hooks/useChatStatuses.ts";
 import { ChatService } from "#client/features/chat/services/ChatService.ts";
@@ -11,10 +11,17 @@ import { usePanel } from "#tui/core/components/Panel.tsx";
 import { usePage } from "#tui/core/hooks/usePage.ts";
 import { useSentinel } from "#tui/core/hooks/useSentinel.ts";
 import { useWorkingStatus } from "#tui/core/hooks/useWorkingStatus.ts";
-import { useAppStore } from "#tui/core/stores/useAppStore.ts";
+import {
+	type EditRequest,
+	takeRequest,
+	useAppStore,
+} from "#tui/core/stores/useAppStore.ts";
 import ProjectList, {
 	NO_PROJECT,
 } from "#tui/features/chat/components/ProjectList.tsx";
+import TextList, {
+	type Draft,
+} from "#tui/features/settings/components/TextList.tsx";
 
 /**
  * The project the chats below are listed for, between arrows that step to the
@@ -68,14 +75,16 @@ function ProjectSwitcher({
 	);
 }
 
+type ChatEditRequest = Extract<EditRequest, { type: "chat" }>;
+
 export default function ChatList({
 	fill = false,
 }: {
 	/** Drawn as a sidebar, taking the full height it is given. */
 	fill?: boolean;
 }) {
-	const { projects, deleteChat } = useChatList();
-	useWorkingStatus(projects, deleteChat);
+	const { projects, deleteChat, renameChat } = useChatList();
+	useWorkingStatus(projects, deleteChat, renameChat);
 
 	const project = useChatStore((state) => state.active.project);
 	const projectList =
@@ -99,12 +108,37 @@ export default function ChatList({
 	const picking = useAppStore((state) => state.pickingProject);
 	const setPicking = useAppStore((state) => state.setPickingProject);
 
+	// A chat opened with `edit` is renamed in place of the list, as is one
+	// asked for from elsewhere: on opening, or while open.
+	const [editing, setEditing] = useState<ChatEditRequest | null>(() => {
+		const request = takeRequest("chat", false);
+		return request?.type === "chat" ? request : null;
+	});
+	const [draft, setDraft] = useState<Draft | null>(() =>
+		editing ? { index: 0, text: editing.title } : null,
+	);
+	const edit = (chat: { id: string; title?: string | null }) => {
+		setEditing({ type: "chat", id: chat.id, title: chat.title ?? "" });
+		setDraft({ index: 0, text: chat.title ?? "" });
+	};
+	useEffect(() => {
+		takeRequest("chat");
+		return useAppStore.subscribe(({ editRequest }) => {
+			if (editRequest?.type !== "chat") return;
+			setEditing(editRequest);
+			setDraft({ index: 0, text: editRequest.title });
+			takeRequest("chat");
+		});
+	}, []);
+
 	const { focused } = usePanel();
 	const closePanel = useAppStore((state) => state.closePanel);
 	const { setPage } = usePage({
 		active: focused && !picking,
 		onBack: () => {
-			closePanel("chats");
+			if (draft) setDraft(null);
+			else if (editing) setEditing(null);
+			else closePanel("chats");
 			return false;
 		},
 	});
@@ -118,11 +152,26 @@ export default function ChatList({
 			if (key.rightArrow) cycle(1);
 			if (input === "p" && !key.ctrl && !key.meta) setPicking(true);
 		},
-		{ isActive: focused && !picking },
+		{ isActive: focused && !picking && !editing },
 	);
 
 	if (picking) {
 		return <ProjectList fill={fill} onClose={() => setPicking(false)} />;
+	}
+
+	if (editing) {
+		return (
+			<TextList
+				entries={[{ label: "title", text: editing.title }]}
+				draft={draft}
+				setDraft={setDraft}
+				placeholder="Untitled"
+				onEdit={(_, title) => {
+					if (title) renameChat.mutate({ chat: { id: editing.id }, title });
+					setEditing(null);
+				}}
+			/>
+		);
 	}
 
 	return (
@@ -176,6 +225,13 @@ export default function ChatList({
 					run: (item) => {
 						ChatService.setChat({ id: item.value });
 						setPage("chat");
+					},
+				},
+				// Straight to writing its title, the one thing a chat has to edit.
+				edit: {
+					run: (item) => {
+						const chat = chats.find((chat) => chat.id === item.value);
+						if (chat) edit(chat);
 					},
 				},
 				create: {

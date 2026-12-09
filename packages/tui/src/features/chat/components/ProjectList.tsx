@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useChatList } from "#client/features/chat/hooks/useChatList.ts";
 import { ChatService } from "#client/features/chat/services/ChatService.ts";
 import { useChatStore } from "#client/features/chat/stores/useChatStore.ts";
@@ -6,6 +6,7 @@ import Completions from "#tui/core/components/Completions.tsx";
 import { usePanel } from "#tui/core/components/Panel.tsx";
 import { usePage } from "#tui/core/hooks/usePage.ts";
 import { useWorkingStatus } from "#tui/core/hooks/useWorkingStatus.ts";
+import { takeRequest, useAppStore } from "#tui/core/stores/useAppStore.ts";
 import ProjectEditor from "#tui/features/chat/components/ProjectEditor.tsx";
 
 /** What the chats outside of any project are listed under. */
@@ -33,8 +34,25 @@ export default function ProjectList({
 	);
 
 	// Looked up afresh so the editor shows a rename as soon as it lands.
-	const [editingId, setEditingId] = useState<string | null>(null);
+	// Opened on one asked for from elsewhere — on opening, or while open — and
+	// on the launch it was asked for on, if any.
+	const [editingId, setEditingId] = useState<string | null>(
+		() => takeRequest("project", false)?.id ?? null,
+	);
+	const [launch, setLaunch] = useState(() => {
+		const request = takeRequest("project", false);
+		return request?.type === "project" ? request.launch : undefined;
+	});
 	const editing = items.find((project) => project.id === editingId);
+	useEffect(() => {
+		takeRequest("project");
+		return useAppStore.subscribe(({ editRequest }) => {
+			if (editRequest?.type !== "project") return;
+			setEditingId(editRequest.id);
+			setLaunch(editRequest.launch);
+			takeRequest("project");
+		});
+	}, []);
 
 	// The editor takes `back` while it is open, closing itself last.
 	const { focused } = usePanel();
@@ -48,7 +66,15 @@ export default function ProjectList({
 
 	if (editing) {
 		return (
-			<ProjectEditor project={editing} onClose={() => setEditingId(null)} />
+			<ProjectEditor
+				key={`${editing.id}:${launch ?? ""}`}
+				project={editing}
+				launch={launch}
+				onClose={() => {
+					setEditingId(null);
+					setLaunch(undefined);
+				}}
+			/>
 		);
 	}
 
@@ -85,7 +111,10 @@ export default function ProjectList({
 					},
 				},
 				edit: {
-					run: (item) => setEditingId(item.value),
+					run: (item) => {
+						setEditingId(item.value);
+						setLaunch(undefined);
+					},
 					when: (item) => !!item.value,
 				},
 				// A new project opens in its editor, where it is named.

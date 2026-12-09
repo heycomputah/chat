@@ -3,7 +3,11 @@ import { useContext } from "react";
 import { ClientContext } from "#client/client.ts";
 import { ChatService } from "#client/features/chat/services/ChatService.ts";
 import { useChatStore } from "#client/features/chat/stores/useChatStore.ts";
-import type { ChatState, ProjectLike } from "#core/features/data/types/chat.ts";
+import type {
+	ChatLike,
+	ChatState,
+	ProjectLike,
+} from "#core/features/data/types/chat.ts";
 
 export const useChatList = () => {
 	const client = useContext(ClientContext);
@@ -23,7 +27,7 @@ export const useChatList = () => {
 	});
 
 	const renameChat = useMutation({
-		mutationFn: async ({ chat, title }: { chat: ChatState; title: string }) => {
+		mutationFn: async ({ chat, title }: { chat: ChatLike; title: string }) => {
 			await client.api.chat.setChatTitle.mutate({ chat, title });
 		},
 		onSuccess: () => ChatService.fetchChatList({ client }),

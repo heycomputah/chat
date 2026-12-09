@@ -16,8 +16,6 @@ const ANSI_REGEX = new RegExp(
 
 const UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
 
-/** What sets a signal target apart from the script when written on one line. */
-const SIGNAL_TARGET_MARK = " # signal: ";
 /** Processes listed in an error about a signal target, at most. */
 const MAX_LISTED = 20;
 
@@ -271,39 +269,5 @@ export const LaunchUtils = {
 	tail: (text: string, lines: number) => {
 		const all = text.replace(/\n$/, "").split("\n");
 		return all.slice(Math.max(0, all.length - lines)).join("\n");
-	},
-
-	/**
-	 * A launch written on one line, as the terminal UI edits it: `name: script`,
-	 * then ` # signal: pattern` with a signal target (a shell comment, so the
-	 * script means the same either way). A line without a name is named by its
-	 * script.
-	 */
-	format: (launch: Pick<zLaunch, "name" | "script" | "signalTarget">) =>
-		(launch.name === launch.script
-			? launch.script
-			: `${launch.name}: ${launch.script}`) +
-		(launch.signalTarget ? `${SIGNAL_TARGET_MARK}${launch.signalTarget}` : ""),
-
-	/**
-	 * The reverse of `format`: the name is what comes before the first `: `,
-	 * the signal target what comes after the last ` # signal: `.
-	 */
-	parse: (
-		text: string,
-	): Pick<zLaunch, "name" | "script" | "signalTarget"> | null => {
-		let trimmed = text.trim();
-		if (!trimmed) return null;
-		let signalTarget = "";
-		const mark = trimmed.lastIndexOf(SIGNAL_TARGET_MARK);
-		if (mark > 0) {
-			signalTarget = trimmed.slice(mark + SIGNAL_TARGET_MARK.length).trim();
-			trimmed = trimmed.slice(0, mark).trim();
-		}
-		const index = trimmed.indexOf(": ");
-		if (index <= 0) return { name: trimmed, script: trimmed, signalTarget };
-		const name = trimmed.slice(0, index).trim();
-		const script = trimmed.slice(index + 2).trim();
-		return script ? { name, script, signalTarget } : null;
 	},
 } as const;
