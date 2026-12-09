@@ -1,92 +1,60 @@
-import { useState } from "react";
-import type { CompletionGroup } from "#client/features/editor/types/completion.ts";
 import { useLaunchSettings } from "#client/features/settings/hooks/useLaunchSettings.ts";
 import type { ProjectLike } from "#core/features/data/types/chat.ts";
-import { usePanel } from "#tui/core/components/Panel.tsx";
-import { usePage } from "#tui/core/hooks/usePage.ts";
 import { useWorkingStatus } from "#tui/core/hooks/useWorkingStatus.ts";
-import Details, {
-	type DetailsItem,
-} from "#tui/features/settings/components/Details.tsx";
-import LaunchEditor from "#tui/features/settings/components/LaunchEditor.tsx";
+import TextList, {
+	type Draft,
+} from "#tui/features/settings/components/TextList.tsx";
 
-/** The route of the launch not added yet. */
-const NEW = "\0new";
-
-/** A project's launches, each opened on a page of its own to edit. */
+/**
+ * A project's launches, each listed by its script and opened with Enter to
+ * edit the rest. A new one is written as its script, which names it too.
+ */
 export default function LaunchSettings({
 	project,
-	launch,
-	onBack,
+	draft,
+	setDraft,
+	onOpen,
 }: {
 	project: ProjectLike;
-	/** The launch to open on. */
-	launch?: string;
-	onBack: () => void;
+	draft: Draft | null;
+	setDraft: (draft: Draft | null) => void;
+	onOpen: (id: string) => void;
 }) {
 	const { launches, addLaunch, updateLaunch, removeLaunch } = useLaunchSettings(
 		{ project },
 	);
 	useWorkingStatus(addLaunch, updateLaunch, removeLaunch);
 
-	const [editing, setEditing] = useState<string | null>(launch ?? null);
-	// Kept here, so coming back from a launch lands on it.
-	const [selected, setSelected] = useState(() =>
-		Math.max(
-			0,
-			launches.findIndex(({ id }) => id === launch),
-		),
-	);
-	const open = launches.find((launch) => launch.id === editing) ?? null;
-	const isEditing = editing === NEW || !!open;
-
-	// A launch's page handles its own way back.
-	const { focused } = usePanel();
-	usePage({
-		active: focused && !isEditing,
-		onBack: () => {
-			onBack();
-			return false;
-		},
-	});
-
-	if (isEditing) {
-		return (
-			<LaunchEditor
-				key={editing}
-				launch={open}
-				onSave={(launch) =>
-					open
-						? updateLaunch.mutate({ project, id: open.id, launch })
-						: addLaunch.mutate({ project, launch })
-				}
-				onRemove={
-					open ? () => removeLaunch.mutate({ project, id: open.id }) : undefined
-				}
-				onClose={() => setEditing(null)}
-			/>
-		);
-	}
-
-	const groups: CompletionGroup<DetailsItem>[] = [
-		{
-			name: "launches",
-			items: launches.map((launch) => ({
-				name: launch.name,
-				value: launch.id,
-				state: launch.script,
-				route: launch.id,
-			})),
-		},
-		{ items: [{ name: "add", value: NEW, state: "", route: NEW }] },
-	];
-
 	return (
-		<Details
-			groups={groups}
-			selected={selected}
-			setSelected={setSelected}
-			onOpen={setEditing}
+		<TextList
+			entries={launches.map(({ name, script, signalTarget }) => ({
+				text: script,
+				detail: [
+					name !== script ? name : undefined,
+					signalTarget ? `signals ${signalTarget}` : undefined,
+				]
+					.filter(Boolean)
+					.join(" · "),
+			}))}
+			draft={draft}
+			setDraft={setDraft}
+			placeholder="script (e.g. pnpm dev)"
+			onAdd={(script) =>
+				addLaunch.mutate({ project, launch: { name: script, script } })
+			}
+			onEdit={(index, script) =>
+				updateLaunch.mutate({
+					project,
+					id: launches[index].id,
+					launch: { script },
+				})
+			}
+			// Enter opens the launch's other fields, so the script is written with `e`.
+			onSelect={(index) => onOpen(launches[index].id)}
+			selectName="open"
+			onRemove={(index) =>
+				removeLaunch.mutate({ project, id: launches[index].id })
+			}
 		/>
 	);
 }

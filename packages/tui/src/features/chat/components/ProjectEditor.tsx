@@ -15,6 +15,7 @@ import Details, {
 } from "#tui/features/settings/components/Details.tsx";
 import FolderSettings from "#tui/features/settings/components/FolderSettings.tsx";
 import InstructionSettings from "#tui/features/settings/components/InstructionSettings.tsx";
+import LaunchEditor from "#tui/features/settings/components/LaunchEditor.tsx";
 import LaunchSettings from "#tui/features/settings/components/LaunchSettings.tsx";
 import MemoryBudgetSettings from "#tui/features/settings/components/MemoryBudgetSettings.tsx";
 import TextList, {
@@ -41,8 +42,9 @@ export default function ProjectEditor({
 	const { commands, folders } = useShellSettings({ project });
 	const { launches } = useLaunchSettings({ project });
 
+	// A launch's page is named `launch:<id>`, under the list of them.
 	const [path, setPath] = useState<string[]>(() =>
-		launch ? ["launches"] : [],
+		launch ? ["launches", `launch:${launch}`] : [],
 	);
 	const route = path.at(-1) ?? null;
 	const push = (next: string) => setPath((current) => [...current, next]);
@@ -52,9 +54,8 @@ export default function ProjectEditor({
 	const [selected, setSelected] = useState(0);
 
 	const { focused } = usePanel();
-	// Launches handle their own way back, as each opens a page of its own.
 	usePage({
-		active: focused && route !== "launches",
+		active: focused,
 		onBack: () => {
 			if (draft) setDraft(null);
 			else if (path.length) pop();
@@ -94,7 +95,24 @@ export default function ProjectEditor({
 		);
 	}
 	if (route === "launches") {
-		return <LaunchSettings project={project} launch={launch} onBack={pop} />;
+		return (
+			<LaunchSettings
+				project={project}
+				draft={draft}
+				setDraft={setDraft}
+				onOpen={(id) => push(`launch:${id}`)}
+			/>
+		);
+	}
+	if (route?.startsWith("launch:")) {
+		return (
+			<LaunchEditor
+				project={project}
+				id={route.slice("launch:".length)}
+				draft={draft}
+				setDraft={setDraft}
+			/>
+		);
 	}
 	if (route === "folders") {
 		return (

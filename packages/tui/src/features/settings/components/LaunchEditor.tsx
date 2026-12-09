@@ -1,153 +1,82 @@
 import { Text } from "better-ink-ui";
-import chalk from "chalk";
 import { useState } from "react";
-import type { CompletionGroup } from "#client/features/editor/types/completion.ts";
+import { useLaunchSettings } from "#client/features/settings/hooks/useLaunchSettings.ts";
+import type { ProjectLike } from "#core/features/data/types/chat.ts";
 import type { zLaunch } from "#core/features/data/types/user.ts";
 import { LaunchUtils } from "#core/features/tool/utils/LaunchUtils.ts";
-import { usePanel } from "#tui/core/components/Panel.tsx";
-import { usePage } from "#tui/core/hooks/usePage.ts";
-import Details, {
-	type DetailsItem,
-} from "#tui/features/settings/components/Details.tsx";
+import { useWorkingStatus } from "#tui/core/hooks/useWorkingStatus.ts";
 import TextList, {
 	type Draft,
 } from "#tui/features/settings/components/TextList.tsx";
 
-export type LaunchFields = Required<Omit<zLaunch, "id">>;
-type Field = keyof LaunchFields;
+type Field = keyof Omit<zLaunch, "id">;
 
-const FIELDS: { field: Field; name: string; placeholder: string }[] = [
-	{ field: "name", name: "name", placeholder: "dev server" },
-	{ field: "script", name: "script", placeholder: "pnpm dev" },
+/** A name left empty is the script's, so its placeholder is too. */
+const FIELDS: { field: Field; label: string; placeholder?: string }[] = [
+	{ field: "name", label: "name" },
+	{ field: "script", label: "script", placeholder: "pnpm dev" },
 	{
 		field: "signalTarget",
-		name: "signal target",
-		placeholder: "flutter_tools\\.snapshot run",
+		label: "signal target",
+		placeholder: "regex over its command line; none signals all of it",
 	},
 ];
 
 /**
- * One launch — its name, script, and the process its signals go to — like a
- * launch's card in the app's project settings. Its fields are a draft until
- * saved; without a launch, saving adds one.
+ * One launch's fields, each written in place and saved on its own, like a
+ * provider's keys. An emptied name falls back to the script; a script can't
+ * be emptied.
  */
 export default function LaunchEditor({
-	launch,
-	onSave,
-	onRemove,
-	onClose,
+	project,
+	id,
+	draft,
+	setDraft,
 }: {
-	launch: zLaunch | null;
-	onSave: (fields: LaunchFields) => void;
-	onRemove?: () => void;
-	onClose: () => void;
+	project: ProjectLike;
+	id: string;
+	draft: Draft | null;
+	setDraft: (draft: Draft | null) => void;
 }) {
-	const saved: LaunchFields = {
-		name: launch?.name ?? "",
-		script: launch?.script ?? "",
-		signalTarget: launch?.signalTarget ?? "",
+	const { launches, updateLaunch } = useLaunchSettings({ project });
+	useWorkingStatus(updateLaunch);
+	/** Why the last signal target written was not saved. */
+	const [error, setError] = useState<string | null>(null);
+
+	const launch = launches.find((launch) => launch.id === id);
+	if (!launch) return null;
+
+	const save = (field: Field, text: string) => {
+		setError(null);
+		if (field === "script" && !text) return;
+		if (field === "signalTarget") {
+			const patternError = LaunchUtils.patternError(text);
+			if (patternError) {
+				setError(`signal target: ${patternError}`);
+				return;
+			}
+		}
+		updateLaunch.mutate({
+			project,
+			id,
+			launch: { [field]: field === "name" ? text || launch.script : text },
+		});
 	};
-	const [fields, setFields] = useState(saved);
-	const [route, setRoute] = useState<Field | null>(null);
-	const [draft, setDraft] = useState<Draft | null>(null);
-	const [selected, setSelected] = useState(0);
-	/** Set by leaving with unsaved edits, which leaving again discards. */
-	const [leaving, setLeaving] = useState(false);
-
-	const dirty = FIELDS.some(({ field }) => fields[field] !== saved[field]);
-	const targetError = LaunchUtils.patternError(fields.signalTarget);
-	const problem = !fields.script
-		? "a launch needs a script"
-		: targetError
-			? `signal target: ${targetError}`
-			: null;
-
-	const { focused } = usePanel();
-	usePage({
-		active: focused,
-		onBack: () => {
-			if (draft) setDraft(null);
-			else if (route) setRoute(null);
-			else if (dirty && !leaving) setLeaving(true);
-			else onClose();
-			return false;
-		},
-	});
-
-	const commit = () => {
-		setLeaving(false);
-		setSelected(() => 0);
-		onSave({ ...fields, name: fields.name || fields.script });
-		if (!launch) onClose();
-	};
-
-	if (route) {
-		const { name, placeholder } = FIELDS.find(
-			({ field }) => field === route,
-		) as (typeof FIELDS)[number];
-		return (
-			<TextList
-				entries={[{ label: name, text: fields[route] }]}
-				draft={draft}
-				setDraft={setDraft}
-				placeholder={placeholder}
-				onEdit={(_, text) => {
-					setFields((current) => ({ ...current, [route]: text }));
-					setLeaving(false);
-				}}
-			/>
-		);
-	}
-
-	const groups: CompletionGroup<DetailsItem>[] = [
-		{
-			name: "launch",
-			items: FIELDS.map(({ field, name }) => ({
-				name,
-				value: field,
-				state:
-					fields[field] ||
-					(field === "name" && fields.script ? fields.script : undefined),
-				route: field,
-			})),
-		},
-	];
 
 	return (
-		<Details
-			groups={groups}
-			selected={selected}
-			setSelected={setSelected}
-			onOpen={(field) => setRoute(field as Field)}
-			save={
-				dirty && !problem
-					? { label: launch ? undefined : "adds the launch", run: commit }
-					: undefined
+		<TextList
+			entries={FIELDS.map(({ field, label }) => ({
+				label,
+				text: launch[field] ?? "",
+			}))}
+			draft={draft}
+			setDraft={setDraft}
+			placeholder={
+				(draft?.index != null && FIELDS[draft.index].placeholder) ||
+				launch.script
 			}
-			remove={
-				launch && onRemove
-					? {
-							name: "remove",
-							label: `remove "${launch.name}"?`,
-							run: () => {
-								onRemove();
-								onClose();
-							},
-						}
-					: undefined
-			}
-			after={
-				leaving ? (
-					<Text color="textSubtle">{chalk.bold("esc again")} back</Text>
-				) : dirty && problem ? (
-					<Text color="redBright">{problem}</Text>
-				) : (
-					<Text color="textSubtle">
-						signal target: the one process signals go to, by a regular
-						expression over its command line; none sends them to all of it
-					</Text>
-				)
-			}
+			onEdit={(index, text) => save(FIELDS[index].field, text)}
+			before={error && <Text color="redBright">{error}</Text>}
 		/>
 	);
 }

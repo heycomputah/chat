@@ -38,6 +38,26 @@ Code lives in `src/features/<domain>/{components,hooks,services,stores,utils,typ
 cross-cutting infra. Match existing feature names; don't invent a parallel tree. Services and utils are
 `export const FooService = { ... } as const`; Zod schemas are `zFoo`.
 
+## Building UI
+
+A new screen is built like the nearest one that already does the same kind of thing — usually its sibling (a project's
+launches beside its folders and commands). Read that sibling first and reuse its components, bindings, and state shape;
+don't invent a new interaction model, save flow, or way back for one screen. If the existing pattern truly can't express
+the case, extend the shared component so every screen gets it, and say why.
+
+In the TUI (`packages/tui`), settings-like pages follow these rules:
+
+- **Lists** are `TextList`: written in place, `n` adds, `e` edits, `d` removes (armed, then confirmed), Enter edits or,
+  with `onSelect`, opens or toggles. A list item with more fields opens onto its own page (`Memories` → a memory).
+- **One record's fields** are `Details` (fields that open their own page or a `Choice`) or a labeled `TextList` (texts
+  written in place). Each field saves on its own; a draft with a `save` row is only for records where every save costs
+  something (an MCP server reconnects).
+- **Pages and back:** the page that owns the flow keeps the `path` of pages open and the one `draft`, and has the only
+  `usePage`, whose back cancels the draft, then pops the path. Sub-pages take `draft`/`setDraft` and callbacks like
+  `onOpen`; they don't register their own back or ask their parent to step aside. Deep links set the initial `path`.
+  The one exception is a whole editor with its own path of pages, nested as a unit (`ConfigEditor` for subagents, its
+  `McpServerEditor`).
+
 ## How it fits together
 
 Interactive chats generate **on the client**: the UI persists messages over tRPC (`/@/api`, composed in
