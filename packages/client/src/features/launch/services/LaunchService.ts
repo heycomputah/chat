@@ -36,7 +36,12 @@ export const LaunchService = {
 			restart: async ({ launch }) => host.restart(await toProcess(launch)),
 			stop: ({ launch, signal, timeout }) =>
 				host.stop({ id: launch.id, signal, timeout }),
-			signal: ({ launch, signal }) => host.signal({ id: launch.id, signal }),
+			signal: ({ launch, signal }) =>
+				host.signal({
+					id: launch.id,
+					signal,
+					target: launch.signalTarget || undefined,
+				}),
 			logs: ({ launch, lines }) => host.logs({ id: launch.id, lines }),
 		};
 	},

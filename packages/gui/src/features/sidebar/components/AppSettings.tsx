@@ -19,7 +19,14 @@ import { StyleUtils } from "#gui/core/utils/StyleUtils.ts";
 import FfmpegSettings from "#gui/features/sidebar/components/FfmpegSettings.tsx";
 
 export default function AppSettings() {
-	const { theme, setTheme, codeTheme, setCodeTheme } = useThemes();
+	const {
+		theme,
+		setTheme,
+		codeTheme,
+		setCodeTheme,
+		codeThemeBackground,
+		setCodeThemeBackground,
+	} = useThemes();
 	const {
 		useProviderCache,
 		setUseProviderCache,
@@ -65,6 +72,24 @@ export default function AppSettings() {
 					disabled={setCodeTheme.isPending}
 					readOnly={setCodeTheme.isPending}
 				/>
+			</Tooltip>
+			<Tooltip
+				label="Draw code blocks on the code theme's background, rather than the app's"
+				position="right"
+			>
+				<CheckboxCard
+					p="xs"
+					checked={codeThemeBackground}
+					onChange={(value) =>
+						setCodeThemeBackground.mutate({ codeThemeBackground: value })
+					}
+					disabled={setCodeThemeBackground.isPending}
+				>
+					<Group>
+						<CheckboxIndicator size="xs" />
+						<Text size="sm">Code Theme Background</Text>
+					</Group>
+				</CheckboxCard>
 			</Tooltip>
 			<Space />
 			<Box>

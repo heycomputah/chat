@@ -1,6 +1,7 @@
 import type {
 	zLaunchProcess,
 	zLaunchSignal,
+	zLaunchSignalResult,
 	zLaunchStatus,
 } from "#core/features/tool/types/launch.ts";
 
@@ -19,7 +20,12 @@ export interface ClientLaunch {
 		signal?: zLaunchSignal;
 		timeout?: number;
 	}) => Promise<zLaunchStatus>;
-	signal: (_: { id: string; signal: zLaunchSignal }) => Promise<zLaunchStatus>;
+	/** To `target`'s one process when given (see `zLaunch.signalTarget`). */
+	signal: (_: {
+		id: string;
+		signal: zLaunchSignal;
+		target?: string;
+	}) => Promise<zLaunchSignalResult>;
 	logs: (_: { id: string; lines?: number }) => Promise<string>;
 }
 

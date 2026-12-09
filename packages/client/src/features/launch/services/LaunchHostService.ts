@@ -1,5 +1,6 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { homedir } from "node:os";
+import { LaunchProcessService } from "#client/features/launch/services/LaunchProcessService.ts";
 import { LaunchStatsService } from "#client/features/launch/services/LaunchStatsService.ts";
 import type { ClientLaunch } from "#client/features/launch/types/launch.ts";
 import { NodeShellService } from "#client/features/shell/services/NodeShellService.ts";
@@ -27,6 +28,8 @@ const windows = process.platform === "win32";
 type Run = {
 	id: string;
 	script: string;
+	/** How its shell was started, up to the script: `/bin/sh -c`. */
+	wrapper: string;
 	cwd: string;
 	state: zLaunchState;
 	child: ChildProcess | null;
@@ -43,18 +46,25 @@ type Run = {
 };
 
 /**
- * Sends a signal to a launch and everything it started: its process group on
- * macOS and Linux, its tree on Windows, which has no signals to send but the
- * end of a process.
+ * Ends a process and what it started on Windows, which has no signals to send
+ * but that.
  */
-const send = (pid: number, signal: zLaunchSignal | "SIGKILL") => {
+const taskkill = (pid: number, signal: zLaunchSignal) => {
+	if (!["SIGINT", "SIGTERM", "SIGKILL", "SIGQUIT"].includes(signal)) {
+		throw new Error(`Windows cannot send ${signal}; only stop the launch.`);
+	}
+	spawnSync("taskkill", ["/T", "/F", "/PID", String(pid)], {
+		windowsHide: true,
+	});
+};
+
+/**
+ * Sends a signal to a launch and everything it started: its process group on
+ * macOS and Linux, its tree on Windows.
+ */
+const send = (pid: number, signal: zLaunchSignal) => {
 	if (windows) {
-		if (!["SIGINT", "SIGTERM", "SIGKILL", "SIGQUIT"].includes(signal)) {
-			throw new Error(`Windows cannot send ${signal}; only stop the launch.`);
-		}
-		spawnSync("taskkill", ["/T", "/F", "/PID", String(pid)], {
-			windowsHide: true,
-		});
+		taskkill(pid, signal);
 		return;
 	}
 	try {
@@ -193,6 +203,7 @@ export const LaunchHostService = {
 			const run: Run = {
 				id,
 				script,
+				wrapper: [shell.program, ...shell.args.slice(0, -1)].join(" "),
 				cwd: directory,
 				state: "running",
 				child: null,
@@ -301,13 +312,27 @@ export const LaunchHostService = {
 				return await start(launch);
 			},
 			stop,
-			signal: async ({ id, signal }) => {
+			signal: async ({ id, signal, target: pattern }) => {
 				const run = runs.get(id);
 				if (!run || run.pid === null || !LaunchUtils.isActive(run.state)) {
 					throw new Error("The launch is not running.");
 				}
-				send(run.pid, signal);
-				return await status(id);
+				if (!pattern) {
+					send(run.pid, signal);
+					return { status: await status(id), target: null };
+				}
+				const target = LaunchUtils.findSignalTarget({
+					processes: await LaunchProcessService.list(),
+					root: run.pid,
+					pattern,
+					wrapper: run.wrapper,
+				});
+				if (windows) taskkill(target.pid, signal);
+				else process.kill(target.pid, signal);
+				return {
+					status: await status(id),
+					target: { pid: target.pid, command: target.command },
+				};
 			},
 			logs: async ({ id, lines }) => {
 				const output = runs.get(id)?.output ?? "";

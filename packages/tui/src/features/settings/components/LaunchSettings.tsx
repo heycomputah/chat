@@ -8,7 +8,8 @@ import TextList, {
 
 /**
  * A project's launches, each written on one line as `name: script` (a line
- * without a name is named by its script).
+ * without a name is named by its script), then ` # signal: pattern` for the
+ * one process its signals go to.
  */
 export default function LaunchSettings({
 	project,
@@ -29,7 +30,7 @@ export default function LaunchSettings({
 			entries={launches.map((launch) => ({ text: LaunchUtils.format(launch) }))}
 			draft={draft}
 			setDraft={setDraft}
-			placeholder="name: script (e.g. dev: pnpm dev)"
+			placeholder="name: script [# signal: regex] (e.g. dev: pnpm dev)"
 			onAdd={(text) => {
 				const launch = LaunchUtils.parse(text);
 				if (launch) addLaunch.mutate({ project, launch });

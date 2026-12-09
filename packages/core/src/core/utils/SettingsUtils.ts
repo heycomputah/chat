@@ -122,6 +122,7 @@ export const SettingsUtils = {
 				from?.codeTheme && codeThemes.includes(from.codeTheme)
 					? from.codeTheme
 					: codeThemes[0],
+			codeThemeBackground: from?.codeThemeBackground ?? true,
 			// Drawing large images (screenshots, mostly) stalls the terminal UI.
 			tuiImages: from?.tuiImages ?? "none",
 			instructions: from?.instructions ?? [],

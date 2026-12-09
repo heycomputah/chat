@@ -32,7 +32,7 @@ export const launch = {
 - \`status\`: state, pid, uptime, listening ports, CPU and memory, for one launch or (without \`name\`) all of them. This is the only source of truth for what is running; check it rather than assuming.
 - \`start\` / \`restart\`: (re)starts it and returns its status a moment later, with the first of its output, so a crash on startup shows. Starting one that is running leaves it be.
 - \`stop\`: SIGTERM (or \`signal\`), then SIGKILL for whatever is left after \`timeout\` ms.
-- \`signal\`: sends \`signal\` to the launch and everything it started, e.g. SIGHUP to reload or SIGUSR2 for a custom handler. Windows only supports ending processes.
+- \`signal\`: sends \`signal\`, e.g. SIGHUP to reload or SIGUSR1 for a custom handler. A launch with a \`signal-target\` sends it to that one process alone; nothing is sent if the pattern matches none or several, and the error lists the launch's processes. Without one, it reaches the launch and everything it started, including its shell, which most signals other than SIGINT/SIGTERM/SIGHUP kill. Windows only supports ending processes.
 - \`logs\`: the last \`lines\` of its output (stdout and stderr together), optionally only lines matching \`filter\`.`,
 	input: z.object({
 		action: zAction,
@@ -213,11 +213,19 @@ export const createLaunchTool: ToolFactory<
 		}
 
 		if (input.action === "signal" && input.signal) {
-			const status = await capability.signal({
+			const { status, target: reached } = await capability.signal({
 				launch: target,
 				signal: input.signal,
 			});
-			return [json(target, status)];
+			return [
+				json(target, status),
+				{
+					type: "text",
+					value: reached
+						? `Sent ${input.signal} to ${reached.pid}: ${reached.command}`
+						: `Sent ${input.signal} to the launch and everything it started.`,
+				},
+			];
 		}
 
 		// Started: watched for a moment, so a crash on startup is seen.

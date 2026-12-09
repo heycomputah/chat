@@ -27,14 +27,29 @@ describe("LaunchUtils", () => {
 		expect(LaunchUtils.parse("dev: pnpm dev:web")).toEqual({
 			name: "dev",
 			script: "pnpm dev:web",
+			signalTarget: "",
 		});
 		// No `: ` means no name: the script names itself.
 		expect(LaunchUtils.parse("pnpm dev:web")).toEqual({
 			name: "pnpm dev:web",
 			script: "pnpm dev:web",
+			signalTarget: "",
+		});
+		expect(
+			LaunchUtils.parse(
+				"app: flutter run -d macos # signal: flutter_tools\\.snapshot run",
+			),
+		).toEqual({
+			name: "app",
+			script: "flutter run -d macos",
+			signalTarget: "flutter_tools\\.snapshot run",
 		});
 		expect(LaunchUtils.parse("  ")).toBeNull();
-		for (const text of ["dev: pnpm dev:web", "pnpm dev"]) {
+		for (const text of [
+			"dev: pnpm dev:web",
+			"pnpm dev",
+			"app: flutter run # signal: flutter_tools",
+		]) {
 			const parsed = LaunchUtils.parse(text);
 			expect(parsed && LaunchUtils.format(parsed)).toBe(text);
 		}
@@ -75,6 +90,104 @@ describe("LaunchUtils", () => {
 			memory: "120 MB",
 		});
 		expect(JSON.stringify(described)).not.toContain('"a"');
+	});
+
+	describe("findSignalTarget", () => {
+		const SDK = "/Users/me/flutter/bin/cache";
+		const DART = `${SDK}/dart-sdk/bin/dart`;
+		// `flutter run` under `sh -c`, beside an IDE's daemon from the same SDK.
+		const processes = [
+			{ pid: 1, ppid: 0, pgid: 1, command: "/sbin/launchd" },
+			{
+				pid: 50,
+				ppid: 1,
+				pgid: 50,
+				command: `${DART} ${SDK}/flutter_tools.snapshot daemon`,
+			},
+			{
+				pid: 100,
+				ppid: 1,
+				pgid: 100,
+				command: "/bin/sh -c cd app && flutter run -d macos",
+			},
+			{
+				pid: 101,
+				ppid: 100,
+				pgid: 100,
+				command: `${DART} --packages=x ${SDK}/flutter_tools.snapshot run -d macos`,
+			},
+			{
+				pid: 102,
+				ppid: 101,
+				pgid: 100,
+				command: `${SDK}/dart-sdk/bin/dartaotruntime ${SDK}/artifacts/engine/darwin-x64/frontend_server_aot.dart.snapshot --sdk-root ${SDK}/flutter_patched_sdk/`,
+			},
+			{
+				pid: 103,
+				ppid: 101,
+				pgid: 100,
+				command: `${DART} devtools --machine`,
+			},
+			{
+				pid: 104,
+				ppid: 101,
+				pgid: 104,
+				command:
+					"/Users/me/app/build/macos/Build/Products/Debug/app.app/Contents/MacOS/app",
+			},
+		];
+		const find = (pattern: string, list = processes) =>
+			LaunchUtils.findSignalTarget({
+				processes: list,
+				root: 100,
+				pattern,
+				wrapper: "/bin/sh -c",
+			}).pid;
+
+		it("hits the one process meant, never the shell or another launch's", () => {
+			expect(find("flutter_tools\\.snapshot run")).toBe(101);
+			// The shell's command line holds the script, and the daemon matches too.
+			expect(find("flutter")).toBe(101);
+			expect(find("flutter_tools")).toBe(101);
+			// Started under the launch, though in a group of its own.
+			expect(find("MacOS/app$")).toBe(104);
+		});
+
+		it("takes the outermost of nested matches", () => {
+			expect(find("dart")).toBe(101);
+		});
+
+		it("targets the root once its shell has exec'd into the program", () => {
+			const exec = processes
+				.filter((process) => process.pid !== 101)
+				.map((process) =>
+					process.pid === 100
+						? {
+								...process,
+								command: `${DART} ${SDK}/flutter_tools.snapshot run`,
+							}
+						: process.ppid === 101
+							? { ...process, ppid: 100 }
+							: process,
+				);
+			expect(find("flutter_tools", exec)).toBe(100);
+		});
+
+		it("refuses to guess between separate matches, or when nothing matches", () => {
+			const twice = [
+				...processes,
+				{
+					pid: 200,
+					ppid: 100,
+					pgid: 100,
+					command: `${DART} ${SDK}/flutter_tools.snapshot run -d chrome`,
+				},
+			];
+			expect(() => find("flutter_tools", twice)).toThrow(
+				/matches 2 separate processes[\s\S]*101:[\s\S]*200:/,
+			);
+			expect(() => find("vite")).toThrow(/No process[\s\S]*102:/);
+		});
 	});
 
 	it("formats sizes and keeps the end of output", () => {

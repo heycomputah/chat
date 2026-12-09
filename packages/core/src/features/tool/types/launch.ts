@@ -54,6 +54,23 @@ export const zLaunchStatus = z.object({
 });
 export type zLaunchStatus = z.infer<typeof zLaunchStatus>;
 
+/** A process on a launch's host, with its full command line. */
+export const zLaunchHostProcess = z.object({
+	pid: z.number(),
+	ppid: z.number(),
+	/** Its process group; null where there are none, as on Windows. */
+	pgid: z.number().nullable(),
+	command: z.string(),
+});
+export type zLaunchHostProcess = z.infer<typeof zLaunchHostProcess>;
+
+/** How a signal went: the process it reached, or null for the whole launch. */
+export const zLaunchSignalResult = z.object({
+	status: zLaunchStatus,
+	target: zLaunchHostProcess.pick({ pid: true, command: true }).nullable(),
+});
+export type zLaunchSignalResult = z.infer<typeof zLaunchSignalResult>;
+
 /** A launch as its host is told to run it. */
 export const zLaunchProcess = z.object({
 	id: z.string(),

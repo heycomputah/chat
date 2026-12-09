@@ -42,6 +42,7 @@ const CodeBlock = _CodeBlock
 		addAttributes() {
 			return {
 				codeTheme: { default: null },
+				codeThemeBackground: { default: true, rendered: false },
 				language: {
 					default: null,
 					parseHTML: (element) => {
@@ -130,12 +131,12 @@ const CodeBlock = _CodeBlock
 		},
 		addNodeView() {
 			return ReactNodeViewRenderer(({ updateAttributes }) => {
-				const { codeTheme } = useThemes();
+				const { codeTheme, codeThemeBackground } = useThemes();
 				useEffect(() => {
 					queueMicrotask(() => {
-						updateAttributes({ codeTheme: codeTheme });
+						updateAttributes({ codeTheme, codeThemeBackground });
 					});
-				}, [updateAttributes, codeTheme]);
+				}, [updateAttributes, codeTheme, codeThemeBackground]);
 				return (
 					<NodeViewWrapper>
 						<pre style={{ fontSize: "0.875rem" }}>
@@ -223,7 +224,8 @@ function toDecorations(
 	decorations: Decoration[],
 ) {
 	const style: Record<string, string> = {};
-	if (result.bg) style["background-color"] = result.bg;
+	if (result.bg && node.attrs.codeThemeBackground !== false)
+		style["background-color"] = result.bg;
 	if (result.fg) style["--sdm-fg"] = result.fg;
 	if (result.rootStyle) Object.assign(style, result.rootStyle);
 	style.padding = "0.5rem";

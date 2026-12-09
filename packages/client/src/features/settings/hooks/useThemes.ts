@@ -30,6 +30,17 @@ export const useThemes = () => {
 		onSuccess: applySettings,
 	});
 
+	const codeThemeBackground = useMemo(() => {
+		return SettingsUtils.defaults({
+			codeThemeBackground: settings.data?.codeThemeBackground,
+		}).codeThemeBackground;
+	}, [settings.data?.codeThemeBackground]);
+
+	const setCodeThemeBackground = useMutation({
+		...client.query.settings.setCodeThemeBackground.mutationOptions(),
+		onSuccess: applySettings,
+	});
+
 	const tuiImages = useMemo(() => {
 		return SettingsUtils.defaults({ tuiImages: settings.data?.tuiImages })
 			.tuiImages;
@@ -45,6 +56,8 @@ export const useThemes = () => {
 		setTheme,
 		codeTheme,
 		setCodeTheme,
+		codeThemeBackground,
+		setCodeThemeBackground,
 		tuiImages,
 		setTuiImages,
 	};

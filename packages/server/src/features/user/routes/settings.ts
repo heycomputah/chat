@@ -81,6 +81,24 @@ export const settings = router({
 			});
 		}),
 
+	setCodeThemeBackground: procedure
+		.input(
+			z.object({
+				codeThemeBackground: z.boolean(),
+				project: ProjectLike.nullish(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			return SettingsService.setSettings({
+				user: ctx.session.user,
+				project: input.project,
+				update: (settings) => ({
+					...settings,
+					codeThemeBackground: input.codeThemeBackground,
+				}),
+			});
+		}),
+
 	setTuiImages: procedure
 		.input(
 			z.object({

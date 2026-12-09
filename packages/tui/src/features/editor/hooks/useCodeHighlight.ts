@@ -19,7 +19,7 @@ import {
  * edit never sends it plain, even for a moment.
  */
 export const useCodeHighlight = (value: string): MarkdownHighlight => {
-	const { codeTheme } = useThemes();
+	const { codeTheme, codeThemeBackground } = useThemes();
 
 	const blocks = useMemo(() => MarkdownUtils.codeBlocks(value), [value]);
 	const requests = useMemo<CodeRequest[]>(
@@ -59,11 +59,16 @@ export const useCodeHighlight = (value: string): MarkdownHighlight => {
 
 	return useMemo(() => {
 		const results = new Map(
-			requests.map((request, index) => [
-				blocks[index].start,
-				CodeUtils.peek(request) ?? latest[index] ?? null,
-			]),
+			requests.map((request, index) => {
+				const result = CodeUtils.peek(request) ?? latest[index] ?? null;
+				return [
+					blocks[index].start,
+					result && !codeThemeBackground
+						? { ...result, bg: undefined }
+						: result,
+				];
+			}),
 		);
 		return (block) => results.get(block.start) ?? null;
-	}, [blocks, requests, latest]);
+	}, [blocks, requests, latest, codeThemeBackground]);
 };

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { buildTheme } from "#client/core/components/ThemeContext.tsx";
 import { useThemes } from "#client/features/settings/hooks/useThemes.ts";
 import {
 	type CodeRequest,
@@ -23,7 +24,7 @@ export const useCode = ({
 	language?: string | null;
 	incomplete?: boolean;
 }) => {
-	const { codeTheme } = useThemes();
+	const { theme, codeTheme, codeThemeBackground } = useThemes();
 
 	const request = useMemo<CodeRequest | null>(
 		() =>
@@ -62,13 +63,16 @@ export const useCode = ({
 		return () => controller.abort();
 	}, [request, incomplete, latest]);
 
-	const highlighted = useMemo(
-		() =>
+	const highlighted = useMemo(() => {
+		const result =
 			typeof code === "string" && request
 				? CodeUtils.placeholder(request, latest)
-				: (code as CodeResult),
-		[code, request, latest],
-	);
+				: (code as CodeResult);
+		if (codeThemeBackground) return result;
+		// A colour rather than the GUI's CSS variable for it, since the CLI
+		// draws it too and diffs blend their line colours over it.
+		return { ...result, bg: buildTheme(theme).colorScheme.surface };
+	}, [code, request, latest, codeThemeBackground, theme]);
 
 	return { highlighted };
 };

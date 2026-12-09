@@ -157,7 +157,7 @@ ${folders.map((folder) => `<folder scope="${folder.project ? "project" : "user"}
 			if (launches.length) {
 				instructions += `\n
 <launches>
-${launches.map((launch) => `<launch name="${launch.name.replaceAll('"', "&quot;")}">\n${launch.script}\n</launch>`).join("\n")}
+${launches.map((launch) => `<launch name="${launch.name.replaceAll('"', "&quot;")}"${launch.signalTarget ? ` signal-target="${launch.signalTarget.replaceAll('"', "&quot;")}"` : ""}>\n${launch.script}\n</launch>`).join("\n")}
 </launches>`;
 			}
 

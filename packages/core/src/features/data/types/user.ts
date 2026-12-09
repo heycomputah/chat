@@ -53,6 +53,23 @@ export const zLaunch = z.object({
 	id: z.string().min(1),
 	name: z.string().trim().min(1),
 	script: z.string().trim().min(1),
+	/**
+	 * The one process signals are sent to, as a regular expression matched
+	 * against the full command line of each process the launch is made of.
+	 * Empty or unset, a signal goes to the launch and everything it started.
+	 */
+	signalTarget: z
+		.string()
+		.trim()
+		.refine((pattern) => {
+			try {
+				new RegExp(pattern);
+				return true;
+			} catch {
+				return false;
+			}
+		}, "Not a valid regular expression")
+		.optional(),
 });
 export type zLaunch = z.infer<typeof zLaunch>;
 
@@ -87,6 +104,8 @@ export const zSettings = z
 		useBrowserModels: z.boolean(),
 		theme: z.enum(ThemeUtils.themes),
 		codeTheme: z.enum(ThemeUtils.codeThemes),
+		/** Code is drawn on its theme's background, rather than the app's. */
+		codeThemeBackground: z.boolean(),
 		tuiImages: zTuiImages,
 		providers: z.record(z.string(), z.any()).optional(),
 		mcpServers: zMCPServers,

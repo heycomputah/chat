@@ -33,6 +33,7 @@ import type { FileNode } from "#core/features/file/types/file.ts";
 import type { zWebContext } from "#core/features/provider/types/web.ts";
 import type {
 	zLaunchSignal,
+	zLaunchSignalResult,
 	zLaunchStatus,
 } from "#core/features/tool/types/launch.ts";
 import type {
@@ -391,11 +392,14 @@ export interface LaunchCapability {
 		timeout?: number;
 	}) => Promise<zLaunchStatus>;
 
-	/** Sends a signal to the launch and everything it started. */
+	/**
+	 * Sends a signal to the launch's signal target when it has one, and to the
+	 * launch and everything it started when not.
+	 */
 	signal: (_: {
 		launch: zLaunch;
 		signal: zLaunchSignal;
-	}) => Promise<zLaunchStatus>;
+	}) => Promise<zLaunchSignalResult>;
 
 	/** The end of what its current or last run wrote, stdout and stderr together. */
 	logs: (_: { launch: zLaunch; lines?: number }) => Promise<string>;

@@ -89,7 +89,14 @@ export const useCommands = ({
 
 	const project = useChatStore((state) => state.active.project);
 	const { chat } = useChat();
-	const { theme, setTheme, codeTheme, setCodeTheme } = useThemes();
+	const {
+		theme,
+		setTheme,
+		codeTheme,
+		setCodeTheme,
+		codeThemeBackground,
+		setCodeThemeBackground,
+	} = useThemes();
 	const {
 		useProviderCache,
 		setUseProviderCache,
@@ -301,6 +308,15 @@ export const useCommands = ({
 				(value) =>
 					setCodeTheme.mutate({
 						codeTheme: value as typeof codeTheme,
+					}),
+			),
+			choice(
+				"code-theme-background",
+				["on", "off"],
+				onOff(codeThemeBackground),
+				(value) =>
+					setCodeThemeBackground.mutate({
+						codeThemeBackground: value === "on",
 					}),
 			),
 			choice(

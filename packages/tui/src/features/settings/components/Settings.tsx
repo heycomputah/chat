@@ -63,8 +63,16 @@ export default function Settings() {
 
 	const { providers, updateProviders, isUpdating, signIn } = useProviders();
 
-	const { theme, setTheme, codeTheme, setCodeTheme, tuiImages, setTuiImages } =
-		useThemes();
+	const {
+		theme,
+		setTheme,
+		codeTheme,
+		setCodeTheme,
+		codeThemeBackground,
+		setCodeThemeBackground,
+		tuiImages,
+		setTuiImages,
+	} = useThemes();
 	const {
 		useProviderCache,
 		setUseProviderCache,
@@ -90,6 +98,7 @@ export default function Settings() {
 	useWorkingStatus(
 		setTheme,
 		setCodeTheme,
+		setCodeThemeBackground,
 		setTuiImages,
 		setUseProviderCache,
 		setUseBrowserModels,
@@ -150,6 +159,12 @@ export default function Settings() {
 						value: "code theme",
 						state: codeTheme,
 						route: "codeTheme",
+					},
+					{
+						name: "code theme background",
+						value: "code theme background",
+						state: onOff(codeThemeBackground),
+						route: "codeThemeBackground",
 					},
 					{
 						name: "images",
@@ -255,6 +270,7 @@ export default function Settings() {
 	}, [
 		theme,
 		codeTheme,
+		codeThemeBackground,
 		tuiImages,
 		useProviderCache,
 		useBrowserModels,
@@ -375,6 +391,11 @@ export default function Settings() {
 	if (route === "codeTheme") {
 		return choose(ThemeUtils.codeThemesByTheme[theme], codeTheme, (value) =>
 			setCodeTheme.mutate({ codeTheme: value as typeof codeTheme }),
+		);
+	}
+	if (route === "codeThemeBackground") {
+		return choose(["on", "off"], onOff(codeThemeBackground), (value) =>
+			setCodeThemeBackground.mutate({ codeThemeBackground: value === "on" }),
 		);
 	}
 	if (route === "tuiImages") {
