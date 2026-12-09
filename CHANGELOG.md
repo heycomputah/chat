@@ -1,3 +1,10 @@
+## 0.10.29 (2026-12-09)
+
+### Features
+
+- code theme / app theme background option ([9bec118](https://github.com/heycomputah/chat/commit/9bec11878f0e11fa5cf6a0ba9584abf3d6825420))
+- launch target process option ([9bec118](https://github.com/heycomputah/chat/commit/9bec11878f0e11fa5cf6a0ba9584abf3d6825420))
+
 ## 0.10.28 (2026-12-07)
 
 ### Features
