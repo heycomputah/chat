@@ -1,3 +1,19 @@
+## 0.10.30 (2026-12-09)
+
+### Features
+
+- model can specify launch targets ([cb06c69](https://github.com/heycomputah/chat/commit/cb06c6973f7efeaae82ba4f69f54e136d80de6c2))
+- **tui:** shortcuts to edit chats, projects, launches ([cb06c69](https://github.com/heycomputah/chat/commit/cb06c6973f7efeaae82ba4f69f54e136d80de6c2))
+
+### Bug Fixes
+
+- **gui:** shell runner popup covers drawers ([cb06c69](https://github.com/heycomputah/chat/commit/cb06c6973f7efeaae82ba4f69f54e136d80de6c2))
+- **gui:** settings drawer shows project folders ([cb06c69](https://github.com/heycomputah/chat/commit/cb06c6973f7efeaae82ba4f69f54e136d80de6c2))
+
+### Other
+
+- save launches as proper object ([cb06c69](https://github.com/heycomputah/chat/commit/cb06c6973f7efeaae82ba4f69f54e136d80de6c2))
+
 ## 0.10.29 (2026-12-09)
 
 ### Features
