@@ -1,3 +1,9 @@
+## 0.10.31 (2026-12-11)
+
+### Other
+
+- **tui:** improve ui consistency ([81b8a3f](https://github.com/heycomputah/chat/commit/81b8a3fac4f07f86c37341d78852adcbcb0d2781))
+
 ## 0.10.30 (2026-12-09)
 
 ### Features
