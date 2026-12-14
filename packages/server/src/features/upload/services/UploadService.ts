@@ -24,20 +24,26 @@ export const UploadService = {
 			userId: user.id,
 		}).orderBy((upload) => upload.createdAt.desc());
 		if (kind) _uploads = _uploads.where({ kind });
-		let uploads = await _uploads.all();
+		if (!limit) return { uploads: await _uploads.all(), nextCursor: null };
 
-		if (limit) {
-			const index = Math.max(
-				0,
-				uploads.findIndex((upload) => upload.id === cursor),
-			);
-			const nextCursor =
-				index + limit < uploads.length ? uploads[index + limit].id : null;
-			uploads = uploads.slice(index, index + limit);
-			return { uploads, nextCursor };
-		}
-
-		return { uploads, nextCursor: null };
+		// Page by id first, so the rows (thumbnails included) of every other
+		// page are never read.
+		const ids = (await _uploads.select("id").all()).map((upload) => upload.id);
+		const index = Math.max(0, ids.indexOf(cursor ?? ""));
+		const pageIds = ids.slice(index, index + limit);
+		const nextCursor = index + limit < ids.length ? ids[index + limit] : null;
+		const rows = new Map(
+			(await _uploads.where((upload) => upload.id.in(pageIds)).all()).map(
+				(upload) => [upload.id, upload],
+			),
+		);
+		return {
+			uploads: pageIds.flatMap((id) => {
+				const upload = rows.get(id);
+				return upload ? [upload] : [];
+			}),
+			nextCursor,
+		};
 	},
 
 	getSkills: async ({ user }: { user: zUser }) => {

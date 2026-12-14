@@ -124,13 +124,13 @@ export const ClientMessageService = {
 		 */
 		answered?: boolean;
 	}): Promise<void> => {
-		console.log(
-			"[ClientMessageService] handling model message",
-			message,
-			chat,
-			toolResults,
-			message.author === "MODEL" ? message.id : undefined,
-		);
+		// Ids only: the console keeps what is logged, and a message can be large.
+		console.log("[ClientMessageService] handling message", {
+			message: message.id,
+			author: message.author,
+			chat: chat.id,
+			toolResults: toolResults?.length ?? 0,
+		});
 
 		if (!mcpTools) {
 			console.warn(`[ClientMessageService] continuing with no mcp tool data`);
@@ -308,12 +308,11 @@ export const ClientMessageService = {
 		branch: MessageState[],
 		toolResults?: zDataPart[],
 	): Promise<{ response: MessageState; messages: zAgentMessage[] }> => {
-		console.log(
-			"[ClientMessageService] preparing response",
-			prompt,
-			chat,
-			toolResults,
-		);
+		console.log("[ClientMessageService] preparing response", {
+			prompt: prompt.id,
+			chat: chat.id,
+			toolResults: toolResults?.length ?? 0,
+		});
 		const index = branch.findIndex((m) => m.id === prompt.id);
 		if (index < 0) throw new Error(`Prompt ${prompt.id} is not on its branch`);
 		const next = branch[index + 1];
@@ -485,7 +484,7 @@ export const ClientMessageService = {
 		response: MessageState,
 		metadata: zMetadata,
 	): Promise<void> => {
-		console.log("[ClientMessageService] finalizing", response);
+		console.log("[ClientMessageService] finalizing", response.id);
 		const save = (appendMetadata: zMetadata) =>
 			client.api.message.updateMessage.mutate({
 				message: response.id,

@@ -58,12 +58,12 @@ export const ClientAgentService = {
 		/** `data` has changed, as it does on every event while it streams. */
 		onData?: () => void;
 	}): Promise<{ data: zData; metadata: zMetadata }> => {
-		console.log(
-			"[ClientAgentService] running agent",
-			context,
-			skills,
-			providers,
-		);
+		console.log("[ClientAgentService] running agent", {
+			chat: chat.id,
+			messages: context.messages.length,
+			skills: skills.length,
+			providers: providers.length,
+		});
 
 		const modelProviders = await ClientProviderService.getModelProviders({
 			client,

@@ -129,10 +129,7 @@ export const ActionRunnerService = {
 					});
 
 					console.log(
-						`[ActionRunnerService] action complete:`,
-						action,
-						userMessage,
-						modelMessage,
+						`[ActionRunnerService] action ${action.id} complete (messages ${userMessage.id}, ${modelMessage.id})`,
 					);
 				} catch (error) {
 					console.error(
