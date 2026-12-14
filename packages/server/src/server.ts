@@ -64,9 +64,20 @@ if (import.meta.main) {
 			return;
 		}
 		const work = async () => {
-			await ActionRunnerService.next();
-			await DreamRunnerService.next();
-			await EmbeddingRunnerService.next();
+			// Each runner is isolated, and the next tick is always scheduled: a
+			// thrown error (a dropped database connection, say) must not stop
+			// scheduled actions, dreams and embeddings until the server restarts.
+			for (const runner of [
+				ActionRunnerService,
+				DreamRunnerService,
+				EmbeddingRunnerService,
+			]) {
+				try {
+					await runner.next();
+				} catch (error) {
+					console.error("[server] background runner failed:", error);
+				}
+			}
 			setTimeout(() => void work(), 5 * 1000);
 		};
 		void work();
