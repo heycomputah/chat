@@ -25,9 +25,8 @@ export const ActionRunnerService = {
 			const cutoff = Temporal.Now.plainDateTimeISO("UTC");
 
 			for (const action of actions) {
-				if (action.message === null)
-					throw new Error("TODO TEMP - prisma typing bug");
 				try {
+					if (action.message === null) throw new Error("action has no message");
 					if (
 						testUserId ? action.user.id !== testUserId : action.user.isEphemeral
 					) {

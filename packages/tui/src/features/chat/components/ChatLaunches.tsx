@@ -1,5 +1,5 @@
 import { Box, Text } from "better-ink-ui";
-import { useEffect, useState } from "react";
+import { useNow } from "#client/core/hooks/useNow.ts";
 import {
 	type useLaunches,
 	useLaunchLogs,
@@ -10,17 +10,6 @@ import { LaunchUtils } from "#core/features/tool/utils/LaunchUtils.ts";
 import Content from "#tui/core/components/Content.tsx";
 
 export type Launches = ReturnType<typeof useLaunches>;
-
-/** A clock for uptimes, ticking while something is running. */
-export const useNow = (ticking: boolean) => {
-	const [now, setNow] = useState(Date.now);
-	useEffect(() => {
-		if (!ticking) return;
-		const interval = setInterval(() => setNow(Date.now()), 1000);
-		return () => clearInterval(interval);
-	}, [ticking]);
-	return now;
-};
 
 const color = (status: zLaunchStatus) => {
 	if (status.state === "running") return "greenBright";

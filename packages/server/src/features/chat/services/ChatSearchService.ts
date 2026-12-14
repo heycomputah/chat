@@ -107,8 +107,7 @@ export const ChatSearchService = {
 		let results: MessageSearchResult[] = rows.flatMap((row) => {
 			const message = byId.get(row.id);
 			if (message) {
-				if (message.chat === null)
-					throw new Error("TODO TEMP - prisma typing bug");
+				if (message.chat === null) throw new Error("message has no chat");
 				return [
 					{
 						...message,

@@ -545,14 +545,6 @@ export const MessageService = {
 				.where((m) => m.previousId.in([...deleted]))
 				.updateAll({ previousId: parentId });
 
-			// TODO - confirm relations delete and remove this
-			await tx.orm.public.DreamMessage.where((link) =>
-				link.messageId.in([...deleted]),
-			).deleteAll();
-			await tx.orm.public.MessageContext.where((link) =>
-				link.messageId.in([...deleted]),
-			).deleteAll();
-
 			await tx.orm.public.Message.where({
 				userId: user.id,
 				chatId: existing.chatId,

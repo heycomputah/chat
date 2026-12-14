@@ -8,7 +8,7 @@ import {
 	UnstyledButton,
 } from "@mantine/core";
 import { ArrowClockwiseIcon, PlayIcon, StopIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useNow } from "#client/core/hooks/useNow.ts";
 import {
 	type useLaunches,
 	useLaunchLogs,
@@ -19,17 +19,6 @@ import { LaunchUtils } from "#core/features/tool/utils/LaunchUtils.ts";
 import Code from "#gui/features/code/components/Code.tsx";
 
 type Launches = ReturnType<typeof useLaunches>;
-
-/** A clock for uptimes, ticking while something is running. */
-const useNow = (ticking: boolean) => {
-	const [now, setNow] = useState(Date.now);
-	useEffect(() => {
-		if (!ticking) return;
-		const interval = setInterval(() => setNow(Date.now()), 1000);
-		return () => clearInterval(interval);
-	}, [ticking]);
-	return now;
-};
 
 const COLORS: Record<zLaunchStatus["state"], string> = {
 	running: "var(--mantine-color-green-6)",

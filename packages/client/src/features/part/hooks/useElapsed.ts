@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useNow } from "#client/core/hooks/useNow.ts";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type { zPartTime } from "#core/features/data/types/part.ts";
 import { DataUtils } from "#core/features/data/utils/DataUtils.ts";
@@ -15,12 +15,7 @@ export const useElapsed = (
 	spans: { time?: zPartTime; active?: boolean }[],
 ): string | undefined => {
 	const ticking = spans.some((span) => span.active && span.time);
-	const [now, setNow] = useState(Date.now);
-	useEffect(() => {
-		if (!ticking) return;
-		const interval = setInterval(() => setNow(Date.now()), 1000);
-		return () => clearInterval(interval);
-	}, [ticking]);
+	const now = useNow(ticking);
 
 	const elapsed = DataUtils.getElapsed(spans, now);
 	return elapsed !== undefined && elapsed >= MIN_ELAPSED_MS

@@ -1,6 +1,7 @@
 import { Box, Card, Divider, Group, Stack, Text } from "@mantine/core";
 import { ClockIcon } from "@phosphor-icons/react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useNow } from "#client/core/hooks/useNow.ts";
 import { useChat } from "#client/features/chat/hooks/useChat.ts";
 import { useActions } from "#client/features/user/hooks/useActions.ts";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
@@ -24,12 +25,7 @@ export default function Actions() {
 		[actions.data, chat.data],
 	);
 
-	const [, tick] = useState(0);
-
-	useEffect(() => {
-		const interval = setInterval(() => tick((n) => n + 1), 1000);
-		return () => clearInterval(interval);
-	}, []);
+	useNow(activeActions.length > 0);
 
 	return activeActions.length ? (
 		<Card w="100%" px={20} py={10}>

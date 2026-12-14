@@ -15,6 +15,7 @@ import {
 	useState,
 } from "react";
 import { ClientContext } from "#client/client.ts";
+import { useNow } from "#client/core/hooks/useNow.ts";
 import { useChatActions } from "#client/features/chat/hooks/useChatActions.ts";
 import { useChatMemories } from "#client/features/chat/hooks/useChatMemories.ts";
 import { useChatSources } from "#client/features/chat/hooks/useChatSources.ts";
@@ -65,7 +66,6 @@ import {
 	type Launches,
 	LaunchPreview,
 	LaunchRow,
-	useNow,
 } from "#tui/features/chat/components/ChatLaunches.tsx";
 import { Code } from "#tui/features/code/components/Code.tsx";
 import Diff from "#tui/features/code/components/Diff.tsx";

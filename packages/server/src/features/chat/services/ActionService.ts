@@ -29,8 +29,7 @@ export const ActionService = {
 				.include("message", (message) => message.select("chatId"))
 				.all()
 		).map((action) => {
-			if (action.message === null)
-				throw new Error("TODO TEMP - prisma typing bug");
+			if (action.message === null) throw new Error("action has no message");
 			return ActionUtils.toActionState({
 				...action,
 				chatId: action.message.chatId,
@@ -109,8 +108,7 @@ export const ActionService = {
 			.include("message", (m) => m.select("chatId"))
 			.first();
 		if (!action) throw new Error("Action not found");
-		if (action.message === null)
-			throw new Error("TODO TEMP - prisma typing bug");
+		if (action.message === null) throw new Error("action has no message");
 		await globalThis.db.orm.public.Action.where({
 			id,
 			userId: user.id,
