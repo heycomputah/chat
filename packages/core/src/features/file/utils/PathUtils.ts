@@ -2,9 +2,7 @@ import { z } from "zod";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 
 export type PathLike =
-	| { path?: string[] | null; uri?: string | null }
-	| string[]
-	| string;
+	{ path?: string[] | null; uri?: string | null } | string[] | string;
 export const PathLike = z.custom<PathLike>();
 
 const MOUNT = "/mnt";

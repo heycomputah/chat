@@ -1,8 +1,8 @@
 packages:
   - "apps/*"
+  - "packages/*"
   - "apps/app/electron"
   - "apps/app/electron-plugin"
-  - "packages/*"
 allowBuilds:
   "@mongodb-js/zstd": true
   electron: true
@@ -11,7 +11,7 @@ allowBuilds:
   koffi: true
   node-liblzma: true
   prisma: true
-  sharp: tru
+  sharp: true
 minimumReleaseAgeExclude:
   - "@afmize/*"
   - "@prisma/*"
@@ -27,35 +27,26 @@ minimumReleaseAgeExclude:
   - markitdown-core
   - "@koromix/*"
   - koffi
-  - "@turbo/darwin-64@2.11.14"
-  - "@turbo/darwin-arm64@2.11.14"
-  - "@turbo/linux-64@2.11.14"
-  - "@turbo/linux-arm64@2.11.14"
-  - "@turbo/windows-64@2.11.14"
-  - "@turbo/windows-arm64@2.11.14"
-peerDependencyRules:
-  allowedVersions:
-    "@browser-ai/web-llm>ai": "7"
-    "capnp-es>typescript": "7"
-    "rolldown-plugin-dts>typescript": "7"
-    "alchemy>mysql2": "3"
-    "@better-fetch/fetch": "1"
-    "vitest": "5"
-    "better-auth>prisma": "*"
-    "@better-auth/prisma-adapter>prisma": "*"
+  - "@turbo/darwin-64@2.11.14 || 2.11.15"
+  - "@turbo/darwin-arm64@2.11.14 || 2.11.15"
+  - "@turbo/linux-64@2.11.14 || 2.11.15"
+  - "@turbo/linux-arm64@2.11.14 || 2.11.15"
+  - "@turbo/windows-64@2.11.14 || 2.11.15"
+  - "@turbo/windows-arm64@2.11.14 || 2.11.15"
 overrides:
-  effect: "^4.0.5"
   ink: "npm:ink-nightly"
   "@prisma/composer-prisma-cloud>tsdown": "-"
+  "better-auth>prisma": "*"
+  "@better-auth/prisma-adapter>prisma": "*"
 catalogs:
   typescript:
     "typescript": "7.1.0-beta"
   react:
     "react": "^19.3.1"
     "react-dom": "^19.3.1"
-    "@types/react": ^19.3.3
+    "@types/react": ^19.3.4
     "@types/react-dom": "^19.3.0"
-    "react-devtools-core": "^8.0.0"
+    "react-devtools-core": ^8.0.1
     "babel-plugin-react-compiler": "^1.0.0"
   prisma:
     "prisma": 8.0.0-rc.39
@@ -65,21 +56,19 @@ catalogs:
     "prisma-orm-extension-zod": 0.4.0
     "better-auth-prisma-orm": 0.2.3
   ai:
-    "ai": ^7.1.1
-    "@ai-sdk/amazon-bedrock": ^5.0.155
-    "@ai-sdk/anthropic": ^4.0.115
-    "@ai-sdk/azure": ^4.0.138
-    "@ai-sdk/google": ^4.0.133
-    "@ai-sdk/openai": ^4.0.130
-    "@ai-sdk/openai-compatible": ^3.0.100
+    "ai": ^7.1.5
+    "@ai-sdk/amazon-bedrock": ^5.0.161
+    "@ai-sdk/anthropic": ^4.0.120
+    "@ai-sdk/azure": ^4.0.142
+    "@ai-sdk/google": ^4.0.139
+    "@ai-sdk/openai": ^4.0.134
+    "@ai-sdk/openai-compatible": ^3.0.105
     "@ai-sdk/provider": ^4.0.40
-    "@anthropic-ai/sdk": ^1.17.0
-    "openai": ^7.71.0
+    "@anthropic-ai/sdk": ^1.21.0
+    "openai": ^7.74.1
     "voyage-ai-provider": "^5.0.0"
     "@afmize/node": "^1.1.0"
     "@afmize/capacitor": "^1.1.0"
-patchedDependencies:
-  "@capawesome/capacitor-live-update@8.10.0": patches/@capawesome__capacitor-live-update@8.10.0.patch
 permissions:
   "@optique/core":
     skills: false

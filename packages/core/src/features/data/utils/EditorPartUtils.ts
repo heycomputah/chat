@@ -18,10 +18,7 @@ import type {
  * and the part itself travels beside it.
  */
 export type zEditorPart =
-	| zAttachmentPart
-	| zCommandPart
-	| zQuotePart
-	| zPastePart;
+	zAttachmentPart | zCommandPart | zQuotePart | zPastePart;
 
 export const EDITOR_PART_TYPES = [
 	"attachment",

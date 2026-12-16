@@ -8,8 +8,7 @@ export type EditorPart = zEditorPart;
  * `failed` with why once it could not be. A built one has no entry.
  */
 export type EditorPartStatus =
-	| { state: "pending" }
-	| { state: "failed"; error: string };
+	{ state: "pending" } | { state: "failed"; error: string };
 
 interface EditorPartStore {
 	/**

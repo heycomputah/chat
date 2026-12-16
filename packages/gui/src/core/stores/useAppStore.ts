@@ -16,10 +16,7 @@ type ModalType =
 export type UploadsType = "attachment" | "github";
 
 export type CapabilitiesType =
-	| "tools:native"
-	| "tools:mcp"
-	| "skills:native"
-	| "skills:local";
+	"tools:native" | "tools:mcp" | "skills:native" | "skills:local";
 
 interface LayoutStore {
 	isMobile: boolean;

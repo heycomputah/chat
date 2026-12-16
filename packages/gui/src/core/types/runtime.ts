@@ -8,12 +8,7 @@ import type {
 import type { ModelProvider } from "#core/features/provider/types/model.ts";
 
 export type RuntimePlatform =
-	| "web"
-	| "macos"
-	| "windows"
-	| "linux"
-	| "ios"
-	| "android";
+	"web" | "macos" | "windows" | "linux" | "ios" | "android";
 
 export interface RuntimeUpdate {
 	version: string;

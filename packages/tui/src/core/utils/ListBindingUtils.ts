@@ -2,13 +2,7 @@ import type { Key } from "ink";
 
 /** What a key does to a list row: the same key means the same thing everywhere. */
 export type Verb =
-	| "primary"
-	| "toggle"
-	| "edit"
-	| "create"
-	| "remove"
-	| "reorder"
-	| "refresh";
+	"primary" | "toggle" | "edit" | "create" | "remove" | "reorder" | "refresh";
 
 interface ItemBinding<T> {
 	run: (item: T) => void;

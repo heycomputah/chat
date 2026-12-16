@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import si from "systeminformation";
+import { networkConnections, processes } from "systeminformation";
 
 /** What a process tree is using, summed over every process in it. */
 export interface ProcessTreeStats {
@@ -28,7 +28,7 @@ let snapshotAt = 0;
 const getSnapshot = ({ fresh = false }: { fresh?: boolean } = {}) => {
 	if (snapshot && !fresh && Date.now() - snapshotAt < TTL_MS) return snapshot;
 	snapshotAt = Date.now();
-	snapshot = Promise.all([si.processes(), getGroups()]).then(
+	snapshot = Promise.all([processes(), getGroups()]).then(
 		([{ list }, groups]) => {
 			const children = new Map<number, number[]>();
 			const usage = new Map<number, { cpu: number; memory: number }>();
@@ -84,7 +84,8 @@ const getGroups = async () => {
 /**
  * TCP ports the processes listen on. systeminformation reads them from
  * `netstat` everywhere, whose output newer macOS no longer prints the way it
- * parses, so macOS asks `lsof` instead.
+ * parses (still so in 6.0: no listening sockets, pids null), so macOS asks
+ * `lsof` instead.
  */
 const getPorts = async (pids: number[]): Promise<number[]> => {
 	if (!pids.length) return [];
@@ -106,9 +107,10 @@ const getPorts = async (pids: number[]): Promise<number[]> => {
 		}
 	} else {
 		const wanted = new Set(pids);
-		const connections = await si.networkConnections().catch(() => []);
+		const connections = await networkConnections().catch(() => []);
 		for (const connection of connections) {
 			if (
+				connection.pid !== null &&
 				wanted.has(connection.pid) &&
 				connection.state?.toUpperCase().startsWith("LISTEN") &&
 				connection.protocol?.toLowerCase().startsWith("tcp")

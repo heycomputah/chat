@@ -38,33 +38,33 @@
 		"cap": "pnpm --filter app cap"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.10",
+		"@biomejs/biome": "^2.6.11",
 		"@ryangarber/utils": "^0.1.6",
-		"@types/node": "^26.6.11",
+		"@types/node": "^26.6.12",
 		"@vitest/coverage-v8": "^5.1.2",
 		"bun-types": "^1.4.5",
 		"chalk": "^6.0.1",
 		"concurrently": "^10.1.0",
-		"knip": "^6.52.0",
-		"playwright": "^1.65.2",
+		"knip": "^6.56.0",
+		"playwright": "^1.66.0",
 		"prisma": "catalog:prisma",
-		"tsx": "^4.23.15",
-		"turbo": "^2.11.14",
+		"tsx": "^4.23.16",
+		"turbo": "^2.11.15",
 		"typescript": "catalog:typescript",
-		"vite": "^8.4.1",
+		"vite": "^8.4.3",
 		"vitest": "^5.1.2",
 		"wait-on": "^9.5.1"
 	},
 	"dependencies": {
-		"@modelcontextprotocol/client": "^2.4.0",
+		"@modelcontextprotocol/client": "^2.5.0",
 		"@optique/core": "^1.4.0",
 		"@optique/man": "^1.4.0",
 		"@optique/run": "^1.4.0",
 		"@prisma/orm-postgres": "catalog:prisma",
-		"@trpc/client": "^11.36.5",
-		"@trpc/server": "^11.36.5",
+		"@trpc/client": "^11.36.15",
+		"@trpc/server": "^11.36.15",
 		"ai": "catalog:ai",
-		"better-auth": "^1.7.29",
+		"better-auth": "^1.7.30",
 		"better-auth-prisma-orm": "catalog:prisma",
 		"dotenv": "^18.0.10",
 		"internal-ip": "^9.0.0",
@@ -82,7 +82,7 @@
 		"type": "git",
 		"url": "https://github.com/heycomputah/chat.git"
 	},
-	"packageManager": "pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9",
+	"packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
 	"devEngines": {
 		"runtime": [
 			{

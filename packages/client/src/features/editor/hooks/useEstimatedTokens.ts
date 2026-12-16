@@ -21,12 +21,7 @@ import type { zData } from "#core/features/data/types/part.ts";
 export type UsageLevel = "low" | "moderate" | "high";
 
 export type CategoryId =
-	| "instructions"
-	| "memories"
-	| "thoughts"
-	| "tools"
-	| "text"
-	| "files";
+	"instructions" | "memories" | "thoughts" | "tools" | "text" | "files";
 
 export type Categories = {
 	id: CategoryId;

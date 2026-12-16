@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import si from "systeminformation";
+import { processes as listProcesses } from "systeminformation";
 import type { zLaunchHostProcess } from "#core/features/tool/types/launch.ts";
 
 const PS_LINE = /^\s*(\d+)\s+(\d+)\s+(\d+)\s?(.*)$/;
@@ -13,7 +13,7 @@ export const LaunchProcessService = {
 	 */
 	list: async (): Promise<zLaunchHostProcess[]> => {
 		if (process.platform === "win32") {
-			const { list } = await si.processes();
+			const { list } = await listProcesses();
 			return list.map((process) => ({
 				pid: process.pid,
 				ppid: process.parentPid,

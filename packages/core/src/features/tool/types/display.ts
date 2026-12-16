@@ -38,12 +38,7 @@ export interface ToolStatusPart {
  * - `running`: executing; any output it reports is streamed.
  */
 export type ToolCallState =
-	| "input"
-	| "feedback"
-	| "running"
-	| "success"
-	| "error"
-	| "rejected";
+	"input" | "feedback" | "running" | "success" | "error" | "rejected";
 
 /**
  * A renderer-agnostic piece of tool content. Runtimes (app, CLI) know how to
