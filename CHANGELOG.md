@@ -1,3 +1,10 @@
+## 0.10.32 (2026-12-16)
+
+### Other
+
+- bump dependencies ([51a5414](https://github.com/heycomputah/chat/commit/51a5414532abc1c1ac74ba25023038b4aa8e72fa))
+- clean up pnpm patches, overrides ([51a5414](https://github.com/heycomputah/chat/commit/51a5414532abc1c1ac74ba25023038b4aa8e72fa))
+
 ## 0.10.31 (2026-12-11)
 
 ### Other
