@@ -159,7 +159,7 @@ export const ChatService = {
 			user,
 			chat,
 		});
-		await globalThis.db.orm.public.Chat.where({ id }).update({ title });
+		await globalThis.db.orm.public.Chat.where({ id }).updateFirst({ title });
 		ChatEventService.list(user.id);
 	},
 
@@ -182,7 +182,9 @@ export const ChatService = {
 				.first();
 			if (!project) throw new Error(`no project with id ${projectId}`);
 		}
-		await globalThis.db.orm.public.Chat.where({ id }).update({ projectId });
+		await globalThis.db.orm.public.Chat.where({ id }).updateFirst({
+			projectId,
+		});
 		ChatEventService.list(user.id);
 	},
 
@@ -212,7 +214,7 @@ export const ChatService = {
 					link.messageId.in(messages.map((message) => message.id)),
 				).deleteAll();
 			}
-			await tx.orm.public.Chat.where({ userId: user.id, id }).delete();
+			await tx.orm.public.Chat.where({ userId: user.id, id }).deleteFirst();
 		});
 		ChatEventService.list(user.id);
 	},
@@ -285,7 +287,7 @@ export const ChatService = {
 		await globalThis.db.orm.public.Project.where({
 			userId: user.id,
 			id: project.id,
-		}).update({ title });
+		}).updateFirst({ title });
 		ChatEventService.list(user.id);
 	},
 
@@ -308,7 +310,7 @@ export const ChatService = {
 		await globalThis.db.orm.public.Project.where({
 			userId: user.id,
 			id: project.id,
-		}).delete();
+		}).deleteFirst();
 		ChatEventService.list(user.id);
 	},
 } as const;

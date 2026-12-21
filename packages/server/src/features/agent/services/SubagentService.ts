@@ -71,7 +71,7 @@ export const SubagentService = {
 				);
 			},
 		});
-		const updated = await query.update({ data, metadata });
+		const updated = await query.updateFirst({ data, metadata });
 		if (updated) return updated;
 		return await globalThis.db.orm.public.Subagent.create({
 			id: CommonUtils.getRandomId(),

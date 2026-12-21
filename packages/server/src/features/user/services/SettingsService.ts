@@ -86,12 +86,12 @@ export const SettingsService = {
 			await globalThis.db.orm.public.Project.where({
 				userId: user.id,
 				id: project.id,
-			}).update({
+			}).updateFirst({
 				settings,
 			});
 			return settings;
 		}
-		await globalThis.db.orm.public.User.where({ id: user.id }).update({
+		await globalThis.db.orm.public.User.where({ id: user.id }).updateFirst({
 			settings,
 		});
 		return settings;

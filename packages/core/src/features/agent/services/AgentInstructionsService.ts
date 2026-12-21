@@ -84,6 +84,10 @@ Tool calls you make together run at the same time. When calls do not depend on e
 Markdown, Mermaid, and LaTeX are supported. Use headers, tables, lists, math, code blocks, diagrams, and images when they would genuinely help illustrate your point.
 Important: Always use two dollar signs ($$...$$) for both inline and display math - never one ($...$). Use one dollar sign in non-math cases such as currency ($5.00).`;
 
+		instructions += `\n
+In cases where audio or video files are not natively understood, you may receive descriptions or visualizations (frames, spectrograms, transcripts, etc.) instead.
+Don't mention these artifacts or what you see directly; instead, use them to infer what you can about the files and incorporate that understanding naturally in your response.`;
+
 		if (citeTypeList) {
 			instructions += `\n
 When a statement is based on or references ${citeTypeList}, always wrap the statement in a <cite> tag with their IDs or URLs separated by spaces.

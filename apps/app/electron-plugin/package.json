@@ -28,17 +28,17 @@
 		"@computah/agents": "^0.2.2",
 		"@computah/files": "^0.1.4",
 		"@computah/tools": "^0.1.12",
-		"@cursor/sdk": "^1.6.0",
+		"@cursor/sdk": "^1.6.1",
 		"electron-updater": "^6.8.11",
-		"koffi": "^3.5.0"
+		"koffi": "^3.5.1"
 	},
 	"devDependencies": {
 		"@capacitor/core": "^9.2.0",
 		"@capawesome/capacitor-electron": "^0.2.3",
-		"@modelcontextprotocol/client": "^2.5.0",
+		"@modelcontextprotocol/client": "^2.6.0",
 		"client": "workspace:*",
 		"core": "workspace:*",
-		"electron": "^45.7.0",
+		"electron": "^45.8.2",
 		"gui": "workspace:*"
 	}
 }

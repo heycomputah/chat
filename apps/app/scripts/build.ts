@@ -96,7 +96,7 @@ await mkdir(out, { recursive: true });
 await rm(bundle, { force: true });
 await proc({
 	title: "Zipping live update",
-	command: ["zip", "-qr", bundle, ".", "-x", "stats.html"],
+	command: ["zip", "-qr", bundle, "."],
 	cwd: fileURLToPath(new URL("../dist", import.meta.url)),
 });
 const update: MobileUpdate = {

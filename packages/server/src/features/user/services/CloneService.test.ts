@@ -7,7 +7,7 @@ const anonymous = testUser();
 const signedIn = testUser();
 
 beforeAll(async () => {
-	await globalThis.db.orm.public.User.where({ id: signedIn.id }).update({
+	await globalThis.db.orm.public.User.where({ id: signedIn.id }).updateFirst({
 		isAnonymous: false,
 	});
 });

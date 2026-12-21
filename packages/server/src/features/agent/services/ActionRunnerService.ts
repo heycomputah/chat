@@ -53,7 +53,7 @@ export const ActionRunnerService = {
 					await globalThis.db.orm.public.Action.where({
 						id: action.id,
 						userId: action.userId,
-					}).update({
+					}).updateFirst({
 						lastRanAt: cutoff,
 					});
 					const user = action.user;
@@ -118,7 +118,7 @@ export const ActionRunnerService = {
 					await globalThis.db.orm.public.Message.where({
 						id: modelMessage.id,
 						userId: user.id,
-					}).update({
+					}).updateFirst({
 						data,
 						metadata,
 						updatedAt: Temporal.Now.plainDateTimeISO("UTC"),

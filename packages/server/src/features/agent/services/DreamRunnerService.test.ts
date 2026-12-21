@@ -42,7 +42,7 @@ describe("DreamRunnerService", () => {
 		await db.orm.public.Message.where((m) =>
 			m.id.in([message.id, hidden.id, temporary.id]),
 		).updateAll({ createdAt: old });
-		await db.orm.public.User.where({ id: user.id }).update({
+		await db.orm.public.User.where({ id: user.id }).updateFirst({
 			settings: { dreamConfig: content.config },
 		});
 		await DreamRunnerService.next({ testUserId: user.id });
@@ -65,10 +65,10 @@ describe("DreamRunnerService", () => {
 		).toHaveLength(1);
 
 		const failed = await MessageService.createMessage({ user, ...content });
-		await db.orm.public.Message.where({ id: failed.id }).update({
+		await db.orm.public.Message.where({ id: failed.id }).updateFirst({
 			createdAt: old,
 		});
-		await db.orm.public.User.where({ id: user.id }).update({
+		await db.orm.public.User.where({ id: user.id }).updateFirst({
 			settings: { dreamConfig: { ...content.config, provider: "nonexistent" } },
 		});
 		await DreamRunnerService.next({ testUserId: user.id });

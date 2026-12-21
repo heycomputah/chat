@@ -204,17 +204,26 @@ export const EmbeddingService = {
 						return tx.orm.public.Message.where({
 							userId: user.id,
 							id,
-						}).update({ embedding });
+						}).updateFirst({ embedding });
 					} else if (type === "action") {
-						return tx.orm.public.Action.where({ userId: user.id, id }).update({
+						return tx.orm.public.Action.where({
+							userId: user.id,
+							id,
+						}).updateFirst({
 							embedding,
 						});
 					} else if (type === "memory") {
-						return tx.orm.public.Memory.where({ userId: user.id, id }).update({
+						return tx.orm.public.Memory.where({
+							userId: user.id,
+							id,
+						}).updateFirst({
 							embedding,
 						});
 					} else if (type === "file") {
-						return tx.orm.public.File.where({ userId: user.id, id }).update({
+						return tx.orm.public.File.where({
+							userId: user.id,
+							id,
+						}).updateFirst({
 							embedding,
 						});
 					} else {

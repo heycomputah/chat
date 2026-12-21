@@ -8,7 +8,7 @@ import { db } from "#server/db.ts";
 
 const dev = CommonUtils.isTruthy(process.env.DEV);
 
-export const AuthServer = userFields.inferClient(
+export const AuthServer = userFields.inferAuth(
 	betterAuth({
 		baseURL: dev
 			? `http://${process.env.DEV_HOST}:${process.env.VITE_SERVER_PORT}`

@@ -7,7 +7,9 @@ const user = testUser({ settings: { folders: [folder("/user")] } });
 describe("ChatService.getWorkingDirectory", () => {
 	it("offers the project's folders before the user's", async () => {
 		const project = await ChatService.createProject({ user, title: "P" });
-		await globalThis.db.orm.public.Project.where({ id: project.id }).update({
+		await globalThis.db.orm.public.Project.where({
+			id: project.id,
+		}).updateFirst({
 			settings: { folders: [folder("/first"), folder("/second")] },
 		});
 
@@ -26,7 +28,9 @@ describe("ChatService.getWorkingDirectory", () => {
 	it("lists projects with folders for opening the one launched inside", async () => {
 		const empty = await ChatService.createProject({ user, title: "E" });
 		const project = await ChatService.createProject({ user, title: "L" });
-		await globalThis.db.orm.public.Project.where({ id: project.id }).update({
+		await globalThis.db.orm.public.Project.where({
+			id: project.id,
+		}).updateFirst({
 			settings: { folders: [folder("/first"), folder("/second")] },
 		});
 		const listed = await ChatService.getProjectFolders({ user });

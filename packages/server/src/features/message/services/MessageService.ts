@@ -402,7 +402,7 @@ export const MessageService = {
 					await tx.orm.public.Message.where({
 						id: requireRow(ids.get(id)),
 						userId: user.id,
-					}).update({
+					}).updateFirst({
 						subagents: (subagent) =>
 							subagent.connect(subagents.map(({ id }) => ({ id }))),
 					});
@@ -472,7 +472,7 @@ export const MessageService = {
 			},
 		});
 		const updated = requireRow(
-			await query.select(...MessageUtils.columns).update({
+			await query.select(...MessageUtils.columns).updateFirst({
 				...content,
 				...(stored
 					? { metadata: [...(metadata ?? stored), ...(appendMetadata ?? [])] }
@@ -563,7 +563,7 @@ export const MessageService = {
 				await tx.orm.public.Chat.where({
 					id: existing.chatId,
 					userId: user.id,
-				}).delete();
+				}).deleteFirst();
 				return true;
 			}
 			return false;

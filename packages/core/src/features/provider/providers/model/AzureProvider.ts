@@ -12,8 +12,16 @@ import type {
 } from "#core/features/provider/types/model.ts";
 import { ModelProviderUtils } from "#core/features/provider/utils/ModelProviderUtils.ts";
 
-const useResponses = (model: string) =>
-	ModelProviderUtils.isModel(model, "gpt", "o1", "o3", "o4");
+function useResponses(model: string) {
+	return ModelProviderUtils.isModel(model, "gpt", "o1", "o3", "o4");
+}
+
+function useAnthropic(
+	model: string,
+	_sdk?: AzureOpenAIProvider | _AnthropicProvider | null,
+): _sdk is _AnthropicProvider {
+	return ModelProviderUtils.isModel(model, "claude");
+}
 
 export const AzureProvider: ModelProvider<
 	AzureOpenAIProvider | _AnthropicProvider
@@ -40,7 +48,7 @@ export const AzureProvider: ModelProvider<
 	},
 
 	getSdkOptions({ user, config, env }) {
-		if (ModelProviderUtils.isModel(config.model, "claude")) {
+		if (useAnthropic(config.model)) {
 			return AnthropicProvider.getSdkOptions({ user, config, env });
 		}
 
@@ -106,11 +114,17 @@ export const AzureProvider: ModelProvider<
 	},
 
 	getLanguageModel({ user, model, env }) {
-		if (useResponses(model)) {
-			return this.getSdk({ user, model, env })?.languageModel(model) ?? null;
+		const sdk = this.getSdk({ user, model, env });
+
+		if (useAnthropic(model, sdk)) {
+			return sdk?.languageModel(model) ?? null;
 		}
 
-		return this.getSdk({ user, model, env })?.chat(model) ?? null;
+		if (useResponses(model)) {
+			return sdk?.languageModel(model) ?? null;
+		}
+
+		return sdk?.chat(model) ?? null;
 	},
 
 	getEmbeddingModel({ user, model, env }) {

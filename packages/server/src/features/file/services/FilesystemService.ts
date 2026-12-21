@@ -488,7 +488,9 @@ export class FilesystemService implements IFileSystem {
 		this.checkWritable(path, "unlink");
 
 		if (exact?.file && !exact.isDirectory) {
-			await globalThis.db.orm.public.File.where({ id: exact.file }).delete();
+			await globalThis.db.orm.public.File.where({
+				id: exact.file,
+			}).deleteFirst();
 			await this.fetch();
 			return;
 		}

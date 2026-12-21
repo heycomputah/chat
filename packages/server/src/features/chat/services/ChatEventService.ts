@@ -84,7 +84,10 @@ export const ChatEventService = {
 			if (!chat) return;
 			at = ChatUtils.getActivity(chat);
 		}
-		await globalThis.db.orm.public.Chat.where({ id: chatId, userId }).update({
+		await globalThis.db.orm.public.Chat.where({
+			id: chatId,
+			userId,
+		}).updateFirst({
 			readAt: toPlain(Math.max(Date.now(), at)),
 		});
 		emit(userId, {
@@ -124,7 +127,7 @@ export const ChatEventService = {
 				await globalThis.db.orm.public.Chat.where({
 					id: chatId,
 					userId,
-				}).update({ readAt: toPlain(Math.max(Date.now(), ms)) });
+				}).updateFirst({ readAt: toPlain(Math.max(Date.now(), ms)) });
 			emit(userId, {
 				type: "chat",
 				chatId,

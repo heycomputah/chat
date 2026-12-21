@@ -39,7 +39,7 @@ beforeAll(async () => {
 	});
 });
 afterAll(async () => {
-	await db.orm.public.User.where({ id: user.id }).delete();
+	await db.orm.public.User.where({ id: user.id }).deleteFirst();
 });
 
 describe("MemoryService", () => {

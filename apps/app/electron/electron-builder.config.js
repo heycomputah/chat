@@ -11,15 +11,20 @@ module.exports = {
 	appId: workspace.productIdentifier,
 	productName: workspace.productName,
 	extraMetadata: {
-		// The workspace's, rather than this project's own.
+		// The workspace's, rather than this project's own (`app-electron`).
+		// `name` is the Linux package's, its executable's and its icon's,
+		// which `productName` doesn't reach; `productName` is the app's own
+		// name at runtime (its menus, its data directory).
+		name: workspace.productName.toLowerCase(),
 		version: workspace.version,
 		// The app's Linux app_id / WM_CLASS, so its windows match the
 		// `.desktop` entry (`linux.syncDesktopName`).
 		desktopName: `${workspace.productIdentifier}.desktop`,
 		productName: workspace.productName,
 		description: workspace.description,
-		homepage: workspace.repository.url.replace(".git", ""),
+		homepage: workspace.repository.url.replace(/\.git$/, ""),
 		author: workspace.author,
+		license: workspace.license,
 	},
 	directories: {
 		output: "dist",
@@ -33,6 +38,7 @@ module.exports = {
 		// contents are NOT packaged by default. Include it explicitly so the
 		// splash screen (and any other runtime assets) ship in the app.
 		"assets/**/*",
+		"!assets/README.md",
 		"package.json",
 		// Platform runtime + plugins, prepared by `capacitor-electron vendor`.
 		{ from: "vendor/node_modules", to: "node_modules" },
@@ -44,9 +50,7 @@ module.exports = {
 	// Native libraries (afmize's, the Cua Driver's, Cursor's) are opened by
 	// path beside their packages, which an archive has none of.
 	asar: false,
-	// GitHub names an asset with a space for a dot, so none has one.
-	// biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's macros
-	artifactName: "Computah-${version}-${os}-${arch}.${ext}",
+	artifactName: `${workspace.productName}-\${version}-\${os}-\${arch}.\${ext}`,
 	// A sign-in in the browser returns here (`CommonUtils.nativeAuthCallbackUrl`).
 	protocols: [
 		{ name: workspace.productName, schemes: [workspace.productScheme] },
@@ -81,6 +85,8 @@ module.exports = {
 		category: "Utility",
 		target: ["AppImage", "deb", "rpm"],
 		syncDesktopName: true,
+		// The deb's and rpm's, which electron-builder only takes from an
+		// object `author`, not the workspace's string.
 		maintainer: workspace.author,
 	},
 };

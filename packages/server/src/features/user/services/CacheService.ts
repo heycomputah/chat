@@ -35,7 +35,7 @@ export const CacheService = {
 	}) => {
 		const existing = await CacheService.getCache({ user });
 		const updatedCache: zCache = { ...existing, ...values };
-		await globalThis.db.orm.public.User.where({ id: user.id }).update({
+		await globalThis.db.orm.public.User.where({ id: user.id }).updateFirst({
 			cache: updatedCache as any,
 		});
 	},
@@ -75,7 +75,7 @@ export const CacheService = {
 				]
 			: updated;
 
-		await globalThis.db.orm.public.User.where({ id: user.id }).update({
+		await globalThis.db.orm.public.User.where({ id: user.id }).updateFirst({
 			cache: cache as any,
 		});
 

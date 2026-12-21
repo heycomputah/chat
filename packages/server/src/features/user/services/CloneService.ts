@@ -61,7 +61,9 @@ export const CloneService = {
 		}
 
 		clones.splice(clones.indexOf(clone), 1);
-		await globalThis.db.orm.public.Session.where({ id: session.id }).update({
+		await globalThis.db.orm.public.Session.where({
+			id: session.id,
+		}).updateFirst({
 			user: (user) => user.connect({ id: userId }),
 		});
 		return true;

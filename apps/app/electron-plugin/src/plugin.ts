@@ -10,6 +10,7 @@ import {
 import { AfmHostService } from "#app-electron-plugin/core/services/AfmHostService.ts";
 import { ClaudeCodeHostService } from "#app-electron-plugin/core/services/ClaudeCodeHostService.ts";
 import { CodexHostService } from "#app-electron-plugin/core/services/CodexHostService.ts";
+import { ContextMenuHostService } from "#app-electron-plugin/core/services/ContextMenuHostService.ts";
 import { CursorHostService } from "#app-electron-plugin/core/services/CursorHostService.ts";
 import { McpHostService } from "#app-electron-plugin/core/services/McpHostService.ts";
 import { ShellHostService } from "#app-electron-plugin/core/services/ShellHostService.ts";
@@ -133,6 +134,7 @@ class DesktopImpl {
 		Menu.setApplicationMenu(
 			DesktopImpl.menu({ newChat: () => send.newChat(undefined) }),
 		);
+		ContextMenuHostService.install();
 	}
 
 	/** The platform's menus, with the app's own items among them. */

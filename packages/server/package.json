@@ -25,7 +25,7 @@
 		"chalk": "^6.0.1",
 		"core": "workspace:*",
 		"fflate": "^0.8.4",
-		"just-bash": "^3.6.4",
+		"just-bash": "^3.6.5",
 		"prisma-orm-extension-zod": "catalog:prisma"
 	},
 	"devDependencies": {

@@ -11,7 +11,6 @@ import {
 	inferAdditionalFields,
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import { inferAuthClient } from "better-auth-prisma-orm/client";
 import { EventSource } from "eventsource";
 import { createContext } from "react";
 import type { ClientComputah } from "#client/features/agent/types/computah.ts";
@@ -37,7 +36,7 @@ import type {
 	ProviderState,
 	ProviderStatus,
 } from "#core/features/provider/types/provider.ts";
-import type { userFields } from "#core/prisma/better-auth-adapter.ts";
+import { userFields } from "#core/prisma/better-auth-adapter.ts";
 import type { ApiRouter } from "#server/core/utils/ApiRouter.ts";
 import type { AuthServer } from "#server/core/utils/AuthServer.ts";
 
@@ -146,7 +145,7 @@ export const createClient = ({
 		tokenWaiters.clear();
 	};
 
-	const auth = inferAuthClient<typeof userFields>()(
+	const auth = userFields.inferClient(
 		createAuthClient({
 			baseURL: serverUrl,
 			basePath: CommonUtils.endpoints.auth,

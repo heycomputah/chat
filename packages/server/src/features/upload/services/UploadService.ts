@@ -103,6 +103,6 @@ export const UploadService = {
 		await globalThis.db.orm.public.Upload.where({
 			userId: user.id,
 			id,
-		}).delete();
+		}).deleteFirst();
 	},
 } as const;

@@ -212,13 +212,13 @@ export const UploadFileService = {
 				}),
 			),
 			...toUpdate.map((file) =>
-				globalThis.db.orm.public.File.where({ id: file.id }).update({
+				globalThis.db.orm.public.File.where({ id: file.id }).updateFirst({
 					data: new Uint8Array(file.data),
 					mime: file.mime,
 				}),
 			),
 			...toDelete.map((id) =>
-				globalThis.db.orm.public.File.where({ id }).delete(),
+				globalThis.db.orm.public.File.where({ id }).deleteFirst(),
 			),
 		]);
 

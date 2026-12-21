@@ -45,4 +45,4 @@ yarn-error.log*
 *.pem
 .reference/
 
-# Releases
+.openidea/

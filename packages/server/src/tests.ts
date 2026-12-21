@@ -8,12 +8,11 @@ import {
 	anonymousClient,
 	inferAdditionalFields,
 } from "better-auth/client/plugins";
-import { inferPrismaClient } from "better-auth-prisma-orm/client";
 import { beforeAll } from "vitest";
 import { JsonService } from "#core/core/services/JsonService.ts";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type { zUser } from "#core/features/data/types/user.ts";
-import type { userFields } from "#core/prisma/better-auth-adapter.ts";
+import { userFields } from "#core/prisma/better-auth-adapter.ts";
 import { ApiContext } from "#server/core/utils/ApiContext.ts";
 import { ApiRouter } from "#server/core/utils/ApiRouter.ts";
 import { AuthServer } from "#server/core/utils/AuthServer.ts";
@@ -115,7 +114,7 @@ export function testUser(overrides: Partial<zUser> = {}): zUser {
 			}).deleteAll();
 		}
 
-		await globalThis.db.orm.public.User.where({ id: user.id }).delete();
+		await globalThis.db.orm.public.User.where({ id: user.id }).deleteFirst();
 	});
 
 	return user;
@@ -158,7 +157,7 @@ export function testClient(user = testUser()) {
 				}),
 			],
 		}),
-		auth: inferPrismaClient<typeof userFields>()(
+		auth: userFields.inferClient(
 			createAuthClient({
 				baseURL: serverUrl,
 				basePath: CommonUtils.endpoints.auth,

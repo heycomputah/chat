@@ -90,7 +90,7 @@ export const ActionService = {
 		const action = await globalThis.db.orm.public.Action.where({
 			id,
 			userId: user.id,
-		}).update({
+		}).updateFirst({
 			messageId: source.id,
 			config: source.config,
 			schedule: anchor({ schedule, timezone }),
@@ -114,7 +114,7 @@ export const ActionService = {
 		await globalThis.db.orm.public.Action.where({
 			id,
 			userId: user.id,
-		}).delete();
+		}).deleteFirst();
 		return ActionUtils.toActionState({
 			...action,
 			chatId: action.message.chatId,

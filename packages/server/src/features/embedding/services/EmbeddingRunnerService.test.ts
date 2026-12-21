@@ -34,7 +34,7 @@ describe("EmbeddingRunnerService", () => {
 		).toBeDefined();
 
 		const embeddingConfig = mockConfig(undefined, "test-embed");
-		await db.orm.public.User.where({ id: user.id }).update({
+		await db.orm.public.User.where({ id: user.id }).updateFirst({
 			settings: { embeddingConfig },
 		});
 
@@ -74,7 +74,7 @@ describe("EmbeddingRunnerService", () => {
 			metadata: [],
 		});
 
-		await db.orm.public.User.where({ id: user.id }).update({
+		await db.orm.public.User.where({ id: user.id }).updateFirst({
 			settings: {
 				embeddingConfig: {
 					...mockConfig(undefined, "test-embed"),

@@ -103,7 +103,9 @@ export const MemoryService = {
 					: {}),
 			};
 			const memory = id
-				? await tx.orm.public.Memory.where({ id, userId: user.id }).update(data)
+				? await tx.orm.public.Memory.where({ id, userId: user.id }).updateFirst(
+						data,
+					)
 				: await tx.orm.public.Memory.create({
 						...data,
 						id: CommonUtils.getRandomId(),
@@ -113,7 +115,7 @@ export const MemoryService = {
 			await tx.orm.public.Memory.where({
 				id: memory.id,
 				userId: user.id,
-			}).update({ embedding: embedding ?? null });
+			}).updateFirst({ embedding: embedding ?? null });
 			return MemoryUtils.toMemoryState(memory);
 		});
 	},
@@ -126,7 +128,7 @@ export const MemoryService = {
 			}).first();
 			if (!memory) throw new Error("Memory not found");
 			await tx.orm.public.MessageContext.where({ memoryId: id }).deleteAll();
-			await tx.orm.public.Memory.where({ id, userId: user.id }).delete();
+			await tx.orm.public.Memory.where({ id, userId: user.id }).deleteFirst();
 			return MemoryUtils.toMemoryState(memory);
 		}),
 } as const;

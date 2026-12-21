@@ -66,8 +66,10 @@ export function defineGuiConfig({ root }: { root: string }) {
 			ViteTailwind(),
 			ViteTailwindMantine({ input: join(gui, "src/theme.tsx") }),
 			ViteInspect(),
+			// Beside the build rather than in it, which the web serves and
+			// every native app ships.
 			RolldownVisualizer({
-				filename: join(dist, "stats.html"),
+				filename: join(root, "build", "stats.html"),
 				template: "flamegraph",
 			}),
 		],
