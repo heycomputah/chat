@@ -1,3 +1,13 @@
+## 0.10.33 (2026-12-21)
+
+### Features
+
+- improved system prompt for audio/video files ([8c70eab](https://github.com/heycomputah/chat/commit/8c70eab7436e83222a8b08cab10ee91290dc2122))
+
+### Other
+
+- bump dependencies ([8c70eab](https://github.com/heycomputah/chat/commit/8c70eab7436e83222a8b08cab10ee91290dc2122))
+
 ## 0.10.32 (2026-12-16)
 
 ### Other
