@@ -3,6 +3,7 @@ import {
 	createTRPCClient,
 	httpLink,
 	httpSubscriptionLink,
+	retryLink,
 	splitLink,
 } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
@@ -13,6 +14,8 @@ import {
 import { createAuthClient } from "better-auth/react";
 import { EventSource } from "eventsource";
 import { createContext } from "react";
+import { ProxyErrorUtils } from "#client/core/utils/ProxyErrorUtils.ts";
+import { RetryUtils } from "#client/core/utils/RetryUtils.ts";
 import type { ClientComputah } from "#client/features/agent/types/computah.ts";
 import type { ClientTransports } from "#client/features/agent/types/transport.ts";
 import { ChatEventService } from "#client/features/chat/services/ChatEventService.ts";
@@ -166,6 +169,8 @@ export const createClient = ({
 		await waitForToken();
 		const token = getToken();
 		return {
+			// Cloudflare answers its own errors with JSON instead of HTML.
+			Accept: "application/json",
 			Authorization: token ? `Bearer ${token}` : undefined,
 			"X-Computah-Instance": instance,
 		};
@@ -198,12 +203,20 @@ export const createClient = ({
 						};
 					},
 				}),
-				false: httpLink({
-					url,
-					transformer: JsonService.transformer,
-					headers,
-					methodOverride: "POST",
-				}),
+				false: [
+					retryLink({
+						retry: RetryUtils.shouldRetry,
+						retryDelayMs: RetryUtils.delay,
+					}),
+					httpLink({
+						url,
+						transformer: JsonService.transformer,
+						headers,
+						methodOverride: "POST",
+						fetch: async (input, init) =>
+							ProxyErrorUtils.normalize(await fetch(input, init)),
+					}),
+				],
 			}),
 		],
 	});

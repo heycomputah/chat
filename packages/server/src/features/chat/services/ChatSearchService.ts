@@ -95,40 +95,42 @@ export const ChatSearchService = {
 
 		if (rows.length === 0) return { results: [], nextCursor: null };
 
-		const messages = await globalThis.db.orm.public.Message.where((message) =>
+		// Rank on ids and chat ids only: candidates can be hundreds of messages,
+		// some many MB each, so full `data` is loaded for the returned page alone.
+		const candidates = await globalThis.db.orm.public.Message.where((message) =>
 			message.id.in(rows.map((row) => row.id)),
+		)
+			.select("id", "chatId")
+			.all();
+		const ranked = SearchUtils.diversify(
+			candidates,
+			rows,
+			(candidate) => candidate.chatId,
+		);
+		const index = cursor
+			? ranked.findIndex((candidate) => candidate.id === cursor)
+			: 0;
+		if (index < 0) return { results: [], nextCursor: null };
+		const size = Math.max(0, Math.floor(limit));
+		const page = ranked.slice(index, index + size);
+		const nextCursor = size > 0 ? (ranked[index + size]?.id ?? null) : null;
+		if (page.length === 0) return { results: [], nextCursor };
+
+		const messages = await globalThis.db.orm.public.Message.where((message) =>
+			message.id.in(page.map((candidate) => candidate.id)),
 		)
 			.select("id", "chatId", "author", "data", "createdAt", "updatedAt")
 			.include("chat", (chat) => chat.select("title"))
 			.all();
-
 		const byId = new Map(messages.map((message) => [message.id, message]));
 
-		let results: MessageSearchResult[] = rows.flatMap((row) => {
-			const message = byId.get(row.id);
-			if (message) {
-				if (message.chat === null)
-					throw new Error("TODO TEMP - prisma typing bug");
-				return [
-					{
-						...message,
-						chatTitle: message.chat.title,
-					},
-				];
-			}
-			return [];
+		const results: MessageSearchResult[] = page.flatMap((candidate) => {
+			const message = byId.get(candidate.id);
+			if (!message) return [];
+			if (message.chat === null)
+				throw new Error("TODO TEMP - prisma typing bug");
+			return [{ ...message, chatTitle: message.chat.title }];
 		});
-
-		// Discount repeated chats without hiding additional relevant messages.
-		results = SearchUtils.diversify(results, rows, (result) => result.chatId);
-		const index = cursor
-			? results.findIndex((result) => result.id === cursor)
-			: 0;
-		if (index < 0) return { results: [], nextCursor: null };
-		const size = Math.max(0, Math.floor(limit));
-		return {
-			results: results.slice(index, index + size),
-			nextCursor: size > 0 ? (results[index + size]?.id ?? null) : null,
-		};
+		return { results, nextCursor };
 	},
 } as const;
