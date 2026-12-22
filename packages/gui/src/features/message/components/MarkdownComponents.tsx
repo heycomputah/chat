@@ -134,7 +134,9 @@ const MarkComponent: Components["mark"] = ({ children, node }) => {
 						</Popup.Target>
 						<Popup.Dropdown c="var(--mantine-color-text)">
 							<Stack gap="xs" maw={300}>
-								{source.type === "memory" || source.type === "action" ? (
+								{source.type === "memory" ||
+								source.type === "action" ||
+								source.type === "chat" ? (
 									<SourceChip path={`${source.type}:${source.value.id}`}>
 										<Text flex={1} miw={0} truncate size="xs">
 											{source.title}

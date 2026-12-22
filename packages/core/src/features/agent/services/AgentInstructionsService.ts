@@ -40,6 +40,10 @@ export const AgentInstructionsService = {
 				"memories",
 				`Here's an example in <cite sources="123456 abcdef">Python, your favorite language</cite>.`,
 			);
+			cites.set(
+				"chats",
+				`Earlier, we discussed <cite sources="xyz123">migrating the database</cite>.`,
+			);
 		}
 		if (enabledToolsets.some((toolset) => toolset.name === "shell")) {
 			cites.set(

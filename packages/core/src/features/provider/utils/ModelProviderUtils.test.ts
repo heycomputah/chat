@@ -43,6 +43,39 @@ const providers: ProviderState<ProviderStatus>[] = [
 const config = (provider: string, model: string, args = {}) =>
 	zConfig.parse({ provider, model, args, toolsets: ["shell"] });
 
+describe("ModelProviderUtils.isModel", () => {
+	it.each([
+		"sonnet-4.6",
+		"sonnet-4-6",
+		"4-6-sonnet",
+		"4.6-sonnet",
+		"sonnet_4_6",
+		"gateway/anthropic/CLAUDE_SONNET_4_6-preview:free",
+		"us.anthropic.claude-sonnet-4-6-20260217-v1:0",
+	])("recognizes Sonnet 4.6 in %s", (model) => {
+		expect(ModelProviderUtils.isModel(model, "sonnet 4.6")).toBe(true);
+	});
+
+	it.each([
+		"sonnet-4.60",
+		"sonnet-14.6",
+		"sonnet-4-preview-6",
+		"sonnet-4.5-preview-4.6",
+		"sonnet/opus-4.6",
+		"sonnetish-4.6",
+	])("does not recognize Sonnet 4.6 in %s", (model) => {
+		expect(ModelProviderUtils.isModel(model, "sonnet 4.6")).toBe(false);
+	});
+
+	it("matches a major version only at the start of a version", () => {
+		expect(ModelProviderUtils.isModel("gpt-5.2-2025-12-11", "gpt 5")).toBe(
+			true,
+		);
+		expect(ModelProviderUtils.isModel("gpt-4.5-preview", "gpt 5")).toBe(false);
+		expect(ModelProviderUtils.isModel("gpt-4o", "gpt 4")).toBe(false);
+	});
+});
+
 describe("ModelProviderUtils.getConfigValid", () => {
 	it("keeps the first candidate whose model is on offer", () => {
 		const chosen = config("b", "other");

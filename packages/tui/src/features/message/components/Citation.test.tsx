@@ -5,6 +5,7 @@ import stringWidth from "string-width";
 import { beforeEach, expect, it } from "vitest";
 import { useLayoutStore } from "#client/core/stores/useLayoutStore.ts";
 import { useChatSourcesStore } from "#client/features/chat/stores/useChatSourcesStore.ts";
+import { useChatStore } from "#client/features/chat/stores/useChatStore.ts";
 import {
 	createMessageStore,
 	MessageStoreContext,
@@ -171,4 +172,60 @@ it("opens the card on a click on the emoji, and closes it on one elsewhere", asy
 
 	screen.unmount();
 	screen.cleanup();
+});
+
+const chatSources: Source[] = [
+	{
+		key: "chat_target_1",
+		type: "chat",
+		value: { id: "chat_target_1", title: "Earlier Chat" },
+	},
+];
+
+function ChatScreen() {
+	const { rows } = useWindowSize();
+	return (
+		<Box flexDirection="column" height={rows} width={40}>
+			<Popover.Provider>
+				<Text>
+					As discussed
+					<Citation
+						sourceKey="chat:chat_target_1"
+						sources={chatSources}
+						cited="As discussed"
+					/>
+				</Text>
+			</Popover.Provider>
+		</Box>
+	);
+}
+
+it("opens the cited chat when clicking a chat citation chip", async () => {
+	const screen = render(<ChatScreen />);
+	try {
+		await screen.idle();
+		const frame = () => stripVTControlCharacters(screen.lastFrame() ?? "");
+		const lines = frame().split("\n");
+		const y = lines.findIndex((line) => line.includes("💬"));
+		const x = stringWidth(lines[y]?.slice(0, lines[y]?.indexOf("💬")) ?? "");
+
+		screen.stdin.write(click(x + 1, y));
+		await screen.idle();
+		expect(frame()).toContain("Earlier Chat");
+
+		const openLines = frame().split("\n");
+		const chipY = openLines.findIndex((line) => line.includes("Earlier Chat"));
+		const chipX = stringWidth(
+			openLines[chipY]?.slice(0, openLines[chipY]?.indexOf("Earlier Chat")) ??
+				"",
+		);
+		screen.stdin.write(click(chipX, chipY));
+		await screen.idle();
+
+		expect(useChatStore.getState().active.chatId).toBe("chat_target_1");
+		expect(frame()).not.toContain("Earlier Chat");
+	} finally {
+		screen.unmount();
+		screen.cleanup();
+	}
 });

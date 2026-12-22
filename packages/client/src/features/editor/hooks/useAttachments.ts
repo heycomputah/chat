@@ -36,6 +36,13 @@ const LIVE_TTL = 5_000;
 const LIVE_TIMEOUT = 1_500;
 
 /**
+ * How long a keystroke waits on the deep tree walk before returning the
+ * directory's direct children on their own. The walk keeps running in the
+ * cache so later keystrokes get deep matches once it lands.
+ */
+const TREE_TIMEOUT = 1_500;
+
+/**
  * A live group, or `fallback` once it takes too long or fails: a host that
  * cannot answer (its driver failing to load, say) leaves its group out rather
  * than failing the whole menu.
@@ -50,6 +57,55 @@ const withTimeout = <T>(promise: Promise<T>, fallback: T, label: string) =>
 			setTimeout(() => resolve(fallback), LIVE_TIMEOUT),
 		),
 	]);
+
+/**
+ * Wait on a tree walk up to {@link TREE_TIMEOUT}, stopping early if `signal`
+ * aborts. Returns `null` on timeout, abort, or error so a slow tree never
+ * hides direct results.
+ */
+const awaitTree = <T>(
+	promise: Promise<T>,
+	signal?: AbortSignal,
+): Promise<T | null> => {
+	if (signal?.aborted) return Promise.resolve(null);
+	return new Promise<T | null>((resolve) => {
+		let settled = false;
+		const finish = (value: T | null) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			signal?.removeEventListener("abort", onAbort);
+			resolve(value);
+		};
+		const onAbort = () => finish(null);
+		const timer = setTimeout(() => finish(null), TREE_TIMEOUT);
+		signal?.addEventListener("abort", onAbort, { once: true });
+		promise.then(
+			(value) => finish(value),
+			(error) => {
+				console.warn("[useAttachments] failed to walk local tree", error);
+				finish(null);
+			},
+		);
+	});
+};
+
+/**
+ * The directory a `readDir` entry sits in, preserving root paths (`/` and
+ * `C:\`). Used to key the walk cache by the resolved directory so `.`, `~`,
+ * and `/Users/name` share one walk instead of starting duplicates.
+ */
+const getDirectory = (entryPath: string, fallback: string) => {
+	const trimmed = entryPath.replace(/[\\/]+$/, "");
+	const separator = Math.max(
+		trimmed.lastIndexOf("/"),
+		trimmed.lastIndexOf("\\"),
+	);
+	if (separator < 0) return fallback;
+	if (separator === 0) return trimmed[0];
+	if (separator === 2 && trimmed[1] === ":") return trimmed.slice(0, 3);
+	return trimmed.slice(0, separator);
+};
 
 interface LocalTree {
 	at: number;
@@ -133,35 +189,33 @@ export const useAttachments = () => {
 	}, [chatList.data, chatId, project]);
 
 	// Walking a large tree is the slow part of a search and its answer barely
-	// changes between keystrokes, so each directory is walked once and kept for
-	// a little while. Keyed by the working directory too: `.` moves with it.
+	// changes between keystrokes, so each resolved directory is walked once and
+	// kept for a little while. Checked and stored synchronously so rapid
+	// keystrokes share one in-flight walk rather than starting duplicates.
 	const treesRef = useRef(new Map<string, LocalTree>());
 	const getTree = useCallback(
 		(path: string): LocalTree["tree"] => {
 			const shell = client.shell;
 			if (!shell) return Promise.resolve({ root: path, entries: [] });
 
-			const tree = (async () => {
-				const key = `${(await shell.cwd?.()) ?? ""}\0${path}`;
-				const cached = treesRef.current.get(key);
-				if (cached && Date.now() - cached.at < TREE_TTL) return cached.tree;
+			const cached = treesRef.current.get(path);
+			if (cached && Date.now() - cached.at < TREE_TTL) return cached.tree;
 
-				const walked = FileSearchService.walk({
-					shell,
-					path,
-					scope: "lookup",
-					includeDirectories: true,
-					maxDepth: TREE_DEPTH,
-					maxEntries: TREE_ENTRIES,
-				});
-				treesRef.current.set(key, { at: Date.now(), tree: walked });
-				walked.catch(() => treesRef.current.delete(key));
-				return walked;
-			})();
-			// Started ahead of being needed, so a failure here is only reported
-			// by whoever awaits it.
-			tree.catch(() => {});
-			return tree;
+			const walked = FileSearchService.walk({
+				shell,
+				path,
+				scope: "lookup",
+				includeDirectories: true,
+				maxDepth: TREE_DEPTH,
+				maxEntries: TREE_ENTRIES,
+			});
+			treesRef.current.set(path, { at: Date.now(), tree: walked });
+			walked.catch(() => {
+				if (treesRef.current.get(path)?.tree === walked) {
+					treesRef.current.delete(path);
+				}
+			});
+			return walked;
 		},
 		[client],
 	);
@@ -271,10 +325,6 @@ export const useAttachments = () => {
 					`${query.startsWith("/") ? "/" : ""}${directory.join("/")}` || ".";
 				const name = PathUtils.name(query);
 
-				// Walked the first time a directory is looked at — the menu opening
-				// is the bare `@` — and searched on every keystroke after that.
-				const localTree = getTree(local);
-
 				try {
 					const listing = await client.shell.readDir({ path: local });
 
@@ -291,6 +341,14 @@ export const useAttachments = () => {
 							traversable: true,
 						})),
 					};
+					if (!listing.some((file) => file.is_dir)) return [direct];
+
+					// Walked the first time a directory is looked at — the menu opening
+					// is the bare `@` — and searched on every keystroke after that.
+					// Keyed by the resolved directory from `listing` so `.` and `~`
+					// share one walk when cwd is home.
+					const resolved = getDirectory(listing[0].path, local);
+					const localTree = getTree(resolved);
 					if (!name.trim() || signal?.aborted) return [direct];
 
 					// The listing and the walk may spell the same directory differently
@@ -301,7 +359,10 @@ export const useAttachments = () => {
 							PathUtils.normalize({ path: item.value, unix: true }),
 						),
 					);
-					const { root, entries } = await localTree;
+					const tree = await awaitTree(localTree, signal);
+					if (!tree || signal?.aborted) return [direct];
+
+					const { root, entries } = tree;
 					const deep = FileOperationService.matchNames({
 						entries: entries
 							.map((entry) => ({

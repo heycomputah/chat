@@ -8,7 +8,7 @@ import type { zWebContext } from "#core/features/provider/types/web.ts";
 import { useAppStore } from "#tui/core/stores/useAppStore.ts";
 
 const icon = (path: string) => {
-	if (path.startsWith("chat:")) return "💬";
+	if (path.startsWith("chat:")) return SourceUtils.getTypeEmoji("chat");
 	if (path.startsWith("browser:")) return "🌐";
 	if (path.startsWith("window:")) return "🪟";
 	if (path.startsWith("web:")) return SourceUtils.getTypeEmoji("web");

@@ -118,7 +118,9 @@ function CitationCard({
 					</Anchor>
 				</>
 			)}
-			{(source.type === "memory" || source.type === "action") && (
+			{(source.type === "memory" ||
+				source.type === "action" ||
+				source.type === "chat") && (
 				<SourceChip path={`${source.type}:${source.value.id}`} onOpen={onClose}>
 					<Text wrap="truncate-end">{source.title}</Text>
 				</SourceChip>

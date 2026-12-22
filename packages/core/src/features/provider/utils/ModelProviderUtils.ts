@@ -19,6 +19,15 @@ import { VERBOSE } from "#core/logger.ts";
 
 type ModelRef = Pick<zConfig, "provider" | "model">;
 
+function modelTerms(value: string): string[] {
+	// Keep version components together. Long date or build numbers start a new term.
+	return (
+		value
+			.toLowerCase()
+			.match(/\d+(?:[._-]\d{1,2}(?![a-z0-9]))*(?![a-z0-9])|[a-z0-9]+/g) ?? []
+	).map((term) => term.replace(/[_-]/g, "."));
+}
+
 export const ModelProviderUtils = {
 	/** Every model on offer with `feature`, in provider order. */
 	getModels: ({
@@ -88,15 +97,27 @@ export const ModelProviderUtils = {
 	},
 
 	isModel: (model: string, ...groups: string[]) => {
-		model = model.replace(/[+_.:]/g, "-");
-		groups = groups.map((group) => group.replace(/[+_.:]/g, "-"));
-		return groups.some((group) =>
-			group
-				.split(" ")
-				.every((match) =>
-					new RegExp(`(?:^|\\W)(${match})(?:\\W|$)`, "i").test(model),
-				),
-		);
+		// Slash-delimited provider and gateway namespaces are independent of the model ID.
+		const terms = modelTerms(model.slice(model.lastIndexOf("/") + 1));
+		return groups.some((group) => {
+			const expected = modelTerms(group);
+			if (!expected.length) return false;
+
+			// Model names may put the version first. Match adjacent terms so a
+			// version from another part of the ID cannot complete the name.
+			return terms.some((_, index) => {
+				const remaining = terms.slice(index, index + expected.length);
+				return expected.every((term) => {
+					const match = remaining.findIndex(
+						(candidate) =>
+							candidate === term || candidate.startsWith(`${term}.`),
+					);
+					if (match === -1) return false;
+					remaining.splice(match, 1);
+					return true;
+				});
+			});
+		});
 	},
 
 	getModelArgs: ({

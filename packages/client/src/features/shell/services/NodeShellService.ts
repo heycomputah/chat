@@ -182,6 +182,7 @@ export const NodeShellService = {
 				}),
 			readDir: async ({ path }) => {
 				path = absolute(path);
+				if ((await FileSystemUtils.getDataless([path])).has(path)) return [];
 				const entries = await readdir(path, { withFileTypes: true });
 				return entries.map((entry) => ({
 					path: absolute(path, entry.name),

@@ -37,6 +37,48 @@ const FORMATS: Format[] = [
 	"application/pdf",
 ];
 
+type ThinkingLevel = NonNullable<
+	NonNullable<GoogleLanguageModelOptions["thinkingConfig"]>["thinkingLevel"]
+>;
+
+const GEMINI_4_THINKING: {
+	groups: string[];
+	values: readonly ThinkingLevel[];
+	default: ThinkingLevel;
+}[] = [
+	{
+		groups: ["gemini 4 carbon"],
+		values: ["low", "medium", "high"],
+		default: "medium",
+	},
+	{
+		groups: ["gemini 4 neon", "gemini 4 hydrogen"],
+		values: ["low", "medium", "high", "xhigh"],
+		default: "high",
+	},
+	{
+		groups: ["gemini 4 helium", "gemini helium"],
+		values: ["minimal", "low", "medium", "high", "xhigh"],
+		default: "high",
+	},
+];
+
+function getGemini4Thinking(model: string) {
+	return GEMINI_4_THINKING.find(({ groups }) =>
+		ModelProviderUtils.isModel(model, ...groups),
+	);
+}
+
+const GEMINI_4_CONTEXT_TOKENS = 1_048_576;
+
+const SERVICE_TIERS = ["standard", "flex", "priority"] as const;
+
+const MEDIA_RESOLUTIONS = {
+	low: "MEDIA_RESOLUTION_LOW",
+	medium: "MEDIA_RESOLUTION_MEDIUM",
+	high: "MEDIA_RESOLUTION_HIGH",
+} as const;
+
 export const GoogleProvider: ModelProvider<GoogleGenerativeAIProvider> = {
 	name: "google",
 	type: "model",
@@ -51,6 +93,29 @@ export const GoogleProvider: ModelProvider<GoogleGenerativeAIProvider> = {
 	},
 
 	getSdkOptions({ config }) {
+		const thinking = getGemini4Thinking(config.model);
+		if (thinking) {
+			const args = config.args;
+			const resolution = Object.entries(MEDIA_RESOLUTIONS).find(
+				([name]) => name === args?.["media-resolution"],
+			);
+			const tier = SERVICE_TIERS.find(
+				(tier) => tier === args?.["service-tier"],
+			);
+			return {
+				google: {
+					thinkingConfig: {
+						thinkingLevel:
+							thinking.values.find((level) => level === args?.thinking) ??
+							thinking.default,
+						includeThoughts: args?.["thought-summaries"] !== false,
+					},
+					mediaResolution: resolution?.[1],
+					serviceTier: tier === "standard" ? undefined : tier,
+				} satisfies GoogleLanguageModelOptions,
+			};
+		}
+
 		return {
 			google: {
 				thinkingConfig:
@@ -123,6 +188,45 @@ export const GoogleProvider: ModelProvider<GoogleGenerativeAIProvider> = {
 	},
 
 	getModelArgs({ model }) {
+		const thinking = getGemini4Thinking(model);
+		if (thinking) {
+			return [
+				{
+					name: "tokens-in",
+					type: "range",
+					min: 1_000,
+					max: GEMINI_4_CONTEXT_TOKENS,
+					default: 200_000,
+				},
+				{
+					name: "tokens-out",
+					type: "range",
+					min: 1_000,
+					max: GEMINI_4_CONTEXT_TOKENS,
+					default: 65_536,
+				},
+				{
+					name: "thinking",
+					type: "list",
+					values: [...thinking.values],
+					default: thinking.default,
+				},
+				{ name: "thought-summaries", type: "toggle", default: true },
+				{
+					name: "media-resolution",
+					type: "list",
+					values: ["auto", ...Object.keys(MEDIA_RESOLUTIONS)],
+					default: "auto",
+				},
+				{
+					name: "service-tier",
+					type: "list",
+					values: [...SERVICE_TIERS],
+					default: "standard",
+				},
+			];
+		}
+
 		const args: zModelArg[] = [];
 		if (ModelProviderUtils.isModel(model, "gemini")) {
 			args.push(...ModelProviderUtils.getModelArgs({ temperature: 2 }));

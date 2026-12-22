@@ -3,9 +3,94 @@ import type { zAgentMessage } from "#core/features/agent/types/agent.ts";
 import type { zDataPart } from "#core/features/data/types/part.ts";
 import { GoogleProvider } from "#core/features/provider/providers/model/GoogleProvider.ts";
 import { ModelTransformService } from "#core/features/provider/services/ModelTransformService.ts";
+import { ModelProviderUtils } from "#core/features/provider/utils/ModelProviderUtils.ts";
 import { mockConfig, mockUser } from "#core/tests.ts";
 
 describe("GoogleProvider", () => {
+	it.each([
+		["gemini-4-carbon", ["low", "medium", "high"], "medium"],
+		["gemini-4-neon", ["low", "medium", "high", "xhigh"], "high"],
+		["gemini-4-hydrogen", ["low", "medium", "high", "xhigh"], "high"],
+		["gemini-helium", ["minimal", "low", "medium", "high", "xhigh"], "high"],
+		["google/gemini_4_carbon-preview", ["low", "medium", "high"], "medium"],
+		[
+			"gateway/google/4-neon-gemini:free",
+			["low", "medium", "high", "xhigh"],
+			"high",
+		],
+		[
+			"google/gemini-4-hydrogen-001",
+			["low", "medium", "high", "xhigh"],
+			"high",
+		],
+		[
+			"google/gemini-4-helium",
+			["minimal", "low", "medium", "high", "xhigh"],
+			"high",
+		],
+	])(
+		"exposes and applies the thinking levels for %s",
+		(model, values, defaultLevel) => {
+			const args = GoogleProvider.getModelArgs({ model });
+			expect(args.find((arg) => arg.name === "thinking")).toEqual({
+				name: "thinking",
+				type: "list",
+				values,
+				default: defaultLevel,
+			});
+
+			const config = mockConfig(GoogleProvider, model);
+			config.args = { temperature: 0.5, "thinking-budget": "2500" };
+			ModelProviderUtils.applyDefaultArgs({ config, args });
+			expect(config.args).toEqual({
+				thinking: defaultLevel,
+				"thought-summaries": true,
+				"media-resolution": "auto",
+				"service-tier": "standard",
+				"tokens-in": 200_000,
+				"tokens-out": 65_536,
+			});
+			const user = mockUser();
+			expect(GoogleProvider.getSdkOptions({ config, user, env: {} })).toEqual({
+				google: {
+					thinkingConfig: {
+						thinkingLevel: defaultLevel,
+						includeThoughts: true,
+					},
+				},
+			});
+
+			config.args["thought-summaries"] = false;
+			config.args["media-resolution"] = "high";
+			config.args["service-tier"] = "priority";
+			for (const thinking of [...values, "invalid"]) {
+				config.args.thinking = thinking;
+				expect(GoogleProvider.getSdkOptions({ config, user, env: {} })).toEqual(
+					{
+						google: {
+							mediaResolution: "MEDIA_RESOLUTION_HIGH",
+							serviceTier: "priority",
+							thinkingConfig: {
+								thinkingLevel: thinking === "invalid" ? defaultLevel : thinking,
+								includeThoughts: false,
+							},
+						},
+					},
+				);
+			}
+		},
+	);
+
+	it("keeps Gemini 3 settings when a gateway namespace mentions Gemini 4", () => {
+		const args = GoogleProvider.getModelArgs({
+			model: "gemini-4-neon/google/gemini-3-flash",
+		});
+		expect(args.map(({ name }) => name)).toContain("temperature");
+		expect(args.find(({ name }) => name === "thinking")).toMatchObject({
+			values: ["minimal", "low", "medium", "high"],
+		});
+	});
+
 	it("stores signatures", () => {
 		const event: TextStreamPart<any> = {
 			type: "reasoning-delta",
