@@ -1,3 +1,21 @@
+## 0.10.34 (2026-12-23)
+
+### Features
+
+- **tui:** editor history, terminal completion ([3d619c9](https://github.com/heycomputah/chat/commit/3d619c9d8a269bae74f2e15048e2b3380f2a6b32))
+- add gemini 4 options ([28bd8f7](https://github.com/heycomputah/chat/commit/28bd8f731a07804daf8ec0d68c7ac7e84134b090))
+- chat citations, improved matching ([28bd8f7](https://github.com/heycomputah/chat/commit/28bd8f731a07804daf8ec0d68c7ac7e84134b090))
+
+### Bug Fixes
+
+- filesystem hangs on icloud drive files ([28bd8f7](https://github.com/heycomputah/chat/commit/28bd8f731a07804daf8ec0d68c7ac7e84134b090))
+- **server:** align gc target with max memory ([e282903](https://github.com/heycomputah/chat/commit/e2829036e0b4be8793a35ab934b6841938550896))
+- **client:** handle non-json errors, retry failures ([e282903](https://github.com/heycomputah/chat/commit/e2829036e0b4be8793a35ab934b6841938550896))
+
+### Performance Improvements
+
+- **server:** optimized chat search ([e282903](https://github.com/heycomputah/chat/commit/e2829036e0b4be8793a35ab934b6841938550896))
+
 ## 0.10.33 (2026-12-21)
 
 ### Features
