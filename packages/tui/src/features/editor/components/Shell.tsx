@@ -2,6 +2,7 @@ import { Box, ScrollView, Text } from "better-ink-ui";
 import { useInput, useWindowSize } from "ink";
 import { useContext } from "react";
 import { ClientContext } from "#client/client.ts";
+import { useCompletionStore } from "#client/features/editor/stores/useCompletionStore.ts";
 import { useToolCall } from "#client/features/part/hooks/useToolCall.ts";
 import { useShellCommand } from "#client/features/shell/hooks/useShellCommand.ts";
 import type { ShellRun } from "#client/features/shell/stores/useShellStore.ts";
@@ -30,7 +31,8 @@ function ShellRunView({
 	const { interrupt } = display;
 
 	useInput((_input, key) => {
-		if (key.escape) {
+		// Escape closes the completions over it first.
+		if (key.escape && !useCompletionStore.getState().isCompletionsOpen) {
 			if (interrupt) interrupt();
 			else onDismiss();
 		}
@@ -79,6 +81,8 @@ function ShellRunView({
 			<HelpText
 				actions={[
 					{ key: "ctrl+enter", name: "run" },
+					{ key: "tab", name: "complete" },
+					{ key: "ctrl+↑↓", name: "history" },
 					{ key: "pgup/pgdn", name: "scroll" },
 					interrupt
 						? { key: "esc", name: "stop", onClick: interrupt }
@@ -119,7 +123,13 @@ export default function Shell() {
 								: "runs a command in this chat's files"}
 						</Text>
 					</Box>
-					<HelpText actions={[{ key: "ctrl+enter", name: "run" }]} />
+					<HelpText
+						actions={[
+							{ key: "ctrl+enter", name: "run" },
+							{ key: "tab", name: "complete" },
+							{ key: "ctrl+↑↓", name: "history" },
+						]}
+					/>
 				</>
 			)}
 		</Box>

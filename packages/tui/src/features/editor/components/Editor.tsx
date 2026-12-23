@@ -1,6 +1,15 @@
 import { readFile, stat } from "node:fs/promises";
 import { basename } from "node:path";
-import { Box, Textarea, TextareaUtils, useMouseLayer } from "better-ink-ui";
+import {
+	Box,
+	Textarea,
+	type TextareaCompleter,
+	type TextareaHandle,
+	TextareaUtils,
+	useMouseLayer,
+	useTextareaCompletion,
+	useTextareaHistory,
+} from "better-ink-ui";
 import { type DOMElement, type Key, useInput } from "ink";
 import { useContext, useEffect, useMemo, useRef } from "react";
 import { ClientContext } from "#client/client.ts";
@@ -16,8 +25,10 @@ import type {
 	Usage,
 } from "#client/features/editor/hooks/useEstimatedTokens.ts";
 import { usePendingAttachments } from "#client/features/editor/hooks/usePendingAttachments.ts";
+import { useSendHistory } from "#client/features/editor/hooks/useSendHistory.ts";
 import { AttachmentService } from "#client/features/editor/services/AttachmentService.ts";
 import { ComposerService } from "#client/features/editor/services/ComposerService.ts";
+import { SendHistoryService } from "#client/features/editor/services/SendHistoryService.ts";
 import { useAtomStore } from "#client/features/editor/stores/useAtomStore.ts";
 import { useCompletionStore } from "#client/features/editor/stores/useCompletionStore.ts";
 import { useEditorPartStore } from "#client/features/editor/stores/useEditorPartStore.ts";
@@ -26,6 +37,9 @@ import { EditorNodeUtils } from "#client/features/editor/utils/EditorNodeUtils.t
 import { PasteUtils } from "#client/features/editor/utils/PasteUtils.ts";
 import { useMessages } from "#client/features/message/hooks/useMessages.ts";
 import { useMessageStore } from "#client/features/message/stores/useMessageStore.ts";
+import { useShellCommand } from "#client/features/shell/hooks/useShellCommand.ts";
+import { ShellCompletionService } from "#client/features/shell/services/ShellCompletionService.ts";
+import { ShellCommandUtils } from "#client/features/shell/utils/ShellCommandUtils.ts";
 import { useUploads } from "#client/features/upload/hooks/useUploads.ts";
 import { FileTypeUtils } from "#core/features/file/utils/FileTypeUtils.ts";
 import { PathUtils } from "#core/features/file/utils/PathUtils.ts";
@@ -43,6 +57,7 @@ import Attachments from "#tui/features/editor/components/Attachments.tsx";
 import Commands from "#tui/features/editor/components/Commands.tsx";
 import EditorFooter from "#tui/features/editor/components/EditorFooter.tsx";
 import Shell from "#tui/features/editor/components/Shell.tsx";
+import ShellCompletions from "#tui/features/editor/components/ShellCompletions.tsx";
 import { useCodeHighlight } from "#tui/features/editor/hooks/useCodeHighlight.ts";
 import { useEditorStore } from "#tui/features/editor/stores/useEditorStore.ts";
 import { EditorUtils } from "#tui/features/editor/utils/EditorUtils.ts";
@@ -174,6 +189,54 @@ export default function Editor({
 
 	const offset = TextareaUtils.offset(content, cursor);
 
+	// Written after a `!`, the content is a command to run, completed on Tab.
+	const isShell = useShellCommand().command !== null;
+	const textareaRef = useRef<TextareaHandle>(null);
+	const completeShell: TextareaCompleter = async ({
+		value,
+		offset,
+		reason,
+	}) => {
+		const start =
+			value.length - value.trimStart().length + ShellCommandUtils.PREFIX.length;
+		if (offset < start) return null;
+		const completions = await ShellCompletionService.complete({
+			client,
+			command: value.slice(start),
+			offset: offset - start,
+			reason,
+		});
+		return (
+			completions && {
+				start: completions.start + start,
+				end: completions.end + start,
+				items: completions.items,
+			}
+		);
+	};
+	const completion = useTextareaCompletion({
+		value: content,
+		offset,
+		complete: isShell ? completeShell : undefined,
+		onEdit: (edit) => textareaRef.current?.edit(edit),
+	});
+
+	// Ctrl+↑/↓ steps back through what was sent — or, in a command, through the
+	// commands run — and forward again to what was being written.
+	const sent = useSendHistory();
+	const history = useTextareaHistory({ entries: sent });
+	const recall = (direction: -1 | 1) => {
+		const current = ComposerService.getData({ client });
+		const isCommand = SendHistoryService.isCommand(current);
+		const filter = (entry: typeof current) =>
+			SendHistoryService.isCommand(entry) === isCommand;
+		const entry =
+			direction === -1
+				? history.back(current, filter)
+				: history.forward(current, filter);
+		if (entry) ComposerService.setData({ client, data: entry });
+	};
+
 	/** Writes content in whole, with the cursor left where the write leaves it. */
 	const write = ({ content: next, offset: to }: MarkdownWrite) => {
 		setContent(next);
@@ -184,7 +247,9 @@ export default function Editor({
 	// nothing of: it writes the one character it was handed, and the write that
 	// should have been made in its place is put in here instead.
 	const handleChange = (next: string) => {
+		// A command is no markdown, and its markers are written as they are.
 		const isTyped =
+			!isShell &&
 			!selection &&
 			next.length === content.length + 1 &&
 			next.slice(0, offset) === content.slice(0, offset) &&
@@ -321,10 +386,10 @@ export default function Editor({
 				});
 
 	// Tab moves the focus on, but for where the editor takes it: to fill in a
-	// completion, or to indent a list or code. Shift+Tab keeps its
+	// completion, to complete a command, or to indent a list or code. Shift+Tab keeps its
 	// project/suggestion shortcuts here, and never steps the focus back.
 	const keepTab = (direction: 1 | -1) =>
-		direction === -1 || isNavigating || !!indent(direction);
+		direction === -1 || isNavigating || isShell || !!indent(direction);
 
 	// Keys the text area would otherwise answer on its own: the completions take
 	// Enter and the arrows while they are open.
@@ -341,7 +406,14 @@ export default function Editor({
 		)
 			return true;
 
-		// The completions fill in their item on Tab.
+		if (key.ctrl && (key.upArrow || key.downArrow) && !isNavigating) {
+			recall(key.upArrow ? -1 : 1);
+			return true;
+		}
+
+		// The completions fill in their item on Tab, and a command is completed.
+		if (key.tab && !isNavigating && completion.handleKey(input, key))
+			return true;
 		if (key.tab) return isNavigating || indent(key.shift ? -1 : 1);
 
 		// Ctrl+I only reaches here apart from Tab over the kitty protocol.
@@ -376,6 +448,7 @@ export default function Editor({
 					flexDirection="column"
 				>
 					<Shell />
+					<ShellCompletions completion={completion} />
 					<Commands
 						content={content}
 						setContent={setContent}
@@ -402,6 +475,7 @@ export default function Editor({
 				flexDirection="column"
 			>
 				<Textarea
+					handle={textareaRef}
 					focus={!disabled}
 					value={content}
 					onChange={handleChange}

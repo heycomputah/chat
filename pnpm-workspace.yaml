@@ -45,14 +45,14 @@ catalogs:
     "react-devtools-core": ^8.0.1
     "babel-plugin-react-compiler": "^1.0.0"
   prisma:
-    "prisma": 8.0.0-rc.45
-    "@prisma/orm-postgres": 8.0.0-rc.29
+    "prisma": ^8.0.0-rc.45
+    "@prisma/orm-postgres": ^8.0.0-rc.29
     "@prisma/orm-extension-paradedb": 8.0.0-rc.29
     "@prisma/orm-extension-pgvector": 8.0.0-rc.29
     "prisma-orm-extension-zod": 0.4.1
     "better-auth-prisma-orm": 0.2.4
   ai:
-    "ai": ^7.1.15
+    "ai": ^7.1.17
     "@ai-sdk/amazon-bedrock": ^5.0.168
     "@ai-sdk/anthropic": ^4.0.125
     "@ai-sdk/azure": ^4.0.149

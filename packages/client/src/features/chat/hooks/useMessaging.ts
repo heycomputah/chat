@@ -17,6 +17,7 @@ import { useMessageQueueStore } from "#client/features/chat/stores/useMessageQue
 import { ActiveChatUtils } from "#client/features/chat/utils/ActiveChatUtils.ts";
 import { AttachmentService } from "#client/features/editor/services/AttachmentService.ts";
 import { ComposerService } from "#client/features/editor/services/ComposerService.ts";
+import { SendHistoryService } from "#client/features/editor/services/SendHistoryService.ts";
 import { useComposerStore } from "#client/features/editor/stores/useComposerStore.ts";
 import { MessageQueryService } from "#client/features/message/services/MessageQueryService.ts";
 import { ToolFeedbackService } from "#client/features/part/services/ToolFeedbackService.ts";
@@ -107,6 +108,7 @@ export const useMessaging = () => {
 				// Kept as it is while there is nothing to run, or one still running.
 				const { run } = useShellStore.getState();
 				if (!command || (run && !run.result)) return;
+				SendHistoryService.push({ client, data });
 				ComposerService.setData({
 					client,
 					data: [
@@ -139,6 +141,8 @@ export const useMessaging = () => {
 			if (!session.data) {
 				throw new Error("missing session");
 			}
+
+			if (!queued) SendHistoryService.push({ client, data });
 
 			const { active } = useChatStore.getState();
 			const selectedId = active.chatId;
