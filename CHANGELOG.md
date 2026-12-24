@@ -1,3 +1,9 @@
+## 0.10.35 (2026-12-24)
+
+### Other
+
+- upgrade dependencies [skip ci] ([5e0ad8c](https://github.com/heycomputah/chat/commit/5e0ad8c27b7eaf06bda7d51c5e5c9260cf24f874))
+
 ## 0.10.34 (2026-12-23)
 
 ### Features
