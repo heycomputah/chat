@@ -22,6 +22,7 @@ import type {
 	ToolDefinition,
 	Toolset,
 } from "#core/features/tool/types/tool.ts";
+import { AntigravityToolUtils } from "#core/features/tool/utils/AntigravityToolUtils.ts";
 import { ClaudeCodeToolUtils } from "#core/features/tool/utils/ClaudeCodeToolUtils.ts";
 import { CodexToolUtils } from "#core/features/tool/utils/CodexToolUtils.ts";
 import { CursorToolUtils } from "#core/features/tool/utils/CursorToolUtils.ts";
@@ -44,11 +45,12 @@ export interface ToolCallSpan {
 	active: boolean;
 }
 
-/** How an agent's own tool (Claude Code's, Codex's, Cursor's) is shown, if it is one. */
+/** How an agent's own tool (Claude Code's, Codex's, Cursor's, Antigravity's) is shown, if it is one. */
 const getAgentDisplay = (name: string) =>
 	ClaudeCodeToolUtils.getDisplay(name) ??
 	CodexToolUtils.getDisplay(name) ??
-	CursorToolUtils.getDisplay(name);
+	CursorToolUtils.getDisplay(name) ??
+	AntigravityToolUtils.getDisplay(name);
 
 /** Shown for tools without a display of their own, such as MCP tools. */
 const fallback = (name: string): ToolDisplay<ToolDefinition> => ({

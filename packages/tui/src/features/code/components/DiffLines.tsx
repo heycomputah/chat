@@ -9,6 +9,7 @@ import {
 	useFindHidden,
 	useFindRevealed,
 } from "#client/features/find/hooks/useFindScope.ts";
+import { useThemes } from "#client/features/settings/hooks/useThemes.ts";
 import { type CodeResult, CodeUtils } from "#core/core/utils/CodeUtils.ts";
 import {
 	type DiffContext,
@@ -88,6 +89,7 @@ function ChangedLines({
 	>;
 	language: string | null;
 }) {
+	const { theme } = useThemes();
 	const { highlighted: beforeHL } = useCode({
 		code: change.lineBefore,
 		language,
@@ -98,7 +100,7 @@ function ChangedLines({
 	});
 
 	const bgColor = (type: DiffContext["type"], highlighted: CodeResult) => {
-		const color = DiffUtils.color(type, highlighted);
+		const color = DiffUtils.color(type, { theme, code: highlighted });
 		const hex = color?.split(";")[0];
 		return hex ? chalk.bgHex(hex) : chalk;
 	};
@@ -120,7 +122,12 @@ function ChangedLines({
 				nextBeforeOffset += part.partBefore.length;
 				nextAfterOffset += part.partAfter.length;
 				node = (
-					<Text backgroundColor={DiffUtils.color("changed", beforeHL)}>
+					<Text
+						backgroundColor={DiffUtils.color("changed", {
+							theme,
+							code: beforeHL,
+						})}
+					>
 						<CodeLines
 							code={CodeUtils.extractTokenRange(
 								beforeHL,
@@ -211,7 +218,8 @@ function Block({
 	type: DiffContext["type"];
 	highlighted: CodeResult;
 }) {
-	const backgroundColor = DiffUtils.color(type, highlighted);
+	const { theme } = useThemes();
+	const backgroundColor = DiffUtils.color(type, { theme, code: highlighted });
 	return (
 		<Text backgroundColor={backgroundColor}>
 			{type === "removed" && "-"}

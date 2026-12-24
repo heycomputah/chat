@@ -272,14 +272,20 @@ export const MessageService = {
 				context: (context) =>
 					context.connect(retrieval.memories.map((m) => ({ id: m.id }))),
 			});
-			if (retrieval.embedding) {
-				await tx.orm.public.Message.where({
-					id: created.id,
-					userId: user.id,
-				}).updateAndCount({ embedding: retrieval.embedding });
-			}
 			return MessageUtils.toMessageState(created);
 		});
+		// Outside the transaction, which a vector that can't be stored would undo:
+		// the message is kept without one instead.
+		if (retrieval.embedding) {
+			try {
+				await globalThis.db.orm.public.Message.where({
+					id: message.id,
+					userId: user.id,
+				}).updateAndCount({ embedding: retrieval.embedding });
+			} catch (error) {
+				console.warn("[MessageService] could not store embedding:", error);
+			}
+		}
 		// A prompt is read by whoever wrote it; a reply by whoever has it open.
 		await ChatEventService.activity({
 			userId: user.id,
@@ -544,14 +550,6 @@ export const MessageService = {
 			})
 				.where((m) => m.previousId.in([...deleted]))
 				.updateAll({ previousId: parentId });
-
-			// TODO - confirm relations delete and remove this
-			await tx.orm.public.DreamMessage.where((link) =>
-				link.messageId.in([...deleted]),
-			).deleteAll();
-			await tx.orm.public.MessageContext.where((link) =>
-				link.messageId.in([...deleted]),
-			).deleteAll();
 
 			await tx.orm.public.Message.where({
 				userId: user.id,

@@ -37,7 +37,9 @@ export default function Shell({ children }: { children: ReactNode }) {
 				<Text size="xs" c="dimmed" py={8}>
 					<Kbd size="xs">{os === "macos" ? "⌘" : "Ctrl"}</Kbd> +{" "}
 					<Kbd size="xs">Enter</Kbd> runs the command{" "}
-					{client.shell ? "in your shell" : "in this chat's files"}
+					{client.shell ? "in your shell" : "in this chat's files"},{" "}
+					<Kbd size="xs">Tab</Kbd> completes it, <Kbd size="xs">Ctrl</Kbd> +{" "}
+					<Kbd size="xs">↑↓</Kbd> goes through the ones before
 				</Text>
 			</Popover.Dropdown>
 		</Popover>

@@ -32,6 +32,7 @@ import {
 	useState,
 } from "react";
 import type { BundledLanguage } from "streamdown";
+import { useStableValue } from "#client/core/hooks/useStableValue.ts";
 import { useLayoutStore } from "#client/core/stores/useLayoutStore.ts";
 import { useChatActions } from "#client/features/chat/hooks/useChatActions.ts";
 import { useChatMemories } from "#client/features/chat/hooks/useChatMemories.ts";
@@ -63,6 +64,7 @@ import Content, {
 	type ContentFormatterFunction,
 } from "#gui/core/components/Content.tsx";
 import ErrorBoundary from "#gui/core/components/ErrorBoundary.tsx";
+import { useObjectUrl } from "#gui/core/hooks/useObjectUrl.ts";
 import { AppService } from "#gui/core/services/AppService.ts";
 import { useAppStore } from "#gui/core/stores/useAppStore.ts";
 import {
@@ -74,6 +76,7 @@ import Diff from "#gui/features/code/components/Diff.tsx";
 import FindScope from "#gui/features/find/components/FindScope.tsx";
 import Markdown from "#gui/features/message/components/Markdown.tsx";
 import Image from "#gui/features/part/components/Image.tsx";
+import Media from "#gui/features/part/components/Media.tsx";
 import SourceChip from "#gui/features/part/components/SourceChip.tsx";
 import Web from "#gui/features/part/components/Web.tsx";
 
@@ -198,6 +201,36 @@ function Prose({
 	);
 }
 
+type MediaFile = NonNullable<
+	NonNullable<ReturnType<typeof useFileViewer>["data"]>["media"]
+>;
+
+const isSameMedia = (a: MediaFile, b: MediaFile) =>
+	a.mime === b.mime &&
+	a.data.length === b.data.length &&
+	a.data.every((byte, index) => byte === b.data[index]);
+
+function MediaPreview({ media, path }: { media: MediaFile; path: string }) {
+	// The file is read again whenever the window is focused; only one that has
+	// changed may replace what is playing.
+	const { type, mime, data } = useStableValue(media, isSameMedia);
+	const blob = useMemo(
+		() => new Blob([new Uint8Array(data)], { type: mime }),
+		[data, mime],
+	);
+	const src = useObjectUrl(blob);
+	if (!src) return null;
+	return (
+		<Media
+			key={src}
+			type={type}
+			src={src}
+			filename={PathUtils.name(path)}
+			style={type === "video" ? { maxHeight: "100%" } : undefined}
+		/>
+	);
+}
+
 function FilePreview({ file, repos }: { file: ChatFile; repos: GitRepo[] }) {
 	const content = useFileViewer({ file });
 	const diff = useFileDiff({ file, repos });
@@ -269,6 +302,15 @@ function FilePreview({ file, repos }: { file: ChatFile; repos: GitRepo[] }) {
 					)) ?? <Loader size="xs" my="md" />}
 				</Stack>
 			</Block>
+		);
+	}
+	if (content.data.media) {
+		return (
+			<MediaPreview
+				key={file.path}
+				media={content.data.media}
+				path={file.path}
+			/>
 		);
 	}
 	if (content.data.image) {

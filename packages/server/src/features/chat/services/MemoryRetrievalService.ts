@@ -8,7 +8,11 @@ import type { MessageLike } from "#core/features/data/types/message.ts";
 import type { zUser } from "#core/features/data/types/user.ts";
 import { createEmbeddingCapability } from "#server/core/capabilities/createEmbeddingCapability.ts";
 import { MemorySearchService } from "#server/features/chat/services/MemorySearchService.ts";
+import { SearchUtils } from "#server/features/chat/utils/SearchUtils.ts";
 import { EmbeddingService } from "#server/features/embedding/services/EmbeddingService.ts";
+
+/** Sending a message waits on its embedding, so not for long. */
+const EMBEDDING_TIMEOUT_MS = 10 * 1000;
 
 const MEMORY_BOILERPLATE = `<memory id="" category="" stability="" learned="">\n\n</memory>`;
 
@@ -56,9 +60,15 @@ export const MemoryRetrievalService = {
 
 		try {
 			const capability = await createEmbeddingCapability({ user });
-			const embedding = await capability.runEmbedding({ text });
+			// Unusable vectors are dropped here, as they could not be stored either.
+			const embedding = SearchUtils.embedding(
+				await capability.runEmbedding({
+					text,
+					signal: AbortSignal.timeout(EMBEDDING_TIMEOUT_MS),
+				}),
+			);
 
-			if (message) {
+			if (embedding && message) {
 				const id = typeof message === "string" ? message : message.id;
 				await globalThis.db.orm.public.Message.where({
 					id,
@@ -95,7 +105,7 @@ export const MemoryRetrievalService = {
 	}): Promise<{ memories: MemorySearchResult[]; embedding?: number[] }> => {
 		if (tokens <= 0) return { memories: [] };
 
-		const embedding =
+		let embedding =
 			embed && text.trim()
 				? await MemoryRetrievalService.embed({
 						user,
@@ -104,14 +114,29 @@ export const MemoryRetrievalService = {
 					})
 				: undefined;
 
-		const memories = await MemorySearchService.searchMemories({
-			user,
-			searchText: text,
-			searchEmbedding: embedding,
-			limit: more ? 300 : 100,
-			minConfidence: more ? 0 : 0.5,
-			tokens,
-		});
+		const search = (searchEmbedding?: number[]) =>
+			MemorySearchService.searchMemories({
+				user,
+				searchText: text,
+				searchEmbedding,
+				limit: more ? 300 : 100,
+				minConfidence: more ? 0 : 0.5,
+				tokens,
+			});
+
+		let memories: MemorySearchResult[];
+		try {
+			memories = await search(embedding);
+		} catch (error) {
+			if (!embedding) throw error;
+			// The database takes only so many dimensions, for one.
+			console.warn(
+				"[MemoryRetrievalService] embedding unusable; using lexical retrieval",
+				error,
+			);
+			embedding = undefined;
+			memories = await search();
+		}
 
 		return {
 			memories: MemoryRetrievalService.withinBudget(memories, tokens),
@@ -130,73 +155,51 @@ export const MemoryRetrievalService = {
 	}): Promise<MemorySearchResult[][]> => {
 		if (tokens <= 0) return messages.map(() => []);
 
-		const result: MemorySearchResult[][] = [];
+		const ids = messages.flatMap((source) => ("id" in source ? source.id : []));
+		// Only the ids: a message's content, embedding and metadata can be many MB.
+		const rows = ids.length
+			? await globalThis.db.orm.public.Message.where({
+					userId: user.id,
+					author: "USER",
+				})
+					.where((message) => message.id.in([...new Set(ids)]))
+					.select("id")
+					.include("context", (memory) =>
+						memory.select(
+							"id",
+							"fact",
+							"category",
+							"stability",
+							"evidence",
+							"confidence",
+							"createdAt",
+							"updatedAt",
+						),
+					)
+					.all()
+			: [];
+		const contexts = new Map(rows.map((row) => [row.id, row.context]));
 
-		console.log(
-			">> messages",
-			messages.map((m) => ({
-				text: "text" in m ? m.text : undefined,
-				id: "id" in m ? m.id : undefined,
-			})),
+		const result = await Promise.all(
+			messages.map(async (source): Promise<MemorySearchResult[]> => {
+				if ("text" in source) {
+					const { memories } = await MemoryRetrievalService.build({
+						user,
+						text: source.text.trim().length > 0 ? source.text : "a",
+						tokens,
+						embed: false,
+						more: true,
+					});
+					return memories;
+				}
+				return MemoryRetrievalService.withinBudget(
+					contexts.get(source.id) ?? [],
+					tokens,
+				);
+			}),
 		);
 
-		for (const source of messages) {
-			if ("text" in source) {
-				const { memories } = await MemoryRetrievalService.build({
-					user,
-					text: source.text.trim().length > 0 ? source.text : "a",
-					tokens,
-					embed: false,
-					more: true,
-				});
-
-				console.log(
-					">> from text",
-					{ text: source.text },
-					memories.map((m) => ({ id: m.id, fact: m.fact })),
-				);
-				result.push(memories);
-				continue;
-			}
-
-			const message = await globalThis.db.orm.public.Message.where({
-				id: source.id,
-				userId: user.id,
-				author: "USER",
-			})
-				.include("context", (memory) =>
-					memory.select(
-						"id",
-						"fact",
-						"category",
-						"stability",
-						"evidence",
-						"confidence",
-						"createdAt",
-						"updatedAt",
-					),
-				)
-				.first();
-
-			console.log(
-				">> from message",
-				{
-					text: "text" in source ? source.text : undefined,
-					id: "id" in source ? source.id : undefined,
-				},
-				message?.context.map((m) => ({ id: m.id, fact: m.fact })),
-			);
-
-			if (!message) {
-				result.push([]);
-				continue;
-			}
-
-			result.push(MemoryRetrievalService.withinBudget(message.context, tokens));
-		}
-
 		const seen = new Set<string>();
-		console.log(">> result", result);
 		return result.map((memories) =>
 			memories.filter((memory) => {
 				if (seen.has(memory.id)) return false;

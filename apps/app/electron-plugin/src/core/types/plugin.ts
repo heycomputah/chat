@@ -2,6 +2,7 @@
 
 import type { AfmAvailability, AfmEvent, AfmRequest } from "@afmize/node";
 import type { PluginListenerHandle } from "@capacitor/core";
+import type { AntigravityChannelMessage } from "@computah/agents/antigravity";
 import type { ClaudeCodeChannelMessage } from "@computah/agents/claude";
 import type { CodexChannelMessage } from "@computah/agents/codex";
 import type { CursorChannelMessage } from "@computah/agents/cursor";
@@ -144,6 +145,11 @@ export type DesktopMethods = {
 	codex: { params: CodexChannelMessage; response: void };
 	cursor: { params: CursorChannelMessage; response: void };
 	cursorSignIn: { params: undefined; response: void };
+	/**
+	 * A message to the Antigravity host the main process serves; its own
+	 * arrive as `antigravity`.
+	 */
+	antigravity: { params: AntigravityChannelMessage; response: void };
 
 	/**
 	 * One method of one of computah's surfaces, as
@@ -182,6 +188,7 @@ export type DesktopEvents = {
 	claudeCode: ClaudeCodeChannelMessage;
 	codex: CodexChannelMessage;
 	cursor: CursorChannelMessage;
+	antigravity: AntigravityChannelMessage;
 	computahProgress: { id: string; progress: InstallProgress };
 	ffmpegProgress: { id: string; progress: InstallProgress };
 	updateProgress: { fraction: number };

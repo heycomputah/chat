@@ -1,4 +1,5 @@
 import type { Client } from "#client/client.ts";
+import { ComposerService } from "#client/features/editor/services/ComposerService.ts";
 import { useSendHistoryStore } from "#client/features/editor/stores/useSendHistoryStore.ts";
 import { ShellCommandUtils } from "#client/features/shell/utils/ShellCommandUtils.ts";
 import { zData } from "#core/features/data/types/part.ts";
@@ -38,9 +39,13 @@ export const SendHistoryService = {
 		});
 	},
 
-	/** Keeps what was just sent as the newest entry, unless it already is. */
+	/**
+	 * Keeps what was just sent as the newest entry, unless it already is, and
+	 * ends stepping through the ones before it.
+	 */
 	push: ({ client, data }: { client: Client; data: zData }) => {
 		SendHistoryService.load({ client });
+		useSendHistoryStore.setState({ recall: null });
 		const { entries } = useSendHistoryStore.getState();
 
 		const last = entries.at(-1);
@@ -60,6 +65,44 @@ export const SendHistoryService = {
 			stored.unshift(entry);
 		}
 		client.setStorage(STORAGE_KEY, stored);
+	},
+
+	/**
+	 * Steps the editor back (-1) through what was sent — or, in a command,
+	 * through the commands run — and forward (1) again to what was being
+	 * written. An entry edited on the way keeps its edit until something is sent.
+	 */
+	step: ({ client, direction }: { client: Client; direction: -1 | 1 }) => {
+		SendHistoryService.load({ client });
+		const { entries, recall } = useSendHistoryStore.getState();
+		if (!recall && direction === 1) return;
+
+		const shown = ComposerService.getData({ client });
+		const isCommand =
+			ComposerService.getCommand(
+				DataUtils.getText({ data: shown, join: "" }),
+			) !== null;
+
+		let index = (recall?.index ?? entries.length) + direction;
+		while (
+			entries[index] &&
+			SendHistoryService.isCommand(entries[index]) !== isCommand
+		)
+			index += direction;
+		if (index < 0) return;
+
+		const edits = new Map(recall?.edits);
+		if (recall) edits.set(recall.index, shown);
+		const draft = recall?.draft ?? shown;
+
+		const entry = entries[index];
+		useSendHistoryStore.setState({
+			recall: entry ? { index, draft, edits } : null,
+		});
+		ComposerService.setData({
+			client,
+			data: entry ? (edits.get(index) ?? entry) : draft,
+		});
 	},
 
 	/** Whether an entry is a command run with `!`, rather than a message. */

@@ -8,7 +8,6 @@ import {
 	TextareaUtils,
 	useMouseLayer,
 	useTextareaCompletion,
-	useTextareaHistory,
 } from "better-ink-ui";
 import { type DOMElement, type Key, useInput } from "ink";
 import { useContext, useEffect, useMemo, useRef } from "react";
@@ -25,7 +24,6 @@ import type {
 	Usage,
 } from "#client/features/editor/hooks/useEstimatedTokens.ts";
 import { usePendingAttachments } from "#client/features/editor/hooks/usePendingAttachments.ts";
-import { useSendHistory } from "#client/features/editor/hooks/useSendHistory.ts";
 import { AttachmentService } from "#client/features/editor/services/AttachmentService.ts";
 import { ComposerService } from "#client/features/editor/services/ComposerService.ts";
 import { SendHistoryService } from "#client/features/editor/services/SendHistoryService.ts";
@@ -39,7 +37,6 @@ import { useMessages } from "#client/features/message/hooks/useMessages.ts";
 import { useMessageStore } from "#client/features/message/stores/useMessageStore.ts";
 import { useShellCommand } from "#client/features/shell/hooks/useShellCommand.ts";
 import { ShellCompletionService } from "#client/features/shell/services/ShellCompletionService.ts";
-import { ShellCommandUtils } from "#client/features/shell/utils/ShellCommandUtils.ts";
 import { useUploads } from "#client/features/upload/hooks/useUploads.ts";
 import { FileTypeUtils } from "#core/features/file/utils/FileTypeUtils.ts";
 import { PathUtils } from "#core/features/file/utils/PathUtils.ts";
@@ -153,12 +150,21 @@ export default function Editor({
 	// The atoms are painted before the markdown, so a command or an attachment
 	// standing in the value keeps its own style whatever punctuation it carries.
 	const highlight = useCodeHighlight(content);
+	// Written after a `!`, the content is a command to run, completed on Tab. It
+	// is only text: a path or a `user@host` in it is no command or attachment.
+	const isShell = useShellCommand({ text: content }).command !== null;
 	const partStatus = useEditorPartStore((state) => state.status);
 	const { pending } = usePendingAttachments();
 	const textareaAtoms = useMemo(
 		() =>
-			EditorUtils.textareaAtoms({ value: content, atoms, status: partStatus }),
-		[content, atoms, partStatus],
+			isShell
+				? []
+				: EditorUtils.textareaAtoms({
+						value: content,
+						atoms,
+						status: partStatus,
+					}),
+		[content, atoms, partStatus, isShell],
 	);
 	const labels = useMemo(
 		() => MarkdownUtils.labels({ highlight }),
@@ -189,53 +195,20 @@ export default function Editor({
 
 	const offset = TextareaUtils.offset(content, cursor);
 
-	// Written after a `!`, the content is a command to run, completed on Tab.
-	const isShell = useShellCommand().command !== null;
 	const textareaRef = useRef<TextareaHandle>(null);
-	const completeShell: TextareaCompleter = async ({
-		value,
-		offset,
-		reason,
-	}) => {
-		const start =
-			value.length - value.trimStart().length + ShellCommandUtils.PREFIX.length;
-		if (offset < start) return null;
-		const completions = await ShellCompletionService.complete({
+	const completeShell: TextareaCompleter = ({ value, offset, reason }) =>
+		ShellCompletionService.completeEditor({
 			client,
-			command: value.slice(start),
-			offset: offset - start,
+			text: value,
+			offset,
 			reason,
 		});
-		return (
-			completions && {
-				start: completions.start + start,
-				end: completions.end + start,
-				items: completions.items,
-			}
-		);
-	};
 	const completion = useTextareaCompletion({
 		value: content,
 		offset,
 		complete: isShell ? completeShell : undefined,
 		onEdit: (edit) => textareaRef.current?.edit(edit),
 	});
-
-	// Ctrl+↑/↓ steps back through what was sent — or, in a command, through the
-	// commands run — and forward again to what was being written.
-	const sent = useSendHistory();
-	const history = useTextareaHistory({ entries: sent });
-	const recall = (direction: -1 | 1) => {
-		const current = ComposerService.getData({ client });
-		const isCommand = SendHistoryService.isCommand(current);
-		const filter = (entry: typeof current) =>
-			SendHistoryService.isCommand(entry) === isCommand;
-		const entry =
-			direction === -1
-				? history.back(current, filter)
-				: history.forward(current, filter);
-		if (entry) ComposerService.setData({ client, data: entry });
-	};
 
 	/** Writes content in whole, with the cursor left where the write leaves it. */
 	const write = ({ content: next, offset: to }: MarkdownWrite) => {
@@ -277,6 +250,12 @@ export default function Editor({
 	const paste = (text: string) => {
 		const pasted = text.replace(/\r\n?/g, "\n");
 		if (!pasted) return;
+
+		// Into a command it goes as it is, a dragged file as its escaped path.
+		if (isShell) {
+			insert(pasted);
+			return;
+		}
 
 		// A file dragged onto a macOS terminal arrives as its escaped path
 		// rather than its contents, so it is attached instead of dumped in as
@@ -326,8 +305,10 @@ export default function Editor({
 	useInput(
 		(input, key) => {
 			if (input.toLowerCase() !== "v") return;
-			const plain = key.shift && (key.ctrl || key.super);
-			if (!plain && !key.ctrl) return;
+			const isPlain = key.shift && (key.ctrl || key.super);
+			if (!isPlain && !key.ctrl) return;
+			// A command holds nothing but text, so it is pasted into as such.
+			const plain = isPlain || isShell;
 
 			void (async () => {
 				const clipboard = await ClipboardService.read();
@@ -407,7 +388,8 @@ export default function Editor({
 			return true;
 
 		if (key.ctrl && (key.upArrow || key.downArrow) && !isNavigating) {
-			recall(key.upArrow ? -1 : 1);
+			// Back through what was sent, or in a command the commands run.
+			SendHistoryService.step({ client, direction: key.upArrow ? -1 : 1 });
 			return true;
 		}
 
@@ -449,18 +431,22 @@ export default function Editor({
 				>
 					<Shell />
 					<ShellCompletions completion={completion} />
-					<Commands
-						content={content}
-						setContent={setContent}
-						cursor={cursor}
-						setCursor={setCursor}
-					/>
-					<Attachments
-						content={content}
-						setContent={setContent}
-						cursor={cursor}
-						setCursor={setCursor}
-					/>
+					{!isShell && (
+						<>
+							<Commands
+								content={content}
+								setContent={setContent}
+								cursor={cursor}
+								setCursor={setCursor}
+							/>
+							<Attachments
+								content={content}
+								setContent={setContent}
+								cursor={cursor}
+								setCursor={setCursor}
+							/>
+						</>
+					)}
 				</Box>
 			)}
 			{/* The footer stands in the bottom padding row, so the composer is no

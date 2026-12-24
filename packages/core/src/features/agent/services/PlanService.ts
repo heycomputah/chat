@@ -12,6 +12,7 @@ import {
 	update_plan,
 	type zPlanStepStatus,
 } from "#core/features/tool/tools/plan/update_plan.ts";
+import { AntigravityToolUtils } from "#core/features/tool/utils/AntigravityToolUtils.ts";
 import { ToolUtils } from "#core/features/tool/utils/ToolUtils.ts";
 
 /** The command a message asks for a plan with. */
@@ -38,6 +39,7 @@ const UPDATES: Record<string, (input: Record<string, unknown>) => unknown> = {
 	[update_plan.name]: (input) => input.steps,
 	TodoWrite: (input) => input.todos,
 	updateTodos: (input) => input.todos,
+	[`${AntigravityToolUtils.PREFIX}update_steps`]: AntigravityToolUtils.getSteps,
 };
 
 export interface PlanStep {

@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useContext, useRef } from "react";
-import { ClientContext } from "#client/client.ts";
+import { type Client, ClientContext } from "#client/client.ts";
 import { useSession } from "#client/core/hooks/useSession.ts";
 import { AgentStreamService } from "#client/core/services/StreamService.ts";
 import { useConfig } from "#client/features/agent/hooks/useConfig.ts";
@@ -25,14 +25,17 @@ import { useEmbeddingSettings } from "#client/features/settings/hooks/useEmbeddi
 import { ShellCommandService } from "#client/features/shell/services/ShellCommandService.ts";
 import { useShellStore } from "#client/features/shell/stores/useShellStore.ts";
 import { ShellCommandUtils } from "#client/features/shell/utils/ShellCommandUtils.ts";
-import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type { ChatState } from "#core/features/data/types/chat.ts";
-import type { MessageState } from "#core/features/data/types/message.ts";
+import type {
+	MessageState,
+	zConfig,
+} from "#core/features/data/types/message.ts";
 import type {
 	zData,
 	zDataPart,
 	zToolCallPart,
 } from "#core/features/data/types/part.ts";
+import type { zUser } from "#core/features/data/types/user.ts";
 import { DataUtils } from "#core/features/data/utils/DataUtils.ts";
 import { ModelProviderService } from "#core/features/provider/services/ModelProviderService.ts";
 import { ToolCallUtils } from "#core/features/tool/utils/ToolCallUtils.ts";
@@ -47,6 +50,41 @@ export const sendToolInputMutationKey = [
 	"useMessaging",
 	"sendToolFeedback",
 ] as const;
+
+/** Embeds a message already saved. Never throws, so no send fails by it. */
+const embedMessage = async ({
+	client,
+	user,
+	config,
+	message,
+	text,
+}: {
+	client: Client;
+	user: zUser;
+	config: zConfig;
+	message: string;
+	text: string;
+}) => {
+	try {
+		const provider = (
+			await ClientProviderService.getModelProviders({ client, user })
+		).find((p) => p.name === config.provider);
+		if (!provider) return;
+		const [embedding] = await ModelProviderService.runEmbeddingModel({
+			user,
+			provider,
+			values: [text],
+			config,
+			env: client.providerEnv,
+		});
+		if (!embedding?.length) return;
+		await client.api.embedding.setEmbeddings.mutate([
+			{ type: "message", id: message, embedding },
+		]);
+	} catch (error) {
+		console.warn("[useMessaging] could not embed message:", error);
+	}
+};
 
 export const useMessaging = () => {
 	const client = useContext(ClientContext);
@@ -100,10 +138,9 @@ export const useMessaging = () => {
 
 			// A command, typed after a `!`, is run rather than sent; the `!` is
 			// left behind for the next one.
-			const command =
-				editing || queued
-					? null
-					: ShellCommandUtils.parse(useComposerStore.getState().text);
+			const command = queued
+				? null
+				: ComposerService.getCommand(useComposerStore.getState().text);
 			if (command !== null) {
 				// Kept as it is while there is nothing to run, or one still running.
 				const { run } = useShellStore.getState();
@@ -111,15 +148,7 @@ export const useMessaging = () => {
 				SendHistoryService.push({ client, data });
 				ComposerService.setData({
 					client,
-					data: [
-						[
-							{
-								type: "text",
-								id: CommonUtils.getRandomId(),
-								value: ShellCommandUtils.PREFIX,
-							},
-						],
-					],
+					data: ComposerService.fromText(ShellCommandUtils.PREFIX),
 				});
 				void ShellCommandService.run({ client, command });
 				return;
@@ -231,29 +260,15 @@ export const useMessaging = () => {
 					text.trim() !== DataUtils.getText(editing.message).trim()) &&
 				embeddingConfig
 			) {
-				const provider = (
-					await ClientProviderService.getModelProviders({
-						client,
-						user: session.data.user,
-					})
-				).find((p) => p.name === embeddingConfig?.provider);
-
-				if (provider) {
-					console.log(`[messaging] message changed, embedding new message`);
-					const embeddings = await ModelProviderService.runEmbeddingModel({
-						user: session.data.user,
-						provider,
-						values: [text],
-						config: embeddingConfig,
-						env: client.providerEnv,
-					});
-					if (embeddings[0]?.length) {
-						await client.api.embedding.setEmbeddings.mutate([
-							{ type: "message", id: message.id, embedding: embeddings[0] },
-						]);
-						console.log(`[messaging] embeddings succeeded`);
-					}
-				}
+				// The message is already sent: it goes without an embedding until
+				// this lands, and one that fails is left to the background batches.
+				void embedMessage({
+					client,
+					user: session.data.user,
+					config: embeddingConfig,
+					message: message.id,
+					text,
+				});
 			}
 
 			let chatData: ChatState;

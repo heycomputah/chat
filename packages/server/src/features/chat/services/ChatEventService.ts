@@ -1,6 +1,7 @@
 import { EventEmitter, on } from "node:events";
 import type { ChatEvent } from "#core/features/data/types/chat.ts";
-import { ChatUtils } from "#core/features/data/utils/ChatUtils.ts";
+import { ChatUtils as CoreChatUtils } from "#core/features/data/utils/ChatUtils.ts";
+import { ChatUtils } from "#server/features/chat/utils/ChatUtils.ts";
 
 /**
  * What changes among a user's chats, told to each of their open instances as
@@ -77,12 +78,18 @@ export const ChatEventService = {
 				userId,
 			})
 				.select("createdAt")
-				.include("messages", (message) =>
-					message.select("createdAt", "updatedAt"),
+				.include("messages", (messages) =>
+					messages.combine({
+						createdAt: messages.max("createdAt"),
+						updatedAt: messages.max("updatedAt"),
+					}),
 				)
 				.first();
 			if (!chat) return;
-			at = ChatUtils.getActivity(chat);
+			at = CoreChatUtils.getActivity({
+				...chat,
+				messages: ChatUtils.toLatestMessages(chat.messages),
+			});
 		}
 		await globalThis.db.orm.public.Chat.where({
 			id: chatId,

@@ -19,6 +19,8 @@ import {
 } from "react";
 import { ClientContext } from "#client/client.ts";
 import { useMessaging } from "#client/features/chat/hooks/useMessaging.ts";
+import { SendHistoryService } from "#client/features/editor/services/SendHistoryService.ts";
+import { useCompletionStore } from "#client/features/editor/stores/useCompletionStore.ts";
 import { MarkdownUtils } from "#client/features/message/utils/MarkdownUtils.ts";
 import { useUploads } from "#client/features/upload/hooks/useUploads.ts";
 import { useAttachment } from "#gui/features/editor/hooks/useAttachment.tsx";
@@ -29,8 +31,10 @@ import { useDocument } from "#gui/features/editor/hooks/useDocument.tsx";
 import { useLink } from "#gui/features/editor/hooks/useLink.tsx";
 import { usePaste } from "#gui/features/editor/hooks/usePaste.tsx";
 import { usePlaceholder } from "#gui/features/editor/hooks/usePlaceholder.tsx";
+import { useShellCompletion } from "#gui/features/editor/hooks/useShellCompletion.tsx";
 import { useEditorStore } from "#gui/features/editor/stores/useEditorStore.ts";
 import { EditorUtils } from "#gui/features/editor/utils/EditorUtils.ts";
+import { NodeUtils } from "#gui/features/editor/utils/NodeUtils.ts";
 
 /** How long after Ctrl or Cmd, Shift and V a paste is waited on, and taken as plain. */
 const PLAIN_PASTE_WINDOW = 100;
@@ -144,7 +148,24 @@ export const useEditor = ({
 	const editor = _useEditor({
 		editorProps: {
 			handleDrop: dropOutsideAtom,
-			handlePaste: (_view, event): boolean => {
+			// A command is no Markdown: its backticks and asterisks are written as
+			// they are, rather than taken by the shortcuts they are in a message.
+			handleTextInput: (view, from, to, text) => {
+				if (!NodeUtils.isShell(view.state.doc)) return false;
+				view.dispatch(
+					view.state.tr.insertText(text, from, to).scrollIntoView(),
+				);
+				return true;
+			},
+			handlePaste: (view, event): boolean => {
+				// It holds nothing but text, either, so it is pasted into as such.
+				if (NodeUtils.isShell(view.state.doc)) {
+					plainPaste.current = false;
+					const text = event.clipboardData?.getData("text/plain");
+					if (text) EditorUtils.insertPlain(text);
+					return true;
+				}
+
 				if (plainPaste.current) {
 					plainPaste.current = false;
 					const text = event.clipboardData?.getData("text/plain");
@@ -186,6 +207,25 @@ export const useEditor = ({
 					}, PLAIN_PASTE_WINDOW);
 					return false;
 				}
+				// Back and forward through what was sent, unless a list is open to
+				// move through.
+				if (
+					(event.key === "ArrowUp" || event.key === "ArrowDown") &&
+					event.ctrlKey &&
+					!event.metaKey &&
+					!event.altKey &&
+					!event.shiftKey
+				) {
+					const { isCompletionsOpen, isCompletionsEmpty } =
+						useCompletionStore.getState();
+					if (isCompletionsOpen && !isCompletionsEmpty) return false;
+					SendHistoryService.step({
+						client,
+						direction: event.key === "ArrowUp" ? -1 : 1,
+					});
+					editor.commands.focus("end");
+					return true;
+				}
 				if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
 					if (event.shiftKey) {
 						console.log(editor.getJSON());
@@ -215,6 +255,7 @@ export const useEditor = ({
 			usePaste(),
 			useAttachment(),
 			useCommand(),
+			useShellCompletion(),
 			usePlaceholder(),
 		],
 		coreExtensionOptions: {
@@ -278,8 +319,15 @@ export const useEditor = ({
 		return () => observer.disconnect();
 	}, [ref]);
 
+	const wasFocused = useRef(false);
 	useEffect(() => {
+		if (disabled) wasFocused.current = editor.isFocused;
 		editor.setEditable(!disabled, false);
+		// It loses focus as it is disabled, which running a command does for a
+		// moment: the next one is typed on after the `!` left behind.
+		if (disabled || !wasFocused.current) return;
+		wasFocused.current = false;
+		if (NodeUtils.isShell(editor.state.doc)) editor.commands.focus("end");
 	}, [editor, disabled]);
 
 	useHotkeys([

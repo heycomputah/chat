@@ -10,7 +10,7 @@ import { ToolDisplayUtils } from "#core/features/tool/utils/ToolDisplayUtils.ts"
 /** An agent's call's input, as loose as the agent sends it. */
 export type AgentToolInput = Record<string, any>;
 
-/** How one of an agent's own tools (Claude Code's, Codex's, Cursor's) is shown. */
+/** How one of an agent's own tools (Claude Code's, Codex's, Cursor's, Antigravity's) is shown. */
 export type AgentToolDisplay = ToolDisplay<ToolDefinition> & {
 	/** Whether it can change files, which are then found and shown as diffs. */
 	tracksChanges?: boolean;

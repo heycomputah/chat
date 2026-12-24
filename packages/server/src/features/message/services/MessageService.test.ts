@@ -1,5 +1,6 @@
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import { zConfig } from "#core/features/data/types/message.ts";
+import { ModelProviderService } from "#core/features/provider/services/ModelProviderService.ts";
 import { db } from "#server/db.ts";
 import { ActionService } from "#server/features/chat/services/ActionService.ts";
 import { MessageService } from "#server/features/message/services/MessageService.ts";
@@ -268,5 +269,59 @@ describe("MessageService", () => {
 			b.id,
 			leaf.id,
 		]);
+	});
+
+	describe("when embedding fails", () => {
+		const embedding = {
+			...user,
+			settings: {
+				embeddingConfig: zConfig.parse({
+					provider: ModelProviderService.providers[0].name,
+					model: "test",
+				}),
+			},
+		};
+		const text = {
+			...content,
+			data: [
+				[{ id: CommonUtils.getRandomId(), type: "text" as const, value: "hi" }],
+			],
+		};
+		afterEach(() => void vi.restoreAllMocks());
+
+		it.each([
+			["throws", () => Promise.reject(new Error("offline"))],
+			["returns nothing", async () => []],
+			["returns an empty vector", async () => [[]]],
+			// More dimensions than the database takes.
+			["returns one that can't be stored", async () => [Array(20_000).fill(1)]],
+		])("still sends when the provider %s", async (_, run) => {
+			const spy = vi
+				.spyOn(ModelProviderService, "runEmbeddingModel")
+				.mockImplementation(run);
+			const message = await MessageService.createMessage({
+				user: embedding,
+				...text,
+			});
+			expect(spy).toHaveBeenCalledOnce();
+			const row = await db.orm.public.Message.where({ id: message.id })
+				.select("data", "embedding")
+				.first();
+			expect(row).toEqual({ data: text.data, embedding: null });
+		});
+
+		it("stores one that works", async () => {
+			vi.spyOn(ModelProviderService, "runEmbeddingModel").mockResolvedValue([
+				[1, 0, 0],
+			]);
+			const { id } = await MessageService.createMessage({
+				user: embedding,
+				...text,
+			});
+			const row = await db.orm.public.Message.where({ id })
+				.select("embedding")
+				.first();
+			expect(row?.embedding).toEqual([1, 0, 0]);
+		});
 	});
 });

@@ -4,6 +4,7 @@ import type { FileState } from "#core/features/file/types/file.ts";
 import type { UploadState } from "#core/features/file/types/upload.ts";
 import { FileUtils } from "#core/features/file/utils/FileUtils.ts";
 import { UploadFileService } from "#server/features/upload/services/UploadFileService.ts";
+import { UploadCursorUtils } from "#server/features/upload/utils/UploadCursorUtils.ts";
 
 /**
  * Upload management.
@@ -20,24 +21,28 @@ export const UploadService = {
 		limit?: number;
 		cursor?: string;
 	}) => {
-		let _uploads = globalThis.db.orm.public.Upload.where({
+		const query = globalThis.db.orm.public.Upload.where({
 			userId: user.id,
-		}).orderBy((upload) => upload.createdAt.desc());
-		if (kind) _uploads = _uploads.where({ kind });
-		let uploads = await _uploads.all();
+			...(kind && { kind }),
+		}).orderBy([
+			(upload) => upload.createdAt.desc(),
+			(upload) => upload.id.desc(),
+		]);
 
-		if (limit) {
-			const index = Math.max(
-				0,
-				uploads.findIndex((upload) => upload.id === cursor),
-			);
-			const nextCursor =
-				index + limit < uploads.length ? uploads[index + limit].id : null;
-			uploads = uploads.slice(index, index + limit);
-			return { uploads, nextCursor };
-		}
+		if (!limit) return { uploads: await query.all(), nextCursor: null };
 
-		return { uploads, nextCursor: null };
+		const after = cursor ? UploadCursorUtils.parse(cursor) : null;
+		// One more than asked for tells whether there is another page.
+		const rows = await (after ? query.cursor(after) : query)
+			.limit(limit + 1)
+			.all();
+		const uploads = rows.slice(0, limit);
+		const last = uploads.at(-1);
+		return {
+			uploads,
+			nextCursor:
+				last && rows.length > limit ? UploadCursorUtils.format(last) : null,
+		};
 	},
 
 	getSkills: async ({ user }: { user: zUser }) => {
@@ -64,8 +69,12 @@ export const UploadService = {
 								"updatedAt",
 							)
 							.where((f, fns) =>
-								fns.raw`'SKILL.md' = ANY(ARRAY[${f.path}])`.returns(
-									"pg/bool@1",
+								fns.and(
+									fns.eq(f.userId, user.id),
+									fns.eq(f.uploadId, upload.id),
+									fns.raw`'SKILL.md' = ANY(ARRAY[${f.path}])`.returns(
+										"pg/bool@1",
+									),
 								),
 							)
 							.build(),

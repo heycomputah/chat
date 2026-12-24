@@ -191,6 +191,18 @@ export const FileTypeUtils = {
 		return extension ?? fallback;
 	},
 
+	/**
+	 * Whether a MIME type is audio or video, or undefined for neither. A
+	 * playlist is filed under both, but is text that lists them.
+	 */
+	getMedia: (mime: string): "audio" | "video" | undefined => {
+		if (/mpegurl|scpls/i.test(mime)) return undefined;
+		return /^(audio|video)\//i.exec(mime)?.[1].toLowerCase() as
+			| "audio"
+			| "video"
+			| undefined;
+	},
+
 	/** Whether a file is written in Markdown, so reads as prose. */
 	isMarkdown: (path: string) =>
 		/\.(md|markdown|mdx)$/i.test(PathUtils.name({ path })),

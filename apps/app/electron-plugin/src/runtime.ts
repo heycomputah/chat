@@ -5,6 +5,10 @@ import {
 } from "@afmize/node";
 import { registerPlugin } from "@capacitor/core";
 import {
+	type AntigravityChannelMessage,
+	connectAntigravityHost,
+} from "@computah/agents/antigravity";
+import {
 	type ClaudeCodeChannelMessage,
 	connectClaudeCodeHost,
 } from "@computah/agents/claude";
@@ -34,6 +38,7 @@ import { LaunchRemoteService } from "#client/features/launch/services/LaunchRemo
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import { FileUtils } from "#core/features/file/utils/FileUtils.ts";
 import { createAFMProvider } from "#core/features/provider/providers/model/AFMProvider.ts";
+import { createAntigravityProvider } from "#core/features/provider/providers/model/AntigravityProvider.ts";
 import { createClaudeCodeProvider } from "#core/features/provider/providers/model/ClaudeCodeProvider.ts";
 import { createCodexProvider } from "#core/features/provider/providers/model/CodexProvider.ts";
 import { createCursorProvider } from "#core/features/provider/providers/model/CursorProvider.ts";
@@ -51,9 +56,12 @@ let nextAfmKey = 1;
 const claudeCodeListeners = new Set<
 	(message: ClaudeCodeChannelMessage) => void
 >();
-/** Who listens for what the main process's Codex and Cursor hosts send. */
+/** Who listens for what the main process's Codex, Cursor and Antigravity hosts send. */
 const codexListeners = new Set<(message: CodexChannelMessage) => void>();
 const cursorListeners = new Set<(message: CursorChannelMessage) => void>();
+const antigravityListeners = new Set<
+	(message: AntigravityChannelMessage) => void
+>();
 let updateListener: ((fraction: number) => void) | undefined;
 /** Install progress from the main process's computah, for the call it belongs to. */
 let computahProgress:
@@ -101,6 +109,9 @@ function connect(): DesktopPlugin {
 	});
 	void desktop.addListener("cursor", (message) => {
 		for (const listener of cursorListeners) listener(message);
+	});
+	void desktop.addListener("antigravity", (message) => {
+		for (const listener of antigravityListeners) listener(message);
 	});
 	void desktop.addListener("computahProgress", (payload) =>
 		computahProgress?.(payload),
@@ -236,6 +247,16 @@ function create(desktop: DesktopPlugin): DesktopRuntime {
 		() => desktop.cursorSignIn(),
 	);
 
+	const AntigravityProvider = createAntigravityProvider(
+		connectAntigravityHost({
+			post: (message) => void desktop.antigravity(message),
+			listen: (handler) => {
+				antigravityListeners.add(handler);
+				return () => antigravityListeners.delete(handler);
+			},
+		}),
+	);
+
 	const platform = getPlatform();
 
 	return {
@@ -249,6 +270,7 @@ function create(desktop: DesktopPlugin): DesktopRuntime {
 			ClaudeCodeProvider,
 			CodexProvider,
 			CursorProvider,
+			AntigravityProvider,
 		],
 		shell: {
 			os: platform === "windows" || platform === "linux" ? platform : "macos",

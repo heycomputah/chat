@@ -58,9 +58,10 @@ export function createGuiClient({ runtime }: { runtime: ClientRuntime }) {
 
 				return EditorUtils.getData(editor);
 			},
-			getText: () =>
-				useEditorStore.getState().editor?.getText({ blockSeparator: "\n" }) ??
-				"",
+			getText: () => {
+				const { editor } = useEditorStore.getState();
+				return editor ? EditorUtils.getText(editor) : "";
+			},
 			setData: ({ data }) => {
 				const { editor } = useEditorStore.getState();
 				if (!editor) return;

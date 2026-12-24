@@ -176,7 +176,7 @@ const toData = ({ messages }: ClaudeCodeSubagentProgress): zData => {
 /** What a part keeps of this provider's metadata: where its session was left. */
 const signatureMetadata = (metadata: Record<string, unknown>) => {
 	const kept: Record<string, string> = {};
-	for (const key of ["sessionId", "cursor"])
+	for (const key of ["sessionId", "cursor", "parentToolCallId"])
 		if (typeof metadata[key] === "string") kept[key] = metadata[key] as string;
 	return kept;
 };

@@ -90,30 +90,6 @@ export function testUser(overrides: Partial<zUser> = {}): zUser {
 	});
 
 	afterAll(async () => {
-		// TODO - confirm relations delete and remove this
-		const dreams = await globalThis.db.orm.public.Dream.where({
-			userId: user.id,
-		})
-			.select("id")
-			.all();
-
-		for (const dream of dreams) {
-			await globalThis.db.orm.public.DreamMessage.where({
-				dreamId: dream.id,
-			}).deleteAll();
-		}
-
-		const messages = await globalThis.db.orm.public.Message.where({
-			userId: user.id,
-		})
-			.select("id")
-			.all();
-		for (const message of messages) {
-			await globalThis.db.orm.public.MessageContext.where({
-				messageId: message.id,
-			}).deleteAll();
-		}
-
 		await globalThis.db.orm.public.User.where({ id: user.id }).deleteFirst();
 	});
 

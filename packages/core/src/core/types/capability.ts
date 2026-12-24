@@ -73,7 +73,10 @@ export interface GitHubCapability {
 export interface EmbeddingCapability {
 	getEmbedding: (_: { message: MessageLike }) => Promise<number[] | null>;
 
-	runEmbedding: (_: { text: string }) => Promise<number[]>;
+	runEmbedding: (_: {
+		text: string;
+		signal?: AbortSignal;
+	}) => Promise<number[]>;
 }
 
 export interface SubagentsCapability {

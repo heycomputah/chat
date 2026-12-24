@@ -16,7 +16,7 @@
 		"./*": "./src/*"
 	},
 	"dependencies": {
-		"@computah/agents": "^0.2.5",
+		"@computah/agents": "^0.2.6",
 		"@computah/files": "^0.1.5",
 		"@computah/tools": "^0.1.13",
 		"@cursor/sdk": "^1.7.0",

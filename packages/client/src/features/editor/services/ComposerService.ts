@@ -7,6 +7,8 @@ import type { AttachmentItem } from "#client/features/editor/types/attachment.ts
 import type { EditorNode } from "#client/features/editor/types/node.ts";
 import { AttachmentUtils } from "#client/features/editor/utils/AttachmentUtils.ts";
 import { EditorNodeUtils } from "#client/features/editor/utils/EditorNodeUtils.ts";
+import { ShellCommandUtils } from "#client/features/shell/utils/ShellCommandUtils.ts";
+import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type { MessageState } from "#core/features/data/types/message.ts";
 import type { zData } from "#core/features/data/types/part.ts";
 
@@ -31,20 +33,39 @@ export interface ClientInput {
 /** The message being written: its content in the editor, and what sending it does. */
 export const ComposerService = {
 	/**
+	 * The command `text` runs when it is what the editor holds: everything after
+	 * a leading `!`, which may still be empty. Null for a message, and for an
+	 * edit of one, which is never run.
+	 */
+	getCommand: (text: string): string | null =>
+		useComposerStore.getState().mode.kind === "edit"
+			? null
+			: ShellCommandUtils.parse(text),
+
+	/** A command, or any other text, as the message it is kept as. */
+	fromText: (text: string): zData => [
+		[{ type: "text", id: CommonUtils.getRandomId(), value: text }],
+	],
+
+	/**
 	 * Reads the message being written back out of the editor, as `zData`, and
 	 * keeps {@link useComposerStore} in step with it — the one place every
-	 * reader of the current content, in either runtime, can trust.
+	 * reader of the current content, in either runtime, can trust. A command is
+	 * only ever the text it was typed as: no Markdown, and nothing attached.
 	 */
 	getData: ({ client }: { client: Client }): zData => {
 		if (!client.input) throw new Error("missing client input");
 
-		const data = client.input
-			.getData({ client })
-			.map((step) =>
-				step.filter((part) => part.type !== "text" || part.value.length),
-			);
+		const text = client.input.getText({ client });
+		const written =
+			ComposerService.getCommand(text) !== null
+				? ComposerService.fromText(text)
+				: client.input.getData({ client });
+		const data = written.map((step) =>
+			step.filter((part) => part.type !== "text" || part.value.length),
+		);
 		useComposerStore.getState().setData(data);
-		useComposerStore.getState().setText(client.input.getText({ client }));
+		useComposerStore.getState().setText(text);
 		return data;
 	},
 

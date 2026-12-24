@@ -33,7 +33,9 @@ describe("chat ownership and project lifecycle", () => {
 				projectId: foreignProject.id,
 			}),
 		).rejects.toThrow();
-		await ChatService.deleteChat({ user: stranger, chat: message.chatId });
+		await expect(
+			ChatService.deleteChat({ user: stranger, chat: message.chatId }),
+		).rejects.toThrow();
 		const chat = await ChatService.getChat({ user, chat: message.chatId });
 		expect(chat.projectId).toBeNull();
 		expect(chat.title).not.toBe("hijacked");
@@ -51,7 +53,6 @@ describe("chat ownership and project lifecycle", () => {
 			...content,
 			projectId: project.id,
 		});
-		await ChatService.deleteChat({ user, chat: first.chatId });
 		await ChatService.deleteChat({ user, chat: first.chatId });
 		await expect(
 			ChatService.getChat({ user, chat: first.chatId }),

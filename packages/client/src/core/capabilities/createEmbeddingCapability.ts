@@ -15,7 +15,7 @@ export const createEmbeddingCapability: CapabilityFactory<
 		return await client.api.embedding.getMessageEmbedding.query(message);
 	},
 
-	runEmbedding: async ({ text }) => {
+	runEmbedding: async ({ text, signal }) => {
 		const config = user.settings.embeddingConfig;
 		if (!config) throw new Error("missing embedding config");
 
@@ -29,6 +29,7 @@ export const createEmbeddingCapability: CapabilityFactory<
 				user,
 				provider,
 				values: [text],
+				signal,
 				config,
 				env: client.providerEnv,
 			})

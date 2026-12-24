@@ -5,11 +5,13 @@ import { z } from "zod";
 import { useCapabilities } from "#client/core/hooks/useCapabilities.ts";
 import { useStableKey } from "#client/core/hooks/useStableKey.ts";
 import { useMcp } from "#client/features/agent/hooks/useMcp.ts";
+import { useMcpLogStore } from "#client/features/agent/stores/useMcpLogStore.ts";
 import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import type { zDataSimplePart } from "#core/features/data/types/part.ts";
 import type { zMCPServers } from "#core/features/data/types/user.ts";
 import { ToolService } from "#core/features/tool/services/ToolService.ts";
 import type { Tool, Toolset } from "#core/features/tool/types/tool.ts";
+import { JsonSchemaUtils } from "#core/features/tool/utils/JsonSchemaUtils.ts";
 
 export interface McpToolset extends Toolset<void> {
 	server: NonNullable<zMCPServers>[keyof NonNullable<zMCPServers>];
@@ -52,23 +54,30 @@ export const useTools = () => {
 							valid: !error,
 							error,
 						},
-						tools: tools.map(
-							(tool): Tool<any, void> => ({
+						tools: tools.map((tool): Tool<any, void> => {
+							const input = JsonSchemaUtils.toZod(tool.inputSchema);
+							const output = tool.outputSchema
+								? JsonSchemaUtils.toZod(tool.outputSchema)
+								: { schema: z.unknown() };
+							// The server still checks what it is sent, so the tool stays.
+							const error = input.error ?? output.error;
+							if (error)
+								useMcpLogStore
+									.getState()
+									.write(
+										name,
+										"warn",
+										`${tool.name}: part of its schema is left for the server to check: ${CommonUtils.formatError({ error })}`,
+									);
+
+							return {
 								name: tool.name,
 								description: tool.description ?? "",
 								// A server's tool may change files, and never says which.
 								tracksChanges: !tool.annotations?.readOnlyHint,
 
-								input: z.fromJSONSchema(
-									tool.inputSchema as Parameters<typeof z.fromJSONSchema>[0],
-								),
-								output: tool.outputSchema
-									? z.fromJSONSchema(
-											tool.outputSchema as Parameters<
-												typeof z.fromJSONSchema
-											>[0],
-										)
-									: z.unknown(),
+								input: input.schema,
+								output: output.schema,
 
 								execute: async ({
 									input,
@@ -112,8 +121,8 @@ export const useTools = () => {
 								},
 
 								capabilities: void 0,
-							}),
-						),
+							};
+						}),
 						server,
 						client,
 					}),

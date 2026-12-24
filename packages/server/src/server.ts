@@ -5,6 +5,7 @@ import { CommonUtils } from "#core/core/utils/CommonUtils.ts";
 import { createLogger } from "#core/logger.ts";
 import { ApiService } from "#server/core/services/ApiService.ts";
 import { AuthService } from "#server/core/services/AuthService.ts";
+import { WorkerService } from "#server/core/services/WorkerService.ts";
 import { ActionRunnerService } from "#server/features/agent/services/ActionRunnerService.ts";
 import { DreamRunnerService } from "#server/features/agent/services/DreamRunnerService.ts";
 import { EmbeddingRunnerService } from "#server/features/embedding/services/EmbeddingRunnerService.ts";
@@ -30,7 +31,7 @@ if (import.meta.main) {
 		);
 		res.setHeader(
 			"Access-Control-Allow-Headers",
-			"Content-Type, Transfer-Encoding, Authorization, X-Requested-With, Accept, tRPC-Accept, X-Mcp-Url, Mcp-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name, Cache-Control, Last-Event-ID, X-Computah-Instance",
+			"Content-Type, Transfer-Encoding, Authorization, X-Requested-With, Accept, tRPC-Accept, X-Mcp-Url, Mcp-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name, Cache-Control, Last-Event-ID, X-Computah-Instance, X-Computah-Authorization",
 		);
 
 		if (req.method === "OPTIONS") {
@@ -63,12 +64,17 @@ if (import.meta.main) {
 			process.exit(0);
 			return;
 		}
-		const work = async () => {
-			await ActionRunnerService.next();
-			await DreamRunnerService.next();
-			await EmbeddingRunnerService.next();
-			setTimeout(() => void work(), 5 * 1000);
-		};
-		void work();
+		WorkerService.start({
+			name: "actions",
+			next: () => ActionRunnerService.next(),
+		});
+		WorkerService.start({
+			name: "dreams",
+			next: () => DreamRunnerService.next(),
+		});
+		WorkerService.start({
+			name: "embeddings",
+			next: () => EmbeddingRunnerService.next(),
+		});
 	});
 }

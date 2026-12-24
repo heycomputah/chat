@@ -1,6 +1,7 @@
-import type { ResolvedPos } from "@tiptap/pm/model";
+import type { Node, ResolvedPos } from "@tiptap/pm/model";
 import type { EditorState } from "@tiptap/pm/state";
 import type { NodeConfig } from "@tiptap/react";
+import { ComposerService } from "#client/features/editor/services/ComposerService.ts";
 import {
 	EditorPartUtils,
 	type zEditorPart,
@@ -37,6 +38,15 @@ export const NodeUtils = {
 		const char = state.doc.nodeAt(pos);
 		return !!char?.marks.some((mark) => mark.type.spec.code);
 	},
+
+	/**
+	 * Whether the document is a command, written after a `!`: only ever the
+	 * text it is, so nothing typed in it opens a list or becomes a chip.
+	 */
+	isShell: (doc: Node) =>
+		ComposerService.getCommand(
+			doc.textBetween(0, doc.content.size, "\n", "\uFFFC"),
+		) !== null,
 
 	/**
 	 * The text of the block a position is in, up to it, read the way a plain

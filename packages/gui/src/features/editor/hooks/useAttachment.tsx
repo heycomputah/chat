@@ -86,6 +86,7 @@ const Attachment = Node.create({
 				// as an escaped space is typed into it.
 				allowSpaces: true,
 				findSuggestionMatch: ({ $position }) => {
+					if (NodeUtils.isShell($position.doc)) return null;
 					const { text, start } = NodeUtils.textBefore($position);
 					const match = AttachmentUtils.match(text);
 					if (!match) return null;

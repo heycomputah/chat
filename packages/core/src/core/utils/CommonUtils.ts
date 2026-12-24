@@ -89,6 +89,14 @@ export const CommonUtils = {
 		mcp: "/@/mcp",
 	},
 
+	/** What the MCP relay reads for itself, and keeps from the MCP server. */
+	mcpHeaders: {
+		/** The MCP server to reach. */
+		url: "x-mcp-url",
+		/** The user's session, as `Authorization` is the MCP server's. */
+		authorization: "x-computah-authorization",
+	},
+
 	/**
 	 * Where a sign-in in the system browser returns to a host app, by the URL
 	 * scheme it registers. The server appends `#token=`.

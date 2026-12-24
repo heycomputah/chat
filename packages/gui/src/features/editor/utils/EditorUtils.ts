@@ -1,10 +1,12 @@
 import { Fragment, type Node, Slice } from "@tiptap/pm/model";
 import { Selection } from "@tiptap/pm/state";
 import type { Content, Editor, JSONContent } from "@tiptap/react";
+import { ComposerService } from "#client/features/editor/services/ComposerService.ts";
 import { useEditorPartStore } from "#client/features/editor/stores/useEditorPartStore.ts";
 import type { EditorNode } from "#client/features/editor/types/node.ts";
 import { EditorNodeUtils } from "#client/features/editor/utils/EditorNodeUtils.ts";
 import type { zData } from "#core/features/data/types/part.ts";
+import { DataUtils } from "#core/features/data/utils/DataUtils.ts";
 import {
 	EditorPartUtils,
 	type EditorRun,
@@ -39,7 +41,23 @@ const markdown = (editor: Editor) =>
 		}
 	).markdown.manager;
 
+/** Each part node as the text a plain buffer would hold in its place. */
+const textSerializers = Object.fromEntries(
+	Object.keys(PART_TYPES).map((name) => [
+		name,
+		({ node }: { node: Node }) => {
+			const part = useEditorPartStore.getState().parts[node.attrs.id];
+			if (!part) return "";
+			return part.type === "paste" ? part.text : EditorPartUtils.toText(part);
+		},
+	]),
+);
+
 export const EditorUtils = {
+	/** What the document reads as, a line to a block, with nothing escaped. */
+	getText: (editor: Editor) =>
+		editor.getText({ blockSeparator: "\n", textSerializers }),
+
 	/**
 	 * The message the document holds: its text as the Markdown it is written
 	 * in, and the parts standing among it as themselves.
@@ -74,9 +92,22 @@ export const EditorUtils = {
 	 * The inverse of {@link EditorUtils.getData}: a message written into the
 	 * document. Each run of text, with the inline parts in among it, is parsed
 	 * from the Markdown it is written in; a quote or a paste goes in between
-	 * them as its own node.
+	 * them as its own node. A command is no Markdown, and goes in as it is.
 	 */
 	setData: (editor: Editor, data: zData) => {
+		const written = DataUtils.getText({ data, join: "" });
+		if (ComposerService.getCommand(written) !== null) {
+			useEditorPartStore.getState().setParts([]);
+			editor.commands.setContent({
+				type: "doc",
+				content: written.split("\n").map((line) => ({
+					type: "paragraph",
+					content: line ? [{ type: "text", text: line }] : [],
+				})),
+			});
+			return;
+		}
+
 		const run = data.flat().filter(EditorPartUtils.isRun);
 		useEditorPartStore.getState().setParts(run.filter(EditorPartUtils.is));
 

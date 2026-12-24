@@ -214,8 +214,8 @@ catalogs:
       specifier: ^1.25.0
       version: 1.25.0
     ai:
-      specifier: ^7.1.19
-      version: 7.1.19
+      specifier: ^7.1.20
+      version: 7.1.20
     openai:
       specifier: ^7.82.1
       version: 7.82.1
@@ -296,7 +296,7 @@ importers:
         version: 11.37.2(@types/ws@8.18.2)(typescript@7.1.2)
       ai:
         specifier: catalog:ai
-        version: 7.1.19(zod@4.6.7)
+        version: 7.1.20(zod@4.6.7)
       better-auth:
         specifier: ^1.7.31
         version: 1.7.31(@opentelemetry/api@1.10.0)(mysql2@3.26.1(@types/node@26.6.12))(pg@8.23.1)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.10.0)))(@types/node@26.6.12)(@types/pg@8.23.1)(@types/react@19.3.4)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(react-devtools-core@8.0.1)(redis@6.4.0(@opentelemetry/api@1.10.0))(supports-color@11.0.0)(temporal-polyfill@1.0.9)(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(ws@8.23.4)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.21)(vitest@5.1.2)
@@ -453,11 +453,11 @@ importers:
         specifier: catalog:ai
         version: 1.1.0(koffi@3.5.1)
       '@computah/agents':
-        specifier: ^0.2.5
-        version: 0.2.5(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(supports-color@11.0.0)(zod@4.6.7))(koffi@3.5.1)(zod@4.6.7)
+        specifier: ^0.2.6
+        version: 0.2.6(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(supports-color@11.0.0)(zod@4.6.7))(koffi@3.5.1)(zod@4.6.7)
       '@computah/files':
         specifier: ^0.1.5
-        version: 0.1.5(ai@7.1.19(zod@4.6.7))(supports-color@11.0.0)
+        version: 0.1.5(ai@7.1.20(zod@4.6.7))(supports-color@11.0.0)
       '@computah/tools':
         specifier: ^0.1.13
         version: 0.1.13
@@ -536,11 +536,11 @@ importers:
   packages/client:
     dependencies:
       '@computah/agents':
-        specifier: ^0.2.5
-        version: 0.2.5(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(supports-color@11.0.0)(zod@4.6.7))(koffi@3.5.1)(zod@4.6.7)
+        specifier: ^0.2.6
+        version: 0.2.6(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(supports-color@11.0.0)(zod@4.6.7))(koffi@3.5.1)(zod@4.6.7)
       '@computah/files':
         specifier: ^0.1.5
-        version: 0.1.5(ai@7.1.19(zod@4.6.7))(supports-color@11.0.0)
+        version: 0.1.5(ai@7.1.20(zod@4.6.7))(supports-color@11.0.0)
       '@computah/tools':
         specifier: ^0.1.13
         version: 0.1.13
@@ -654,11 +654,11 @@ importers:
         specifier: catalog:ai
         version: 1.25.0(zod@4.6.7)
       '@computah/agents':
-        specifier: ^0.2.5
-        version: 0.2.5(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(supports-color@11.0.0)(zod@4.6.7))(koffi@3.5.1)(zod@4.6.7)
+        specifier: ^0.2.6
+        version: 0.2.6(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(supports-color@11.0.0)(zod@4.6.7))(koffi@3.5.1)(zod@4.6.7)
       '@computah/files':
         specifier: ^0.1.5
-        version: 0.1.5(ai@7.1.19(zod@4.6.7))(supports-color@11.0.0)
+        version: 0.1.5(ai@7.1.20(zod@4.6.7))(supports-color@11.0.0)
       '@computah/tools':
         specifier: ^0.1.13
         version: 0.1.13
@@ -672,8 +672,8 @@ importers:
         specifier: catalog:prisma
         version: 8.0.1(e5bae0be2b7710f7786f16752ddf043e)
       diff:
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^10.0.0
+        version: 10.0.0
       fastest-levenshtein:
         specifier: ^1.0.16
         version: 1.0.16
@@ -731,7 +731,7 @@ importers:
     dependencies:
       '@browser-ai/web-llm':
         specifier: ^3.0.4
-        version: 3.0.4(@mlc-ai/web-llm@0.2.89)(ai@7.1.19(zod@4.6.7))
+        version: 3.0.4(@mlc-ai/web-llm@0.2.89)(ai@7.1.20(zod@4.6.7))
       '@gfazioli/mantine-json-tree':
         specifier: ^3.7.10
         version: 3.7.10(@mantine/core@9.9.1(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.9.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tabler/icons-react@3.61.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1462,8 +1462,8 @@ packages:
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
 
-  '@computah/agents@0.2.5':
-    resolution: {integrity: sha512-qE7AsUTx2wKGNiwKM6j5BbxH95ARi4ZOi1/Cf/wSUCV9QiDFBjw2ChkiAf49XZaiVfrjS/5ia4B5pbEt8lR3/g==}
+  '@computah/agents@0.2.6':
+    resolution: {integrity: sha512-8MXi9dHpvolgHQWOJfxUFuiwGO289mmVCywR/dxtvsKmUvfW8a0pbgKTSlx0Pc3FsRlgWUBMpU1KIc7+YEbU3A==}
     peerDependencies:
       zod: ^4.1.8
 
@@ -4406,8 +4406,8 @@ packages:
     engines: {node: '>=18.18'}
     hasBin: true
 
-  ai@7.1.19:
-    resolution: {integrity: sha512-Kf3A6asNvONA3TAe8T7kEXxI23F0BiCsR7a1IMFVmGs/1aluSmAR1HbIRNo5FLceqS7LBAqo2Y8KEp7ht11O0g==}
+  ai@7.1.20:
+    resolution: {integrity: sha512-G9WB3ySgM3Bz+0YsHcupuokODZAZucSgMZFXwa7GV8MjxD0njAM6lTabQ7n1K8YMpzTmvNUJtJ1Jgw0T6yIZsg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -5471,16 +5471,15 @@ packages:
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
 
+  diff@10.0.0:
+    resolution: {integrity: sha512-JBrbg2XtsaFifDjzmWwv6bf3AXUPbwdm0MBwp4TrrdZB2rCc1uk2SQnIx0rvaUryuXB4Ae9KmQjJojv/bhhRcg==}
+
   diff@5.2.2:
     resolution: {integrity: sha512-vtcDfH3TOjP8UekytvnHH1o1P4FcUdt4eQ1Y+Abap1tk/OB2MWQvcwS2ClCd1zuIhc3JKOx6p3kod8Vfys3E+A==}
     engines: {node: '>=0.3.1'}
 
   diff@8.0.4:
     resolution: {integrity: sha512-DPi0FmjiSU5EvQV0++GFDOJ9ASQUVFh5kD+OzOnYdi7n3Wpm9hWWGfB/O2blfHcMVTL5WkQXSnRiK9makhrcnw==}
-    engines: {node: '>=0.3.1'}
-
-  diff@9.0.0:
-    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
     engines: {node: '>=0.3.1'}
 
   dingbat-to-unicode@1.0.2:
@@ -9443,10 +9442,10 @@ snapshots:
 
   '@braintree/sanitize-url@7.1.2': {}
 
-  '@browser-ai/web-llm@3.0.4(@mlc-ai/web-llm@0.2.89)(ai@7.1.19(zod@4.6.7))':
+  '@browser-ai/web-llm@3.0.4(@mlc-ai/web-llm@0.2.89)(ai@7.1.20(zod@4.6.7))':
     dependencies:
       '@mlc-ai/web-llm': 0.2.89
-      ai: 7.1.19(zod@4.6.7)
+      ai: 7.1.20(zod@4.6.7)
 
   '@canvas/image-data@1.1.0': {}
 
@@ -9571,7 +9570,7 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 2.0.1
 
-  '@computah/agents@0.2.5(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(supports-color@11.0.0)(zod@4.6.7))(koffi@3.5.1)(zod@4.6.7)':
+  '@computah/agents@0.2.6(@anthropic-ai/sdk@1.25.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(supports-color@11.0.0)(zod@4.6.7))(koffi@3.5.1)(zod@4.6.7)':
     dependencies:
       '@afmize/node': 1.1.0(koffi@3.5.1)
       '@ai-sdk/provider': 4.0.43
@@ -9584,7 +9583,7 @@ snapshots:
       - '@modelcontextprotocol/sdk'
       - koffi
 
-  '@computah/files@0.1.5(ai@7.1.19(zod@4.6.7))(supports-color@11.0.0)':
+  '@computah/files@0.1.5(ai@7.1.20(zod@4.6.7))(supports-color@11.0.0)':
     dependencies:
       '@optique/core': 1.4.0
       '@optique/man': 1.4.0
@@ -9594,7 +9593,7 @@ snapshots:
       mime: 4.1.2
       zod: 4.6.7
     optionalDependencies:
-      ai: 7.1.19(zod@4.6.7)
+      ai: 7.1.20(zod@4.6.7)
     transitivePeerDependencies:
       - '@napi-rs/canvas'
       - canvas
@@ -12316,7 +12315,7 @@ snapshots:
 
   agent-cli-detector@0.1.8: {}
 
-  ai@7.1.19(zod@4.6.7):
+  ai@7.1.20(zod@4.6.7):
     dependencies:
       '@ai-sdk/gateway': 4.0.180(zod@4.6.7)
       '@ai-sdk/provider': 4.0.43
@@ -13253,11 +13252,11 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
+  diff@10.0.0: {}
+
   diff@5.2.2: {}
 
   diff@8.0.4: {}
-
-  diff@9.0.0: {}
 
   dingbat-to-unicode@1.0.2: {}
 

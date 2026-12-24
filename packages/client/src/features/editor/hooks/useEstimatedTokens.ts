@@ -161,15 +161,17 @@ export const useEstimatedTokens = <T>({
 		nativeSkills.isFetching;
 	const dependenciesReady =
 		!!session.data &&
-		providers.isSuccess &&
+		// Settled is enough: what failed counts as empty, rather than leaving
+		// everything else uncounted.
+		!providers.isPending &&
 		// A new chat has no history to load: its query is disabled, and so never
 		// succeeds.
 		(sourceMessages.isSuccess || !sourceMessages.isEnabled) &&
-		capabilities.isSuccess &&
-		nativeTools.isSuccess &&
-		mcpTools.isSuccess &&
-		localSkills.isSuccess &&
-		nativeSkills.isSuccess;
+		!capabilities.isPending &&
+		!nativeTools.isPending &&
+		!mcpTools.isPending &&
+		!localSkills.isPending &&
+		!nativeSkills.isPending;
 	const supportsTools = model?.features.includes("language:tools") ?? false;
 
 	const chatTokens = useQuery({

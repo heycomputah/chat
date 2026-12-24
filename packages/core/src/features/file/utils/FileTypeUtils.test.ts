@@ -10,6 +10,16 @@ describe("FileTypeUtils", () => {
 		);
 	});
 
+	it("tells audio and video apart from what only sounds like them", () => {
+		const media = (path: string) =>
+			FileTypeUtils.getMedia(FileTypeUtils.getMimeSync({ path }));
+		expect(media("song.MP3")).toEqual("audio");
+		expect(media("clip.mp4")).toEqual("video");
+		expect(media("playlist.m3u")).toBeUndefined();
+		expect(media("module.ts")).toBeUndefined();
+		expect(media("notes.txt")).toBeUndefined();
+	});
+
 	it("chooses common extensions from mime types", async () => {
 		expect(FileTypeUtils.getExtension({ mime: "text/x-shellscript" })).toEqual(
 			"bash",

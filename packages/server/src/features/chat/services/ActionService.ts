@@ -28,13 +28,14 @@ export const ActionService = {
 			await globalThis.db.orm.public.Action.where({ userId: user.id })
 				.include("message", (message) => message.select("chatId"))
 				.all()
-		).map((action) => {
-			if (action.message === null)
-				throw new Error("TODO TEMP - prisma typing bug");
-			return ActionUtils.toActionState({
-				...action,
-				chatId: action.message.chatId,
-			});
+		).flatMap((action) => {
+			if (action.message === null) return [];
+			return [
+				ActionUtils.toActionState({
+					...action,
+					chatId: action.message.chatId,
+				}),
+			];
 		});
 	},
 
@@ -108,9 +109,8 @@ export const ActionService = {
 		})
 			.include("message", (m) => m.select("chatId"))
 			.first();
-		if (!action) throw new Error("Action not found");
-		if (action.message === null)
-			throw new Error("TODO TEMP - prisma typing bug");
+		if (!action?.message) throw new Error("Action not found");
+
 		await globalThis.db.orm.public.Action.where({
 			id,
 			userId: user.id,

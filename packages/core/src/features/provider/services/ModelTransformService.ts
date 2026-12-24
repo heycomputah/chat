@@ -20,7 +20,7 @@ import { ToolCallUtils } from "#core/features/tool/utils/ToolCallUtils.ts";
 
 type SdkPart =
 	| Exclude<Exclude<ModelMessage["content"][number], string>, FilePart>
-	| (FilePart & { data: Extract<FilePart["data"], { type: "data" }> });
+	| (FilePart & { data: Extract<FilePart["data"], { type: string }> });
 
 type SdkBasicPart = Extract<SdkPart, { type: "text" | "file" }>;
 
@@ -171,7 +171,11 @@ export const ModelTransformService = {
 								type: "file",
 								filename: part.name,
 								mediaType: part.mime,
-								data: { type: "data", data: part.data },
+								data:
+									URL.canParse(part.data) &&
+									/^https?:$/.test(new URL(part.data).protocol)
+										? { type: "url", url: new URL(part.data) }
+										: { type: "data", data: part.data },
 								providerOptions,
 							},
 						];

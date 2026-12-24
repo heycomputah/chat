@@ -7,6 +7,7 @@ import {
 	useFindHidden,
 	useFindRevealed,
 } from "#client/features/find/hooks/useFindScope.ts";
+import { useThemes } from "#client/features/settings/hooks/useThemes.ts";
 import { CodeUtils } from "#core/core/utils/CodeUtils.ts";
 import { DiffUtils } from "#core/features/file/utils/DiffUtils.ts";
 import CodeLines from "#gui/features/code/components/CodeLines.tsx";
@@ -96,6 +97,7 @@ function ChangedLines({
 	>;
 	language: string;
 }) {
+	const { theme } = useThemes();
 	const { highlighted: beforeHL } = useCode({
 		code: change.lineBefore,
 		language,
@@ -122,10 +124,12 @@ function ChangedLines({
 				nextBeforeOffset += part.partBefore.length;
 				nextAfterOffset += part.partAfter.length;
 				node = (
-					<span style={{ backgroundColor: DiffUtils.color("changed") }}>
+					<span
+						style={{ backgroundColor: DiffUtils.color("changed", { theme }) }}
+					>
 						<span
 							style={{
-								backgroundColor: DiffUtils.color("removed"),
+								backgroundColor: DiffUtils.color("removed", { theme }),
 								padding: "2px 4px",
 							}}
 						>
@@ -140,7 +144,7 @@ function ChangedLines({
 						</span>
 						<span
 							style={{
-								backgroundColor: DiffUtils.color("added"),
+								backgroundColor: DiffUtils.color("added", { theme }),
 								padding: "2px 4px",
 							}}
 						>
@@ -161,7 +165,7 @@ function ChangedLines({
 				node = (
 					<span
 						style={{
-							backgroundColor: DiffUtils.color("removed"),
+							backgroundColor: DiffUtils.color("removed", { theme }),
 							padding: "2px 0",
 						}}
 					>
@@ -181,7 +185,7 @@ function ChangedLines({
 				node = (
 					<span
 						style={{
-							backgroundColor: DiffUtils.color("added"),
+							backgroundColor: DiffUtils.color("added", { theme }),
 							padding: "2px 0",
 						}}
 					>
@@ -233,15 +237,11 @@ function Block({
 	type: ReturnType<typeof DiffUtils.context>[number]["type"];
 	expanded?: boolean;
 }) {
+	const { theme } = useThemes();
+	const color = DiffUtils.color(type, { theme });
+
 	return (
-		<Group
-			gap={0}
-			align="flex-start"
-			wrap="nowrap"
-			miw="100%"
-			bg={DiffUtils.color(type)}
-			p={2}
-		>
+		<Group gap={0} align="flex-start" wrap="nowrap" miw="100%" bg={color} p={2}>
 			{(type !== "unchanged" || expanded) && (
 				<Box
 					w={20}
@@ -259,7 +259,7 @@ function Block({
 						// under it is hidden rather than showing through.
 						// It sticks at the block's padding, which this covers.
 						boxShadow: "-16px 0 0 var(--sdm-bg, var(--mantine-color-body))",
-						background: `linear-gradient(${DiffUtils.color(type) ?? "transparent"}, ${DiffUtils.color(type) ?? "transparent"}), var(--sdm-bg, var(--mantine-color-body))`,
+						background: `linear-gradient(${color ?? "transparent"}, ${color ?? "transparent"}), var(--sdm-bg, var(--mantine-color-body))`,
 					}}
 				>
 					{type === "removed" && "-"}

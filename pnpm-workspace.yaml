@@ -53,7 +53,7 @@ catalogs:
     "prisma-orm-extension-zod": ^0.4.4
     "better-auth-prisma-orm": ^0.2.7
   ai:
-    "ai": ^7.1.19
+    "ai": ^7.1.20
     "@ai-sdk/amazon-bedrock": ^5.0.172
     "@ai-sdk/anthropic": ^4.0.128
     "@ai-sdk/azure": ^4.0.152

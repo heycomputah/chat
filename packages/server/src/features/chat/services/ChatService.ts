@@ -9,6 +9,7 @@ import type {
 	ProjectState,
 } from "#core/features/data/types/chat.ts";
 import type { zUser } from "#core/features/data/types/user.ts";
+import { ChatUtils as CoreChatUtils } from "#core/features/data/utils/ChatUtils.ts";
 import { ChatEventService } from "#server/features/chat/services/ChatEventService.ts";
 import { ChatUtils } from "#server/features/chat/utils/ChatUtils.ts";
 
@@ -34,8 +35,11 @@ export const ChatService = {
 					chat.messages.some((message) => message.id.eq(chatLike.id)),
 				),
 			)
-			.include("messages", (message) =>
-				message.select("createdAt", "updatedAt"),
+			.include("messages", (messages) =>
+				messages.combine({
+					createdAt: messages.max("createdAt"),
+					updatedAt: messages.max("updatedAt"),
+				}),
 			)
 			.include("project", (project) => project.select("title", "settings"))
 			.first();
@@ -70,8 +74,11 @@ export const ChatService = {
 						.include("chats", (chat) =>
 							chat
 								.where({ temporary: false })
-								.include("messages", (message) =>
-									message.select("createdAt", "updatedAt"),
+								.include("messages", (messages) =>
+									messages.combine({
+										createdAt: messages.max("createdAt"),
+										updatedAt: messages.max("updatedAt"),
+									}),
 								)
 								.include("project", (project) =>
 									project.select("title", "settings"),
@@ -84,26 +91,21 @@ export const ChatService = {
 				projectId: null,
 				temporary: false,
 			})
-				.include("messages", (message) =>
-					message.select("createdAt", "updatedAt"),
+				.include("messages", (messages) =>
+					messages.combine({
+						createdAt: messages.max("createdAt"),
+						updatedAt: messages.max("updatedAt"),
+					}),
 				)
 				.include("project", (project) => project.select("title", "settings"))
 				.all(),
 		]);
 
-		const timestamp = (chat: ChatState) => {
-			return Math.max(
-				chat.createdAt.toZonedDateTime("UTC").epochMilliseconds,
-				...chat.messages.map(
-					(message) =>
-						message.createdAt.toZonedDateTime("UTC").epochMilliseconds,
-				),
-			);
-		};
-
 		const sortChats = (chats: ChatState[]) => {
 			return chats.sort(
-				(a, b) => timestamp(b) - timestamp(a) || a.id.localeCompare(b.id),
+				(a, b) =>
+					CoreChatUtils.getTimestamp(b) - CoreChatUtils.getTimestamp(a) ||
+					a.id.localeCompare(b.id),
 			);
 		};
 
@@ -118,7 +120,7 @@ export const ChatService = {
 				project,
 				activeAt: Math.max(
 					project.createdAt.toZonedDateTime("UTC").epochMilliseconds,
-					...project.chats.map(timestamp),
+					...project.chats.map(CoreChatUtils.getTimestamp),
 				),
 			}))
 			.sort(
@@ -198,22 +200,7 @@ export const ChatService = {
 			const existing = await tx.orm.public.Chat.where({ userId: user.id, id })
 				.select("id")
 				.first();
-			if (!existing) return;
-			const messages = await tx.orm.public.Message.where({
-				chatId: id,
-				userId: user.id,
-			})
-				.select("id")
-				.all();
-			if (messages.length) {
-				// TODO - confirm relations delete and remove this
-				await tx.orm.public.MessageContext.where((link) =>
-					link.messageId.in(messages.map((message) => message.id)),
-				).deleteAll();
-				await tx.orm.public.DreamMessage.where((link) =>
-					link.messageId.in(messages.map((message) => message.id)),
-				).deleteAll();
-			}
+			if (!existing) throw new Error(`no chat with id ${id}`);
 			await tx.orm.public.Chat.where({ userId: user.id, id }).deleteFirst();
 		});
 		ChatEventService.list(user.id);

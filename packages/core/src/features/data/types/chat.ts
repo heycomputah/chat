@@ -9,6 +9,11 @@ export type ProjectLike = { id: string } | string;
 export const ProjectLike = z.custom<ProjectLike>();
 
 export type ChatState = Model["Chat"] & {
+	/**
+	 * When its messages were last added and written, as one entry holding the
+	 * latest of each, or none without messages. A list so that older clients,
+	 * which look for the latest themselves, read it all the same.
+	 */
 	messages: Pick<Model["Message"], "createdAt" | "updatedAt">[];
 	project: Pick<Model["Project"], "title" | "settings"> | null;
 	/** Whether anything has happened in it since it was last caught up on. */

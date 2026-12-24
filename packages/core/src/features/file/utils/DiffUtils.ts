@@ -38,8 +38,26 @@ const MAX_ALIGN = 1024;
 /** Lines further apart than this are shown as removed and added. */
 const MAX_DISTANCE = 0.5;
 
+/**
+ * Chalky layers for changes. A light background needs a deeper, stronger one
+ * than a dark background to stand out as much.
+ */
+const COLORS = {
+	dark: {
+		added: "rgba(150, 215, 165, 0.18)",
+		removed: "rgba(235, 150, 150, 0.18)",
+	},
+	light: {
+		added: "rgba(110, 185, 130, 0.28)",
+		removed: "rgba(225, 125, 125, 0.26)",
+	},
+} as const;
+
 const length = (tokens: string[]) =>
 	tokens.reduce((total, token) => total + token.length, 0);
+
+const indent = (line: string) =>
+	line.slice(0, line.length - line.trimStart().length);
 
 const isBlank = (token: string | undefined) =>
 	token !== undefined && token.trim() === "";
@@ -340,23 +358,45 @@ export const DiffUtils = {
 		if (lineBefore === lineAfter)
 			return { type: "unchanged", line: lineBefore };
 
+		// Indentation is kept out of the word diff, with only what was added to or
+		// removed from it marked: showing both in full would push the code over by
+		// the two combined, as would folding it into a change next to it.
+		const [indentBefore, indentAfter] = [indent(lineBefore), indent(lineAfter)];
+		let shared = 0;
+		while (
+			shared < indentBefore.length &&
+			indentBefore[shared] === indentAfter[shared]
+		)
+			shared++;
+		const indentation: Run[] = [
+			{ type: "unchanged", tokens: [...indentBefore.slice(0, shared)] },
+			{
+				type: "change",
+				removed: [...indentBefore.slice(shared)],
+				added: [...indentAfter.slice(shared)],
+			},
+		];
+
 		const tokenDiff = diffArrays(
-			lineBefore.match(TOKEN) ?? [],
-			lineAfter.match(TOKEN) ?? [],
+			lineBefore.slice(indentBefore.length).match(TOKEN) ?? [],
+			lineAfter.slice(indentAfter.length).match(TOKEN) ?? [],
 		);
-		const runs = absorb(
-			slide(
-				normalize(
-					tokenDiff.map((change): Run => {
-						if (change.removed)
-							return { type: "change", removed: change.value, added: [] };
-						if (change.added)
-							return { type: "change", removed: [], added: change.value };
-						return { type: "unchanged", tokens: change.value };
-					}),
+		const runs = [
+			...normalize(indentation),
+			...absorb(
+				slide(
+					normalize(
+						tokenDiff.map((change): Run => {
+							if (change.removed)
+								return { type: "change", removed: change.value, added: [] };
+							if (change.added)
+								return { type: "change", removed: [], added: change.value };
+							return { type: "unchanged", tokens: change.value };
+						}),
+					),
 				),
 			),
-		);
+		];
 
 		return {
 			type: "changed",
@@ -484,19 +524,16 @@ export const DiffUtils = {
 		}
 	},
 
-	color: (type: DiffContext["type"], code?: CodeResult): string | undefined => {
-		if (code) {
-			const layer = DiffUtils.color(type);
-			if (!layer) return undefined;
-			return ColorUtils.blend(code.bg ?? "transparent", layer);
-		}
-		switch (type) {
-			case "added":
-				return "rgba(0, 255, 0, 0.1)";
-			case "removed":
-				return "rgba(255, 0, 0, 0.1)";
-			default:
-				return undefined;
-		}
+	/**
+	 * The background of a change: a translucent layer, or, given the code it is
+	 * drawn on, that layer blended over the code's own background.
+	 */
+	color: (
+		type: DiffContext["type"],
+		{ theme, code }: { theme: keyof typeof COLORS; code?: CodeResult },
+	): string | undefined => {
+		if (type !== "added" && type !== "removed") return undefined;
+		const layer = COLORS[theme][type];
+		return code ? ColorUtils.blend(code.bg ?? "transparent", layer) : layer;
 	},
 } as const;

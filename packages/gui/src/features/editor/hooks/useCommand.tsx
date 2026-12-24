@@ -103,6 +103,7 @@ const Command = Node.create({
 				// even as its argument is typed on with spaces.
 				allowSpaces: true,
 				findSuggestionMatch: ({ $position }) => {
+					if (NodeUtils.isShell($position.doc)) return null;
 					const { text, start } = NodeUtils.textBefore($position);
 					const match = CommandUtils.match({
 						line: text,

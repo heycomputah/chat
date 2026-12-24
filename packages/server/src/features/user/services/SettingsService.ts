@@ -80,20 +80,30 @@ export const SettingsService = {
 		update: (old: zSettings) => zSettings;
 	}): Promise<zSettings> => {
 		if (typeof project === "string") project = { id: project };
-		let settings = await SettingsService.getSettings({ user, project });
-		settings = update(TypeUtils.deepClone(settings));
-		if (project?.id) {
-			await globalThis.db.orm.public.Project.where({
-				userId: user.id,
-				id: project.id,
-			}).updateFirst({
-				settings,
-			});
+		const projectId = project?.id;
+
+		// An edit rewrites the whole column, so the row is locked from the read
+		// to the write: one made meanwhile waits, and builds on this one. Not
+		// `FOR UPDATE`, which would also hold up every write referencing the row.
+		return await globalThis.db.transaction(async (tx) => {
+			if (projectId) {
+				const query = tx.orm.public.Project.where({
+					userId: user.id,
+					id: projectId,
+				});
+				const row = await query.select("settings").forNoKeyUpdate().first();
+				if (!row) throw new Error("missing project");
+				const settings = update(TypeUtils.deepClone(row.settings));
+				await query.updateFirst({ settings });
+				return settings;
+			}
+
+			const query = tx.orm.public.User.where({ id: user.id });
+			const row = await query.select("settings").forNoKeyUpdate().first();
+			if (!row) throw new Error("missing user");
+			const settings = update(TypeUtils.deepClone(row.settings));
+			await query.updateFirst({ settings });
 			return settings;
-		}
-		await globalThis.db.orm.public.User.where({ id: user.id }).updateFirst({
-			settings,
 		});
-		return settings;
 	},
 } as const;

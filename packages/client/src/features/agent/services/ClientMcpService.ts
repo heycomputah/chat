@@ -89,8 +89,18 @@ export const ClientMcpService = {
 					new StreamableHTTPClientTransport(
 						new URL(`${client.serverUrl}${CommonUtils.endpoints.mcp}`),
 						{
-							requestInit: {
-								headers: { "X-Mcp-Url": server.url, ...server.headers },
+							requestInit: { headers: server.headers },
+							// Added to each request, as the session can change meanwhile.
+							fetch: (input, init) => {
+								const headers = new Headers(init?.headers);
+								headers.set(CommonUtils.mcpHeaders.url, server.url);
+								const token = client.getToken();
+								if (token)
+									headers.set(
+										CommonUtils.mcpHeaders.authorization,
+										`Bearer ${token}`,
+									);
+								return fetch(input, { ...init, headers });
 							},
 						},
 					),

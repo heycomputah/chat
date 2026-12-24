@@ -127,8 +127,7 @@ export const ChatSearchService = {
 		const results: MessageSearchResult[] = page.flatMap((candidate) => {
 			const message = byId.get(candidate.id);
 			if (!message) return [];
-			if (message.chat === null)
-				throw new Error("TODO TEMP - prisma typing bug");
+			if (message.chat === null) return [];
 			return [{ ...message, chatTitle: message.chat.title }];
 		});
 		return { results, nextCursor };

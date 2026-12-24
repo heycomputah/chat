@@ -1,7 +1,5 @@
 import { Alert, Button, Group, Stack, Text } from "@mantine/core";
 import { ArrowClockwiseIcon, PlayIcon } from "@phosphor-icons/react";
-import { Audio, AudioPlayer, AudioSkin } from "@videojs/react/audio";
-import { Video, VideoPlayer, VideoSkin } from "@videojs/react/video";
 import type { AgentStreamEvent } from "#client/core/services/StreamService.ts";
 import {
 	ExpandScopeContext,
@@ -17,6 +15,7 @@ import FindSegment from "#gui/features/find/components/FindSegment.tsx";
 import CompactionBadge from "#gui/features/message/components/CompactionBadge.tsx";
 import Markdown from "#gui/features/message/components/Markdown.tsx";
 import Image from "#gui/features/part/components/Image.tsx";
+import Media from "#gui/features/part/components/Media.tsx";
 import Thought from "#gui/features/part/components/Thought.tsx";
 import ToolGroup from "#gui/features/part/components/ToolGroup.tsx";
 
@@ -147,28 +146,22 @@ function MessagePartsBody({
 				return (
 					<div key={index}>
 						<CompactionBadge compaction={compaction} id={part.id} />
-						<AudioPlayer title={part.name}>
-							<AudioSkin>
-								<Audio
-									src={`data:${part.mime};base64,${part.data}`}
-									playsInline
-								/>
-							</AudioSkin>
-						</AudioPlayer>
+						<Media
+							type="audio"
+							src={`data:${part.mime};base64,${part.data}`}
+							filename={part.name}
+						/>
 					</div>
 				);
 			} else if (part.mime.startsWith("video/")) {
 				return (
 					<div key={index}>
 						<CompactionBadge compaction={compaction} id={part.id} />
-						<VideoPlayer title={part.name}>
-							<VideoSkin>
-								<Video
-									src={`data:${part.mime};base64,${part.data}`}
-									playsInline
-								/>
-							</VideoSkin>
-						</VideoPlayer>
+						<Media
+							type="video"
+							src={`data:${part.mime};base64,${part.data}`}
+							filename={part.name}
+						/>
 					</div>
 				);
 			}

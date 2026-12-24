@@ -94,7 +94,16 @@ describe("DiffUtils", () => {
 			"let value = await getValue();",
 			"{const→let} value = [+await ]getValue();",
 		],
-		["  foo(bar)", "    foo(bar)", "{  →    }foo(bar)"],
+		["  foo(bar)", "    foo(bar)", "  [+  ]foo(bar)"],
+		["\t\t\tfoo(bar)", "\tfoo(bar)", "\t[-\t\t]foo(bar)"],
+		["foo(bar)", "\tfoo(bar)", "[+\t]foo(bar)"],
+		["\t\tfoo(arg1)", "\t\t\tfoo(arg2)", "\t\t[+\t]foo({arg1→arg2})"],
+		["    x.first", "        x.fifth", "    [+    ]x.{first→fifth}"],
+		[
+			"\tlet value = 1;",
+			"\t\tconst value = 1;",
+			"\t[+\t]{let→const} value = 1;",
+		],
 	])("groups changes within a line: %j -> %j", (before, after, expected) => {
 		expect(parts(before, after)).toEqual([expected]);
 	});

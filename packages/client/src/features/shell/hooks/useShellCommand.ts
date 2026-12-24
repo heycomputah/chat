@@ -7,9 +7,13 @@ import { ShellCommandUtils } from "#client/features/shell/utils/ShellCommandUtil
  * The editor in shell mode: what it holds starts with `!`, so sending it runs
  * it rather than sending it. The last command run stays up while the editor is
  * in shell mode, and for as long as it runs whatever the editor holds.
+ *
+ * @param text What the editor holds, for the editor itself: the store is only
+ * 	in step with it once it has rendered.
  */
-export const useShellCommand = () => {
-	const text = useComposerStore((s) => s.text);
+export const useShellCommand = ({ text: held }: { text?: string } = {}) => {
+	const stored = useComposerStore((s) => s.text);
+	const text = held ?? stored;
 	const isEditing = useComposerStore((s) => s.mode.kind === "edit");
 	const run = useShellStore((s) => s.run);
 	const toolsets = useShellStore((s) => s.toolsets);

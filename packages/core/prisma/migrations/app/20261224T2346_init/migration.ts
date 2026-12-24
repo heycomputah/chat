@@ -22,6 +22,63 @@ export default class M extends Migration<never, End> {
       this.createSchema({ schema: 'public' }),
       this.createExtension({ schema: 'paradedb', extension: 'pg_search' }),
       this.createExtension({ schema: 'public', extension: 'vector' }),
+      rawSql({
+        id: 'try_decode_utf8',
+        label: 'Create function "try_decode_utf8"',
+        operationClass: 'additive',
+        target: { id: 'postgres' },
+        precheck: [],
+        execute: [{
+          description: 'create or replace function public.try_decode_utf8',
+          sql: `
+            CREATE OR REPLACE FUNCTION public.try_decode_utf8(b bytea)
+            RETURNS text
+            LANGUAGE plpgsql
+            IMMUTABLE PARALLEL SAFE
+            AS $function$
+            DECLARE decoded text;
+            BEGIN
+              decoded := convert_from(b, 'UTF8');
+              IF LENGTH(decoded) > 0 THEN
+                RETURN decoded;
+              END IF;
+              RETURN NULL;
+            EXCEPTION WHEN OTHERS THEN
+              RETURN NULL;
+            END;
+            $function$;
+          `,
+        }],
+        postcheck: [],
+      }),
+      rawSql({
+        id: 'try_extract_text',
+        label: 'Create function "try_extract_text"',
+        operationClass: 'additive',
+        target: { id: 'postgres' },
+        precheck: [],
+        execute: [{
+          description: 'create or replace function public.try_extract_text',
+          sql: `
+            CREATE OR REPLACE FUNCTION public.try_extract_text(j jsonb)
+            RETURNS text
+            LANGUAGE plpgsql
+            IMMUTABLE PARALLEL SAFE
+            AS $function$
+            DECLARE extracted text;
+            BEGIN
+              SELECT string_agg("dataPart"->>'value', ' ')
+              INTO extracted
+              FROM jsonb_array_elements(j) AS "step",
+                jsonb_array_elements("step") AS "dataPart"
+              WHERE "dataPart"->>'type' = 'text';
+              RETURN extracted;
+            END;
+            $function$;
+          `,
+        }],
+        postcheck: [],
+      }),
       this.createNativeEnumType({
         schema: 'public',
         typeName: 'Author',
@@ -1001,146 +1058,6 @@ export default class M extends Migration<never, End> {
           onDelete: 'cascade',
           onUpdate: 'cascade',
         },
-      }),
-      /* Manual */
-      rawSql({
-        id: 'try_decode_utf8',
-        label: 'Create function "try_decode_utf8"',
-        operationClass: 'additive',
-        target: { id: 'postgres' },
-        precheck: [],
-        execute: [{
-          description: 'create or replace function public.try_decode_utf8',
-          sql: `
-            CREATE OR REPLACE FUNCTION public.try_decode_utf8(b bytea)
-            RETURNS text
-            LANGUAGE plpgsql
-            IMMUTABLE PARALLEL SAFE
-            AS $function$
-            DECLARE decoded text;
-            BEGIN
-              decoded := convert_from(b, 'UTF8');
-              IF LENGTH(decoded) > 0 THEN
-                RETURN decoded;
-              END IF;
-              RETURN NULL;
-            EXCEPTION WHEN OTHERS THEN
-              RETURN NULL;
-            END;
-            $function$;
-          `,
-        }],
-        postcheck: [],
-      }),
-      rawSql({
-        id: 'try_extract_text',
-        label: 'Create function "try_extract_text"',
-        operationClass: 'additive',
-        target: { id: 'postgres' },
-        precheck: [],
-        execute: [{
-          description: 'create or replace function public.try_extract_text',
-          sql: `
-            CREATE OR REPLACE FUNCTION public.try_extract_text(j jsonb)
-            RETURNS text
-            LANGUAGE plpgsql
-            IMMUTABLE PARALLEL SAFE
-            AS $function$
-            DECLARE extracted text;
-            BEGIN
-              SELECT string_agg("dataPart"->>'value', ' ')
-              INTO extracted
-              FROM jsonb_array_elements(j) AS "step",
-                jsonb_array_elements("step") AS "dataPart"
-              WHERE "dataPart"->>'type' = 'text';
-              RETURN extracted;
-            END;
-            $function$;
-          `,
-        }],
-        postcheck: [],
-      }),
-      rawSql({
-        id: 'action_search_idx',
-        label: 'Create index "action_search_idx"',
-        operationClass: 'additive',
-        target: {
-          id: 'postgres',
-          details: { schema: 'public', objectType: 'index', name: 'action_search_idx', table: 'action' },
-        },
-        precheck: [],
-        execute: [{
-          description: 'create index public.action_search_idx',
-          sql: `
-            CREATE INDEX action_search_idx ON public.action USING paradedb (
-              id,
-              ((COALESCE(public.try_extract_text(data), ''::text))::pdb.simple('alias=text'))
-            ) WITH (key_field=id);
-          `,
-        }],
-        postcheck: [],
-      }),
-      rawSql({
-        id: 'file_search_idx',
-        label: 'Create index "file_search_idx"',
-        operationClass: 'additive',
-        target: {
-          id: 'postgres',
-          details: { schema: 'public', objectType: 'index', name: 'file_search_idx', table: 'file' },
-        },
-        precheck: [],
-        execute: [{
-          description: 'create index public.file_search_idx',
-          sql: `
-            CREATE INDEX file_search_idx ON public.file USING paradedb (
-              id,
-              path,
-              ((COALESCE(public.try_decode_utf8(data), ''::text))::pdb.simple('alias=text'))
-            ) WITH (key_field=id);
-          `,
-        }],
-        postcheck: [],
-      }),
-      rawSql({
-        id: 'memory_search_idx',
-        label: 'Create index "memory_search_idx"',
-        operationClass: 'additive',
-        target: {
-          id: 'postgres',
-          details: { schema: 'public', objectType: 'index', name: 'memory_search_idx', table: 'memory' },
-        },
-        precheck: [],
-        execute: [{
-          description: 'create index public.memory_search_idx',
-          sql: `
-            CREATE INDEX memory_search_idx ON public.memory USING paradedb (
-              id,
-              evidence,
-              ((COALESCE(fact, ''::text))::pdb.simple('alias=text'))
-            ) WITH (key_field=id);
-          `,
-        }],
-        postcheck: [],
-      }),
-      rawSql({
-        id: 'message_search_idx',
-        label: 'Create index "message_search_idx"',
-        operationClass: 'additive',
-        target: {
-          id: 'postgres',
-          details: { schema: 'public', objectType: 'index', name: 'message_search_idx', table: 'message' },
-        },
-        precheck: [],
-        execute: [{
-          description: 'create index public.message_search_idx',
-          sql: `
-            CREATE INDEX message_search_idx ON public.message USING paradedb (
-              id,
-              ((COALESCE(public.try_extract_text(data), ''::text))::pdb.simple('alias=text'))
-            ) WITH (key_field=id);
-          `,
-        }],
-        postcheck: [],
       }),
     ];
   }

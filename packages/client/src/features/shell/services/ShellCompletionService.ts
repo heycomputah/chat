@@ -2,6 +2,7 @@ import type { Client } from "#client/client.ts";
 import { createChatShellCapability } from "#client/core/capabilities/createChatShellCapability.ts";
 import { createShellCapability } from "#client/core/capabilities/createShellCapability.ts";
 import { useChatStore } from "#client/features/chat/stores/useChatStore.ts";
+import { ShellCommandUtils } from "#client/features/shell/utils/ShellCommandUtils.ts";
 import {
 	BASH_BUILTINS,
 	type ShellCompletion,
@@ -30,6 +31,13 @@ const WINDOWS_EXTENSIONS_REGEX = /\.(?:exe|cmd|bat|com|ps1)$/i;
 const ABSOLUTE_REGEX = /^(?:[\\/]|[A-Za-z]:[\\/]|~)/;
 
 type Reason = keyof typeof DIRECTORY_TTL;
+
+/** The completions for a word, and the range of the text they are written over. */
+export interface ShellCompletions {
+	start: number;
+	end: number;
+	items: ShellCompletion[];
+}
 type Entry = { path: string; is_dir: boolean };
 
 const directories = new Map<
@@ -146,11 +154,7 @@ export const ShellCompletionService = {
 		command: string;
 		offset: number;
 		reason?: Reason;
-	}): Promise<{
-		start: number;
-		end: number;
-		items: ShellCompletion[];
-	} | null> => {
+	}): Promise<ShellCompletions | null> => {
 		const { key, shell } = await getShell(client);
 		const environment: ShellEnvironment = shell.environment?.() ?? {
 			os: "linux",
@@ -226,5 +230,38 @@ export const ShellCompletionService = {
 				};
 			}),
 		};
+	},
+
+	/**
+	 * {@link ShellCompletionService.complete} for all the editor holds, `!` and
+	 * all, with its offsets into that. Null before the command starts.
+	 */
+	completeEditor: async ({
+		client,
+		text,
+		offset,
+		reason,
+	}: {
+		client: Client;
+		text: string;
+		offset: number;
+		reason?: Reason;
+	}): Promise<ShellCompletions | null> => {
+		const start =
+			text.length - text.trimStart().length + ShellCommandUtils.PREFIX.length;
+		if (offset < start) return null;
+		const completions = await ShellCompletionService.complete({
+			client,
+			command: text.slice(start),
+			offset: offset - start,
+			reason,
+		});
+		return (
+			completions && {
+				start: completions.start + start,
+				end: completions.end + start,
+				items: completions.items,
+			}
+		);
 	},
 } as const;

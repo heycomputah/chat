@@ -141,3 +141,11 @@ describe("ShellCompletionUtils.match", () => {
 		expect(ShellCompletionUtils.match({ names, start: "." })).toEqual([".env"]);
 	});
 });
+
+describe("ShellCompletionUtils.sharedStart", () => {
+	it("is as much as every value starts with", () => {
+		expect(ShellCompletionUtils.sharedStart(["src/", "srv", "sr"])).toBe("sr");
+		expect(ShellCompletionUtils.sharedStart(["a", "b"])).toBe("");
+		expect(ShellCompletionUtils.sharedStart([])).toBe("");
+	});
+});

@@ -33,7 +33,7 @@ type Todo = { content?: string; status?: string } | undefined;
 /**
  * Helpers tools use to describe their calls in `ToolBlock`s. A kind of call
  * looks the same whoever makes it — Computah's own tools, or Claude Code's,
- * Codex's and Cursor's — so calls of a kind are counted together.
+ * Codex's, Cursor's and Antigravity's — so calls of a kind are counted together.
  */
 export const ToolDisplayUtils = {
 	/** The last segment of a path, safe on the partial input of a streaming call. */

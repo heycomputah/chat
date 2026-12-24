@@ -8,7 +8,7 @@ import { FileUtils } from "#core/features/file/utils/FileUtils.ts";
 import { PathUtils } from "#core/features/file/utils/PathUtils.ts";
 
 /**
- * A file as readable text.
+ * A file as readable text, or as the image, audio or video it holds.
  *
  * Most files only need decoding, which is immediate. A PDF, a Word document or
  * a spreadsheet has to be unpacked by a converter that is loaded on demand, so
@@ -25,6 +25,7 @@ export const useFileViewer = ({
 
 	return useQuery<{
 		image?: string;
+		media?: { type: "audio" | "video"; mime: string; data: Uint8Array };
 		text?: string | null;
 		extracted?: boolean;
 		directory?: boolean;
@@ -59,14 +60,24 @@ export const useFileViewer = ({
 				data = await client.shell.readFile(file);
 			}
 
-			data.mime ??= await FileTypeUtils.getMime({
-				path: file.path,
-				data: data.data,
-			});
+			if (!data.mime || data.mime === "application/octet-stream") {
+				data.mime = await FileTypeUtils.getMime({
+					path: file.path,
+					data: data.data,
+				});
+			}
 
 			if (data.mime?.startsWith("image/")) {
 				return {
 					image: `data:${data.mime};base64,${FileUtils.getBase64FromBytes({ data: data.data })}`,
+					extracted: false,
+				};
+			}
+
+			const media = FileTypeUtils.getMedia(data.mime);
+			if (media) {
+				return {
+					media: { type: media, mime: data.mime, data: data.data },
 					extracted: false,
 				};
 			}

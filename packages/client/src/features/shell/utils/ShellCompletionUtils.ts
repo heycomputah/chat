@@ -250,6 +250,18 @@ export const ShellCompletionUtils = {
 			.filter(Boolean)
 			.at(-1) ?? path,
 
+	/** The longest start every one of `values` shares. */
+	sharedStart: (values: readonly string[]) => {
+		const [first = "", ...rest] = values;
+		let length = first.length;
+		for (const value of rest) {
+			let index = 0;
+			while (index < length && value[index] === first[index]) index += 1;
+			length = index;
+		}
+		return first.slice(0, length);
+	},
+
 	/**
 	 * `names` that start with `start`: as written, or else whatever the case,
 	 * with hidden ones left out unless they are asked for. Sorted.

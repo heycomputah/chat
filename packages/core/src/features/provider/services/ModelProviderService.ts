@@ -188,12 +188,14 @@ export const ModelProviderService = {
 		config,
 		env,
 		values,
+		signal,
 	}: {
 		user: zUser;
 		provider: ModelProvider<any>;
 		config: zConfig;
 		env: Partial<zClientEnv>;
 		values: string[];
+		signal?: AbortSignal;
 	}) => {
 		const sdkModel = provider.getEmbeddingModel({
 			user,
@@ -206,6 +208,7 @@ export const ModelProviderService = {
 		// no args used at the moment:
 		// config = ModelProviderUtils.getConfigDefaults({ config, args: provider.getModelArgs({ model: config.model }) }));
 
-		return (await embedMany({ model: sdkModel, values })).embeddings;
+		return (await embedMany({ model: sdkModel, values, abortSignal: signal }))
+			.embeddings;
 	},
 };

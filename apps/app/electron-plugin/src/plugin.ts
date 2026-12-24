@@ -8,6 +8,7 @@ import {
 	shell,
 } from "electron";
 import { AfmHostService } from "#app-electron-plugin/core/services/AfmHostService.ts";
+import { AntigravityHostService } from "#app-electron-plugin/core/services/AntigravityHostService.ts";
 import { ClaudeCodeHostService } from "#app-electron-plugin/core/services/ClaudeCodeHostService.ts";
 import { CodexHostService } from "#app-electron-plugin/core/services/CodexHostService.ts";
 import { ContextMenuHostService } from "#app-electron-plugin/core/services/ContextMenuHostService.ts";
@@ -56,6 +57,7 @@ const methods = [
 	"codex",
 	"cursor",
 	"cursorSignIn",
+	"antigravity",
 	"computah",
 	"computahAbort",
 	"ffmpeg",
@@ -123,6 +125,7 @@ class DesktopImpl {
 			...ClaudeCodeHostService.create({ send }),
 			...CodexHostService.create({ send }),
 			...CursorHostService.create({ send }),
+			...AntigravityHostService.create({ send }),
 			...UpdateHostService.create({ send }),
 			computah: (request) => computah.call(request),
 			computahAbort: (request) => computah.abort(request),
