@@ -25,15 +25,15 @@
 	},
 	"dependencies": {
 		"@afmize/node": "catalog:ai",
-		"@computah/agents": "^0.2.2",
-		"@computah/files": "^0.1.4",
-		"@computah/tools": "^0.1.12",
-		"@cursor/sdk": "^1.6.1",
+		"@computah/agents": "^0.2.5",
+		"@computah/files": "^0.1.5",
+		"@computah/tools": "^0.1.13",
+		"@cursor/sdk": "^1.7.0",
 		"electron-updater": "^6.8.11",
 		"koffi": "^3.5.1"
 	},
 	"devDependencies": {
-		"@capacitor/core": "^9.2.0",
+		"@capacitor/core": "^9.2.1",
 		"@capawesome/capacitor-electron": "^0.2.3",
 		"@modelcontextprotocol/client": "^2.6.0",
 		"client": "workspace:*",

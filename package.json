@@ -39,14 +39,14 @@
 		"cap": "pnpm --filter app cap"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.11",
+		"@biomejs/biome": "^2.6.12",
 		"@ryangarber/utils": "^0.1.6",
 		"@types/node": "^26.6.12",
 		"@vitest/coverage-v8": "^5.1.2",
 		"bun-types": "^1.5.0",
 		"chalk": "^6.0.1",
 		"concurrently": "^10.1.0",
-		"knip": "^6.57.0",
+		"knip": "^6.58.0",
 		"playwright": "^1.66.1",
 		"prisma": "catalog:prisma",
 		"tsx": "^4.23.16",

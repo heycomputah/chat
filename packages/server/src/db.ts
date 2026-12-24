@@ -1,6 +1,6 @@
 import "temporal-polyfill/full/global";
 
-import paradedb from "@prisma/orm-extension-paradedb/runtime";
+import paradedb from "@paradedb/prisma-paradedb/runtime";
 import pgvector from "@prisma/orm-extension-pgvector/runtime";
 import postgres from "@prisma/orm-postgres/runtime";
 import { contractFromJson } from "@prisma/orm-postgres/static";

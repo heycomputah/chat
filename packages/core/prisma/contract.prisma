@@ -1,5 +1,11 @@
 // use prisma-next
 
+extension vector {}
+
+namespace paradedb {
+  extension pg_search {}
+}
+
 namespace public {
   model User {
     id            String               @id(map: "user_pkey")
@@ -119,6 +125,7 @@ namespace public {
     @@index([chatId], map: "message_chatId_idx")
     @@index([previousId], map: "message_previousId_key")
     @@index([userId], map: "message_userId_idx")
+    @@index(type: "paradedb", expression: sql`id, (COALESCE(try_extract_text(data), ''::text)::pdb.simple('alias=text'))`, name: "message_search_idx")
     @@map("message")
   }
 
@@ -138,6 +145,7 @@ namespace public {
 
     @@index([messageId], map: "action_messageId_idx")
     @@index([userId], map: "action_userId_idx")
+    @@index(type: "paradedb", expression: sql`id, (COALESCE(try_extract_text(data), ''::text)::pdb.simple('alias=text'))`, name: "action_search_idx")
     @@map("action")
   }
 
@@ -199,6 +207,7 @@ namespace public {
     @@index([chatId], map: "file_chatId_idx")
     @@index([uploadId], map: "file_uploadId_idx")
     @@index([userId], map: "file_userId_idx")
+    @@index(type: "paradedb", expression: sql`id, path, (COALESCE(try_decode_utf8(data), ''::text)::pdb.simple('alias=text'))`, name: "file_search_idx")
     @@map("file")
   }
 
@@ -221,6 +230,7 @@ namespace public {
 
     @@index([messageId], map: "memory_messageId_idx")
     @@index([userId], map: "memory_userId_idx")
+    @@index(type: "paradedb", expression: sql`id, evidence, (COALESCE(fact, ''::text)::pdb.simple('alias=text'))`, name: "memory_search_idx")
     @@map("memory")
   }
 

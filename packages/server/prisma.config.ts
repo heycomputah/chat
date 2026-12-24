@@ -1,4 +1,4 @@
-import paradedb from "@prisma/orm-extension-paradedb/control";
+import paradedb from "@paradedb/prisma-paradedb/control";
 import pgvector from "@prisma/orm-extension-pgvector/control";
 import {
 	defineConfig as definePostgresConfig,

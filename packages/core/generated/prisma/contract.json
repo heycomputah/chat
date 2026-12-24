@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
+  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
     "account": {
       "model": "Account",
@@ -2438,8 +2438,27 @@
   },
   "storage": {
     "namespaces": {
+      "paradedb": {
+        "entries": {
+          "extension": {
+            "pg_search": {
+              "kind": "extension",
+              "name": "pg_search"
+            }
+          },
+          "table": {}
+        },
+        "id": "paradedb",
+        "kind": "postgres-schema"
+      },
       "public": {
         "entries": {
+          "extension": {
+            "vector": {
+              "kind": "extension",
+              "name": "vector"
+            }
+          },
           "native_enum": {
             "Author": {
               "kind": "postgres-enum",
@@ -2730,6 +2749,13 @@
                     "messageId"
                   ],
                   "name": "action_messageId_idx",
+                  "unique": false
+                },
+                {
+                  "expression": "id, (COALESCE(try_extract_text(data), ''::text)::pdb.simple('alias=text'))",
+                  "name": "action_search_idx_ab6eba36",
+                  "prefix": "action_search_idx",
+                  "type": "paradedb",
                   "unique": false
                 },
                 {
@@ -3213,6 +3239,13 @@
                   "unique": false
                 },
                 {
+                  "expression": "id, path, (COALESCE(try_decode_utf8(data), ''::text)::pdb.simple('alias=text'))",
+                  "name": "file_search_idx_3a7441c6",
+                  "prefix": "file_search_idx",
+                  "type": "paradedb",
+                  "unique": false
+                },
+                {
                   "columns": [
                     "uploadId"
                   ],
@@ -3393,6 +3426,13 @@
                     "messageId"
                   ],
                   "name": "memory_messageId_idx",
+                  "unique": false
+                },
+                {
+                  "expression": "id, evidence, (COALESCE(fact, ''::text)::pdb.simple('alias=text'))",
+                  "name": "memory_search_idx_d5db2c31",
+                  "prefix": "memory_search_idx",
+                  "type": "paradedb",
                   "unique": false
                 },
                 {
@@ -3584,6 +3624,13 @@
                     "previousId"
                   ],
                   "name": "message_previousId_key",
+                  "unique": false
+                },
+                {
+                  "expression": "id, (COALESCE(try_extract_text(data), ''::text)::pdb.simple('alias=text'))",
+                  "name": "message_search_idx_ab6eba36",
+                  "prefix": "message_search_idx",
+                  "type": "paradedb",
                   "unique": false
                 },
                 {
@@ -4368,7 +4415,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9d5a91de913ee9e71f219fe30ff0c206e6c1a96ffb3ec1ccf4ebfd20ef1af926"
+    "storageHash": "09b1c025aa1501978a16a692dad9d70b442e9abe9e51fbdd0562fdae78cec5b9"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
@@ -4379,6 +4426,8 @@
     "db.forNoKeyUpdate",
     "db.forShare",
     "db.forUpdate",
+    "db.fullJoin",
+    "db.indexNullsOrder",
     "db.insertOnConflictSkip",
     "db.insertOnConflictTarget",
     "db.insertOnConflictWithoutTarget",
@@ -4390,6 +4439,7 @@
     "db.lockSkipLocked",
     "db.outerReferencesInDerivedTables",
     "db.returning",
+    "db.rightJoin",
     "db.scalarList"
   ],
   "extensions": {
@@ -4398,13 +4448,39 @@
       "id": "paradedb",
       "kind": "extension",
       "targetId": "postgres",
-      "version": "0.0.1"
+      "version": "0.6.0"
     },
     "pgvector": {
       "familyId": "sql",
       "id": "pgvector",
       "kind": "extension",
       "targetId": "postgres",
+      "types": {
+        "aggregateDescriptors": [
+          {
+            "input": {
+              "codecId": "pg/vector@1",
+              "kind": "codec"
+            },
+            "nullable": true,
+            "operation": "avg",
+            "output": {
+              "kind": "self"
+            }
+          },
+          {
+            "input": {
+              "codecId": "pg/vector@1",
+              "kind": "codec"
+            },
+            "nullable": true,
+            "operation": "sum",
+            "output": {
+              "kind": "self"
+            }
+          }
+        ]
+      },
       "version": "0.0.1"
     },
     "zod": {

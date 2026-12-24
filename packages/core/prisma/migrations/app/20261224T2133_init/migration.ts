@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/a7529d2ec5d150ccafa6d9fdbecf8b8e607925e41c0d89f2cf223770a6146664/contract';
-import endContract from '../../snapshots/a7529d2ec5d150ccafa6d9fdbecf8b8e607925e41c0d89f2cf223770a6146664/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/09b1c025aa1501978a16a692dad9d70b442e9abe9e51fbdd0562fdae78cec5b9/contract';
+import endContract from '../../snapshots/09b1c025aa1501978a16a692dad9d70b442e9abe9e51fbdd0562fdae78cec5b9/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -9,8 +9,8 @@ import {
   fn,
   lit,
   primaryKey,
-  rawSql,
   sql,
+  rawSql,
 } from '@prisma/orm-postgres/migration';
 
 export default class M extends Migration<never, End> {
@@ -18,7 +18,10 @@ export default class M extends Migration<never, End> {
 
   override get operations() {
     return [
+      this.createSchema({ schema: 'paradedb' }),
       this.createSchema({ schema: 'public' }),
+      this.createExtension({ schema: 'paradedb', extension: 'pg_search' }),
+      this.createExtension({ schema: 'public', extension: 'vector' }),
       this.createNativeEnumType({
         schema: 'public',
         typeName: 'Author',
@@ -129,6 +132,11 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: 'pg/bool@1' },
           }),
           col('projectId', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('readAt', 'timestamp(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamp-temporal@1', typeParams: { precision: 3 } },
+          }),
           col('temporary', 'bool', {
             notNull: true,
             default: lit(false),
@@ -546,6 +554,13 @@ export default class M extends Migration<never, End> {
       this.createIndex({
         schema: 'public',
         table: 'action',
+        index: 'action_search_idx_ab6eba36',
+        expression: sql`id, (COALESCE(try_extract_text(data), ''::text)::pdb.simple('alias=text'))`,
+        extras: { type: 'paradedb' },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'action',
         index: 'action_userId_idx',
         columns: ['userId'],
       }),
@@ -588,6 +603,13 @@ export default class M extends Migration<never, End> {
       this.createIndex({
         schema: 'public',
         table: 'file',
+        index: 'file_search_idx_3a7441c6',
+        expression: sql`id, path, (COALESCE(try_decode_utf8(data), ''::text)::pdb.simple('alias=text'))`,
+        extras: { type: 'paradedb' },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'file',
         index: 'file_uploadId_idx',
         columns: ['uploadId'],
       }),
@@ -606,6 +628,13 @@ export default class M extends Migration<never, End> {
       this.createIndex({
         schema: 'public',
         table: 'memory',
+        index: 'memory_search_idx_d5db2c31',
+        expression: sql`id, evidence, (COALESCE(fact, ''::text)::pdb.simple('alias=text'))`,
+        extras: { type: 'paradedb' },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'memory',
         index: 'memory_userId_idx',
         columns: ['userId'],
       }),
@@ -620,6 +649,13 @@ export default class M extends Migration<never, End> {
         table: 'message',
         index: 'message_previousId_key',
         columns: ['previousId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'message',
+        index: 'message_search_idx_ab6eba36',
+        expression: sql`id, (COALESCE(try_extract_text(data), ''::text)::pdb.simple('alias=text'))`,
+        extras: { type: 'paradedb' },
       }),
       this.createIndex({
         schema: 'public',
@@ -882,9 +918,9 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'message_context',
         foreignKey: {
-          name: 'message_context_messageId_fkey',
-          columns: ['messageId'],
-          references: { schema: 'public', table: 'message', columns: ['id'] },
+          name: 'message_context_memoryId_fkey',
+          columns: ['memoryId'],
+          references: { schema: 'public', table: 'memory', columns: ['id'] },
           onDelete: 'cascade',
           onUpdate: 'cascade',
         },
@@ -893,9 +929,9 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'message_context',
         foreignKey: {
-          name: 'message_context_memoryId_fkey',
-          columns: ['memoryId'],
-          references: { schema: 'public', table: 'memory', columns: ['id'] },
+          name: 'message_context_messageId_fkey',
+          columns: ['messageId'],
+          references: { schema: 'public', table: 'message', columns: ['id'] },
           onDelete: 'cascade',
           onUpdate: 'cascade',
         },

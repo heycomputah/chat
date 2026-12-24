@@ -31,6 +31,7 @@ minimumReleaseAgeExclude:
   - "@trycua/*"
 overrides:
   ink: "npm:ink-nightly"
+  "@paradedb/prisma-paradedb": "./paradedb-prisma-paradedb-0.6.0.tgz"
   "@prisma/composer-prisma-cloud>tsdown": "-"
   "better-auth>prisma": "*"
   "@better-auth/prisma-adapter>prisma": "*"
@@ -45,23 +46,23 @@ catalogs:
     "react-devtools-core": ^8.0.1
     "babel-plugin-react-compiler": "^1.0.0"
   prisma:
-    "prisma": ^8.0.0-rc.45
-    "@prisma/orm-postgres": ^8.0.0-rc.29
-    "@prisma/orm-extension-paradedb": 8.0.0-rc.29
-    "@prisma/orm-extension-pgvector": 8.0.0-rc.29
-    "prisma-orm-extension-zod": 0.4.1
-    "better-auth-prisma-orm": 0.2.4
+    "prisma": ^8.0.1
+    "@prisma/orm-postgres": ^8.0.1
+    "@paradedb/prisma-paradedb": ^0.6.0
+    "@prisma/orm-extension-pgvector": ^8.0.1
+    "prisma-orm-extension-zod": ^0.4.4
+    "better-auth-prisma-orm": ^0.2.7
   ai:
-    "ai": ^7.1.17
-    "@ai-sdk/amazon-bedrock": ^5.0.168
-    "@ai-sdk/anthropic": ^4.0.125
-    "@ai-sdk/azure": ^4.0.149
-    "@ai-sdk/google": ^4.0.146
-    "@ai-sdk/openai": ^4.0.141
-    "@ai-sdk/openai-compatible": ^3.0.109
+    "ai": ^7.1.19
+    "@ai-sdk/amazon-bedrock": ^5.0.172
+    "@ai-sdk/anthropic": ^4.0.128
+    "@ai-sdk/azure": ^4.0.152
+    "@ai-sdk/google": ^4.0.149
+    "@ai-sdk/openai": ^4.0.144
+    "@ai-sdk/openai-compatible": ^3.0.112
     "@ai-sdk/provider": ^4.0.43
-    "@anthropic-ai/sdk": ^1.23.0
-    "openai": ^7.80.0
+    "@anthropic-ai/sdk": ^1.25.0
+    "openai": ^7.82.1
     "voyage-ai-provider": "^5.0.0"
     "@afmize/node": "^1.1.0"
     "@afmize/capacitor": "^1.1.0"
