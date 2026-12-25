@@ -1,3 +1,30 @@
+## 0.10.36 (2026-12-25)
+
+### Features
+
+- antigravity provider ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- improved diff colors ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- **gui:** media players in chat source panel ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- **gui:** command completion, chat history traversal ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+
+### Bug Fixes
+
+- ignore identical indents in diff ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- continue token estimate after failed entry ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- repair or skip malformed mcp tool schema ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- continue mcp connections after failed server ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- prevent claude code tool failures ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- **server:** harden mcp proxy, skill loading ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- **client:** continue message send after failed embedding ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- **server:** continue worker loops after failed run ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- **server:** prevent settings save race condition ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+
+### Performance Improvements
+
+- **server:** optimize chat, memory, upload work ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- **gui:** bound console logs ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+- **server:** separate worker loops ([8e3e220](https://github.com/heycomputah/chat/commit/8e3e22020ecea11c9eab78cce597789fc77e5044))
+
 ## 0.10.35 (2026-12-24)
 
 ### Other
